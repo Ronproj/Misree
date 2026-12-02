@@ -330,14 +330,30 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .sheet h3{font-size:24px;font-weight:400}
 .sheet .price{margin-top:4px;font-size:17px;font-weight:500}
 .sheet .desc{margin-top:8px;color:var(--muted)}
-.sheet fieldset{margin:20px 0 0;padding:0;border:0}
-.sheet legend{margin-bottom:10px;font-size:15px;font-weight:500}
-.opts{display:flex;flex-wrap:wrap;gap:8px}
-.opts label{position:relative}
-.opts input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
-.opts span{display:block;padding:9px 16px;border:1px solid var(--line-2);border-radius:var(--r-sm);font-size:15px;cursor:pointer}
-.opts input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
-.opts input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+/* option groups, one list per group like a delivery app: a header with Required/Optional, then a full-width row per choice */
+.og{margin:20px calc(-1*var(--gut)) 0;padding:0;border:0;border-top:8px solid var(--soft)}
+.og legend{float:left;width:100%;padding:16px var(--gut) 10px}
+.ogt{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ogt b{display:block;font-size:17px;font-weight:500}
+.ogt small{display:block;margin-top:2px;color:var(--muted);font-size:14px}
+.req{flex:none;padding:3px 10px;border-radius:999px;background:var(--soft);font-size:12px;font-weight:500;transition:background .2s,color .2s}
+.req.opt{background:none;color:var(--muted)}
+.og.ok .req{background:#e3f1e7;color:#1d6a37}
+.og.ok .req::before{content:"✓ "}
+.og.miss .req{background:#fbe3de;color:#a3301c}
+.oc{position:relative;clear:both;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px var(--gut);border-top:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.oc:active{background:var(--soft)}
+.oc .on{flex:1;font-size:16px}
+.oc .op{color:var(--muted);font-size:15px}
+.oc input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.oc i{flex:none;display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--line-2);border-radius:50%;transition:background .15s,border-color .15s}
+.oc input[type=checkbox]+i{border-radius:6px}
+.oc input:checked+i{background:var(--ink);border-color:var(--ink)}
+.oc input:checked+i::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.oc input[type=checkbox]:checked+i::after{width:11px;height:6px;margin-top:-3px;border-radius:0;background:none;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg)}
+.oc input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.oc:has(input:disabled){opacity:.45;cursor:default}
+.og+.field{margin-inline:calc(-1*var(--gut));padding:16px var(--gut) 0;border-top:8px solid var(--soft)}
 .sheet .bar{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;margin-top:auto;padding:14px var(--gut) 16px;background:var(--surface);border-top:1px solid var(--line)}
 .sheet .bar .step{margin:0}
 .sheet .bar .btn{flex:1}
@@ -543,7 +559,7 @@ if(qv){
   document.querySelectorAll('[data-qv]').forEach(c=>c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click()}}));
   document.querySelectorAll('[data-qv]').forEach(c=>c.addEventListener('click',()=>{last=c;const d=c.dataset;
     const qi=qv.querySelector('img');qi.hidden=!d.img;if(d.img)qi.src=d.img;qv.querySelector('h3').textContent=d.title;qv.querySelector('.price').textContent=d.price;
-    qv.querySelector('.desc').textContent=d.desc||'';qv.hidden=false;document.body.style.overflow='hidden';qv.querySelector('.close').focus()}));
+    qv.querySelector('.desc').textContent=d.desc||'';qv.querySelector('.bar a').href='order.html?item='+encodeURIComponent(d.title);qv.hidden=false;document.body.style.overflow='hidden';qv.querySelector('.close').focus()}));
   qv.addEventListener('click',e=>{if(e.target===qv)close()});qv.querySelector('.close').addEventListener('click',close);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!qv.hidden)close()});
 }
