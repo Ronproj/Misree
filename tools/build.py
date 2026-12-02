@@ -277,6 +277,10 @@ footer nav a{color:#fff8ec;padding:6px 0}
 .mi .n{font-size:17px;font-weight:500}
 .mi .dots{flex:1;min-width:16px;border-bottom:2px dotted var(--line-2);transform:translateY(-4px)}
 .mi .p{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.mi{display:flex;align-items:center;gap:14px}
+.mi .mtx{flex:1;min-width:0}
+.mth{flex:none;width:56px;height:56px;object-fit:cover;border-radius:var(--r-sm);background:#fff}
+.mth.none{background:none}
 .mi small{display:block;margin-top:3px;font-size:14px;line-height:1.45;color:var(--muted);max-width:52ch}
 .mi:hover .n{color:var(--accent)}
 .note{font-size:14px;color:var(--muted);text-align:center;margin:32px auto 0;max-width:46ch}
@@ -903,14 +907,15 @@ def build_menu():
         for sl in slugs:
             c = BYSLUG[sl]
             sub = f'<h3 class="msub" id="{sl}"><i aria-hidden="true">✦</i>{c["name"]}<i aria-hidden="true">✦</i></h3>' if len(slugs) > 1 else ""
-            rows = "".join(f'<li><button class="mi" type="button" data-qv data-title="{esc(n)}" data-price="${p}" data-img="{img(im) if im else ''}" data-desc="{esc(d)}">'
-                           f'<span class="mt"><span class="n">{n}</span><span class="dots"></span><span class="p">${p}</span></span>{f"<small>{d}</small>" if d else ""}</button></li>' for n, p, im, d, _ in items_of(c))
+            rows = "".join(f'<li><button class="mi" type="button" data-qv data-title="{esc(n)}" data-price="${p}" data-img="{img(im) if im else ''}" data-desc="{esc(d)}">' +
+                           (f'<img class="mth" src="{sm(im)}" alt="" loading="lazy" width="56" height="56">' if im else '<span class="mth none" aria-hidden="true"></span>') +
+                           f'<span class="mtx"><span class="mt"><span class="n">{n}</span><span class="dots"></span><span class="p">${p}</span></span>{f"<small>{d}</small>" if d else ""}</span></button></li>' for n, p, im, d, _ in items_of(c))
             lists += f'{sub}<ul class="mlist">{rows}</ul>'
         count = sum(len(BYSLUG[sl]["items"]) for sl in slugs)
         secs += (f'<section class="mgroup" id="{g}" data-sec><div class="mban"><img src="{img(MENU_BANNERS[g])}" alt="" loading="lazy" width="1400" height="1054"><div><h2>{name}</h2><span>{count} items</span></div></div>'
                  f'{lists}</section>')
     body = f'''{header("menu")}<main>
-<div class="phead"><div class="wrap"><h1>Menu</h1><p>Served at both cafes. Tap any item to see a photo.</p></div></div>
+<div class="phead"><div class="wrap"><h1>Menu</h1><p>Served at both cafes. Tap any item for a bigger photo.</p></div></div>
 <nav class="chips" aria-label="Menu sections"><div class="wrap">{chips}</div></nav>
 <div class="wrap">{secs}
 <p class="note">Prices are from the in-store menu and may change.</p>
