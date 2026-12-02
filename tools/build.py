@@ -33,40 +33,40 @@ def store_btn(url, small, big):
 # Acai bowl prices aren't printed on the board; the bowls keep their delivery-app prices until the cafe confirms them.
 CATS = [
     dict(slug="chai", name="Tea & Coffee", opts="hot",
-         items=[("Irani Chai", "2.50", "chai-cheers", ""), ("Zafrani Chai", "3.00", "zafrani-chai", "Saffron chai."),
+         items=[("Irani Chai", "2.50", "irani-chai", ""), ("Zafrani Chai", "3.00", "zafrani-chai", "Saffron chai."),
                 ("Masala Chai", "3.50", "masala-chai", "Slow-brewed with whole spices."),
-                ("Coffee", "3.00", "south-indian-coffee", ""), ("Hot Chocolate", "3.00", None, "", "none")]),
+                ("Coffee", "3.00", "coffee", ""), ("Hot Chocolate", "3.00", "hot-chocolate", "", "none")]),
     dict(slug="milktea", name="Milk Tea", opts="boba",
          items=[("Mango Kulfi Milk Tea", "7.00", "mango-kulfi", ""), ("Falooda Kulfi Milk Tea", "7.00", "falooda-kulfi", ""),
                 ("Pista Kulfi Milk Tea", "7.00", "pista-kulfi", ""), ("Taro Milk Tea", "6.00", "taro-milk-tea", ""),
                 ("Classic Milk Tea", "6.00", "classic-milk-tea", ""), ("Strawberry Milk Tea", "6.00", "strawberry-milk-tea", ""),
-                ("Honeydew Milk Tea", "6.00", None, ""), ("Mango Milk Tea", "6.00", None, ""), ("Watermelon Milk Tea", "6.00", None, "")]),
+                ("Honeydew Milk Tea", "6.00", "honeydew-milk-tea", ""), ("Mango Milk Tea", "6.00", "mango-milk-tea", ""), ("Watermelon Milk Tea", "6.00", "watermelon-milk-tea", "")]),
     dict(slug="fruittea", name="Fruit Tea", opts="boba",
          items=[("Passion Fruit Tea", "5.00", "passion-fruit-tea", ""), ("Strawberry Fruit Tea", "5.00", "strawberry-fruit-tea", ""),
                 ("Mango Fruit Tea", "5.00", "mango-fruit-tea", ""), ("Peach Fruit Tea", "5.00", "peach-fruit-tea", "")]),
     dict(slug="refreshers", name="Refreshers", opts="cold",
-         items=[("Passion Fruit Lime", "5.00", None, ""), ("Blue Raz Sparkler", "5.00", "blue-raz-sparkler", ""), ("Pink Berry", "5.00", "pink-berry", ""),
-                ("Lychee Refresher", "5.00", "lychee-refresher", ""), ("Virgin Mojito", "5.00", None, ""),
-                ("Kiwi Guava Sparkler", "5.00", "kiwi-guava-sparkler", ""), ("Jaljeera Refresher", "5.00", None, "")]),
+         items=[("Passion Fruit Lime", "5.00", "passion-fruit-lime", ""), ("Blue Raz Sparkler", "5.00", "blue-raz-sparkler", ""), ("Pink Berry", "5.00", "pink-berry", ""),
+                ("Lychee Refresher", "5.00", "lychee-refresher", ""), ("Virgin Mojito", "5.00", "virgin-mojito", ""),
+                ("Kiwi Guava Sparkler", "5.00", "kiwi-guava-sparkler", ""), ("Jaljeera Refresher", "5.00", "jaljeera-refresher", "")]),
     dict(slug="shakes", name="Milkshakes", opts="none",
-         items=[("Oreo Milkshake", "8.00", "oreo-milkshake", ""), ("Ferrero Rocher Milkshake", "8.00", "ferrero-rocher-milkshake", ""), ("Lotus Biscoff Milkshake", "8.00", None, ""),
-                ("Nutella Milkshake", "8.00", "nutella-milkshake", ""), ("Brownie Milkshake", "8.00", None, ""), ("KitKat Milkshake", "8.00", None, ""),
-                ("Vanilla Caramel Milkshake", "8.00", None, ""), ("Dubai Kunafa Milkshake", "8.00", None, "")]),
+         items=[("Oreo Milkshake", "8.00", "oreo-milkshake", ""), ("Ferrero Rocher Milkshake", "8.00", "ferrero-rocher-milkshake", ""), ("Lotus Biscoff Milkshake", "8.00", "lotus-biscoff-milkshake", ""),
+                ("Nutella Milkshake", "8.00", "nutella-milkshake", ""), ("Brownie Milkshake", "8.00", "brownie-milkshake", ""), ("KitKat Milkshake", "8.00", "kitkat-milkshake", ""),
+                ("Vanilla Caramel Milkshake", "8.00", "vanilla-caramel-milkshake", ""), ("Dubai Kunafa Milkshake", "8.00", "dubai-kunafa-milkshake", "")]),
     dict(slug="crepes", name="Crepes", opts="none",
          items=[("Nutella Crepe", "10.00", "nutella-crepe", "Nutella, strawberry, banana."),
                 ("Fudge Brownie Crepe", "10.00", "fudge-brownie-crepe", "Brownies, strawberries, Nutella."),
                 ("Oreo Crepe", "10.00", "oreo-crepe", "Oreo cookie crumble, Nutella, banana."),
                 ("Royal Pistachio Crepe", "10.00", "royal-pistachio-crepe", "Nutella, pistachio, banana."),
-                ("Marshmallow Crunch Crepe", "10.00", None, "Biscoff, marshmallow, Nutella."),
+                ("Marshmallow Crunch Crepe", "10.00", "marshmallow-crunch-crepe", "Biscoff, marshmallow, Nutella."),
                 ("Triple Chocolate Crepe", "13.00", "triple-chocolate-crepe", "Kinder Bueno, Ferrero, Nutella."),
-                ("Dubai Kunafa Crepe", "13.00", None, "Strawberry, kunafa, pistachio, Nutella.")]),
+                ("Dubai Kunafa Crepe", "13.00", "dubai-kunafa-crepe", "Strawberry, kunafa, pistachio, Nutella.")]),
     dict(slug="bowls", name="Acai Bowls", opts="none",
          items=[("Nutella Bowl", "12.99", "nutella-bowl", "Acai blended, granola, strawberry, banana."),
                 ("Almond Lover Bowl", "13.99", "almond-lover-bowl", "Acai blended, almond, granola, strawberry, blueberry."),
                 ("Coconut Honey Bowl", "13.99", "coconut-honey-bowl", "Acai blended, granola, strawberry, blueberry, honey, coconut."),
                 ("Protein Bowl", "12.99", "protein-bowl", "Acai blended, granola, peanut butter, banana.")]),
     dict(slug="bakery", name="Bakery", opts="none",
-         items=[("Butter Croissant", "4.00", "butter-croissant", ""), ("Osmania Biscuits (3 pc)", "2.00", None, "Hyderabadi tea biscuits."),
+         items=[("Butter Croissant", "4.00", "butter-croissant", ""), ("Osmania Biscuits (3 pc)", "2.00", "osmania-biscuits", "Hyderabadi tea biscuits."),
                 ("Bun Maska", "3.00", "bun-maska", "Soft bun with a thick layer of butter.", "jam")]),
 ]
 SWEET = ("Sweetness", 1, 1, [("Regular", 0), ("Less sweet", 0), ("No sugar", 0)])
@@ -666,8 +666,8 @@ async function loadLive(id){
 const row=it=>`<button class="row${it.sm?'':' noph'}" type="button" data-add="${it.id}" aria-label="${esc(it.name)}, ${money(it.price)}"><span class="txt"><span class="n">${esc(it.name)}</span>${it.desc?`<small>${esc(it.desc)}</small>`:''}<span class="p">${money(it.price)}</span></span>`+
   `<span class="ph">${it.sm?`<img src="${it.sm}" alt="" loading="lazy" width="84" height="84">`:''}<span class="add" aria-hidden="true">+</span><span class="qtyb" hidden></span></span></button>`;
 // Clover has no item photos, so match each item to our photo set by name: exact, then all words of a photo name, then a general keyword.
-const PHOTO_KEYS=[[/kulfi/,'mango-kulfi'],[/falooda/,'falooda-kulfi'],[/taro/,'taro-milk-tea'],[/fruit tea|refresher|lemonade/,'peach-fruit-tea'],[/milk ?tea|boba|bubble/,'classic-milk-tea'],
-  [/chai|karak/,'masala-chai'],[/coff?ee?\b|latte|cappuccino|espresso|mocha/,'south-indian-coffee'],[/crepe/,'nutella-crepe'],[/bowl|acai/,'protein-bowl'],
+const PHOTO_KEYS=[[/kunaf.*shake|shake.*kunaf/,'dubai-kunafa-milkshake'],[/kunaf/,'dubai-kunafa-crepe'],[/marshm/,'marshmallow-crunch-crepe'],[/osmania/,'osmania-biscuits'],[/hot choc/,'hot-chocolate'],[/mojito/,'virgin-mojito'],[/irani/,'irani-chai'],[/kulfi/,'mango-kulfi'],[/falooda/,'falooda-kulfi'],[/taro/,'taro-milk-tea'],[/fruit tea|refresher|lemonade/,'peach-fruit-tea'],[/milk ?tea|boba|bubble/,'classic-milk-tea'],
+  [/chai|karak/,'masala-chai'],[/coff?ee?\b|latte|cappuccino|espresso|mocha/,'coffee'],[/crepe/,'nutella-crepe'],[/bowl|acai/,'protein-bowl'],
   [/croissant|crossiant/,'butter-croissant'],[/bun|maska|toast/,'bun-maska']];
 function photoFor(name){const s=slug(name);if(D.photos.includes(s))return s;const w=new Set(s.split('-'));
   const hit=D.photos.filter(p=>p.split('-').every(x=>w.has(x))).sort((a,b)=>b.length-a.length)[0];if(hit)return hit;
