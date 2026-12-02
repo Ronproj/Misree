@@ -239,12 +239,13 @@ footer nav a{color:#fff8ec;padding:6px 0}
 .phead{padding-block:28px 22px;background:url(assets/img/art/sprig-2-d.png) right -80px center/auto 170% no-repeat,url(assets/img/art/sprig-1-d.png) left -120px center/auto 150% no-repeat,var(--night);color:#fff}
 .phead p{margin-top:6px;color:rgba(255,248,236,.72)}
 @media (min-width:900px){.phead{padding-block:48px 24px}}
-.chips{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px));z-index:20;background:rgba(250,246,239,.95);
+/* section tabs: plain text with an underline on the section in view */
+.chips{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px));z-index:20;background:rgba(255,253,248,.96);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.chips .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.chips .wrap{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none}
 .chips .wrap::-webkit-scrollbar{display:none}
-.chips a{flex:none;height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:var(--r-sm);background:var(--soft);color:var(--muted);font-size:14px;font-weight:500}
-.chips a[aria-current]{background:var(--ink);color:#fff}
+.chips a{flex:none;height:46px;display:inline-flex;align-items:center;padding:0 2px;border-bottom:2px solid transparent;color:var(--muted);font-size:15px;font-weight:500;transition:color .2s,border-color .2s}
+.chips a[aria-current]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
 
 /* item rows: text left, photo right (menu and order) */
 .rows{list-style:none;margin:0;padding:0}
