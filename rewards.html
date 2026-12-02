@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Rewards · Misree Chai</title><meta name="claude:viewport-fit-sides" content="cover"><meta name="theme-color" content="#faf6ef"><meta name="description" content="Join the Misree Chai Rewards Program: get the app, order ahead and earn rewards at both cafes."><meta property="og:image" content="assets/img/chai-pour.jpg"><link rel="icon" href="assets/img/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Tulpen+One&display=swap"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Rewards · Misree Chai</title><meta name="claude:viewport-fit-sides" content="cover"><meta name="theme-color" content="#faf6ef"><meta name="description" content="Join the Misree Chai Rewards Program: get the app, order ahead and earn rewards at both cafes."><meta property="og:image" content="assets/img/cafe-spread.jpg"><link rel="icon" href="assets/img/logo.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Tulpen+One&display=swap"><style>
 /* Misree Chai: one small system, themed on the cafe's menu board: cream paper, olive ink, pale engraved flowers.
    Type: 34/24/18/16/14. Radius: 16 cards, 12 controls. Spacing on an 4px grid. Mobile first. */
 :root{
@@ -142,12 +142,13 @@ footer nav a{color:#fff8ec;padding:6px 0}
 .phead{padding-block:28px 22px;background:url(assets/img/art/sprig-2-d.png) right -80px center/auto 170% no-repeat,url(assets/img/art/sprig-1-d.png) left -120px center/auto 150% no-repeat,var(--night);color:#fff}
 .phead p{margin-top:6px;color:rgba(255,248,236,.72)}
 @media (min-width:900px){.phead{padding-block:48px 24px}}
-.chips{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px));z-index:20;background:rgba(250,246,239,.95);
+/* section tabs: plain text with an underline on the section in view */
+.chips{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px));z-index:20;background:rgba(255,253,248,.96);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.chips .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.chips .wrap{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none}
 .chips .wrap::-webkit-scrollbar{display:none}
-.chips a{flex:none;height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:var(--r-sm);background:var(--soft);color:var(--muted);font-size:14px;font-weight:500}
-.chips a[aria-current]{background:var(--ink);color:#fff}
+.chips a{flex:none;height:46px;display:inline-flex;align-items:center;padding:0 2px;border-bottom:2px solid transparent;color:var(--muted);font-size:15px;font-weight:500;transition:color .2s,border-color .2s}
+.chips a[aria-current]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
 
 /* item rows: text left, photo right (menu and order) */
 .rows{list-style:none;margin:0;padding:0}
@@ -180,6 +181,10 @@ footer nav a{color:#fff8ec;padding:6px 0}
 .mi .n{font-size:17px;font-weight:500}
 .mi .dots{flex:1;min-width:16px;border-bottom:2px dotted var(--line-2);transform:translateY(-4px)}
 .mi .p{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.mi{display:flex;align-items:center;gap:14px}
+.mi .mtx{flex:1;min-width:0}
+.mth{flex:none;width:56px;height:56px;object-fit:cover;border-radius:var(--r-sm);background:#fff}
+.mth.none{background:none}
 .mi small{display:block;margin-top:3px;font-size:14px;line-height:1.45;color:var(--muted);max-width:52ch}
 .mi:hover .n{color:var(--accent)}
 .note{font-size:14px;color:var(--muted);text-align:center;margin:32px auto 0;max-width:46ch}
@@ -326,14 +331,30 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .sheet h3{font-size:24px;font-weight:400}
 .sheet .price{margin-top:4px;font-size:17px;font-weight:500}
 .sheet .desc{margin-top:8px;color:var(--muted)}
-.sheet fieldset{margin:20px 0 0;padding:0;border:0}
-.sheet legend{margin-bottom:10px;font-size:15px;font-weight:500}
-.opts{display:flex;flex-wrap:wrap;gap:8px}
-.opts label{position:relative}
-.opts input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
-.opts span{display:block;padding:9px 16px;border:1px solid var(--line-2);border-radius:var(--r-sm);font-size:15px;cursor:pointer}
-.opts input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
-.opts input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+/* option groups, one list per group like a delivery app: a header with Required/Optional, then a full-width row per choice */
+.og{margin:20px calc(-1*var(--gut)) 0;padding:0;border:0;border-top:8px solid var(--soft)}
+.og legend{float:left;width:100%;padding:16px var(--gut) 10px}
+.ogt{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ogt b{display:block;font-size:17px;font-weight:500}
+.ogt small{display:block;margin-top:2px;color:var(--muted);font-size:14px}
+.req{flex:none;padding:3px 10px;border-radius:999px;background:var(--soft);font-size:12px;font-weight:500;transition:background .2s,color .2s}
+.req.opt{background:none;color:var(--muted)}
+.og.ok .req{background:#e3f1e7;color:#1d6a37}
+.og.ok .req::before{content:"✓ "}
+.og.miss .req{background:#fbe3de;color:#a3301c}
+.oc{position:relative;clear:both;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px var(--gut);border-top:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.oc:active{background:var(--soft)}
+.oc .on{flex:1;font-size:16px}
+.oc .op{color:var(--muted);font-size:15px}
+.oc input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.oc i{flex:none;display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--line-2);border-radius:50%;transition:background .15s,border-color .15s}
+.oc input[type=checkbox]+i{border-radius:6px}
+.oc input:checked+i{background:var(--ink);border-color:var(--ink)}
+.oc input:checked+i::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.oc input[type=checkbox]:checked+i::after{width:11px;height:6px;margin-top:-3px;border-radius:0;background:none;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg)}
+.oc input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.oc:has(input:disabled){opacity:.45;cursor:default}
+.og+.field{margin-inline:calc(-1*var(--gut));padding:16px var(--gut) 0;border-top:8px solid var(--soft)}
 .sheet .bar{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;margin-top:auto;padding:14px var(--gut) 16px;background:var(--surface);border-top:1px solid var(--line)}
 .sheet .bar .step{margin:0}
 .sheet .bar .btn{flex:1}
@@ -478,16 +499,59 @@ footer .brand .wm{height:44px}
 .motion .hero .wrap>:nth-child(3){animation-delay:.55s}
 .motion .phead .wrap>:nth-child(2){animation-delay:.12s}
 .motion .hero .wrap{will-change:opacity,translate}
-</style><script>if('IntersectionObserver'in window&&matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('motion')</script></head><body><header class="top"><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark.png" alt="Misree Chai" width="404" height="219"></a><nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="menu.html">Menu</a><a href="rewards.html" aria-current="page">Join our Rewards Program</a><a href="visit.html">Visit</a></nav><a class="btn" href="order.html">Order Online</a></div></header><nav class="tabbar" aria-label="Main"><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="menu.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg>Menu</a><a href="order.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Order</a><a href="rewards.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Rewards</a><a href="visit.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Visit</a></nav><main>
+
+/* design pass (2026-12-02) */
+/* section titles in Jost; the tall board lettering stays for page titles and big statements */
+body .osec h2,body .shead h2,body .panel:not(.intro)>h2{font-family:var(--font);font-weight:600;font-size:22px;line-height:1.2;letter-spacing:-.01em;color:var(--ink)}
+body .osec h2{margin-bottom:4px}
+@media (min-width:900px){body .osec h2,body .shead h2,body .panel:not(.intro)>h2{font-size:26px}body .osec h2{margin-bottom:14px}}
+/* tighter item rows: about 7 per phone screen */
+.row{grid-template-columns:minmax(0,1fr) 72px;gap:14px;padding:10px 0}
+.row img{width:72px;height:72px}
+.row .p{margin-top:3px}
+.row small{-webkit-line-clamp:1}
+.row .add{width:28px;height:28px;right:-4px;bottom:-4px}
+@media (min-width:900px){
+  .ogrid .row{grid-template-columns:minmax(0,1fr) 88px;padding:12px}
+  .ogrid .row img{width:88px;height:88px}
+  .ogrid .row.noph{min-height:88px}
+  .row small{-webkit-line-clamp:2}
+}
+/* home: the hero already shows the big wordmark, so the header logo waits until you scroll */
+.top.over .brand{transition:opacity .25s}
+.top.over:not(.solid) .brand{opacity:0;pointer-events:none}
+/* most popular */
+.pops>*{width:148px}
+.pop{display:block;color:var(--ink)}
+.pim{position:relative;display:block}
+.pim img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-sm);background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.pim i{position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:normal 20px/1 var(--font);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.pop b{display:block;margin-top:8px;font-size:15px;font-weight:500;line-height:1.3}
+.pop em{display:block;margin-top:2px;font-style:normal;font-size:14px;color:var(--muted)}
+.pop:hover .pim img{box-shadow:inset 0 0 0 1px var(--line-2)}
+@media (min-width:900px){.lps{column-gap:0}.lp:first-child{padding-right:40px}}
+@media (min-width:900px){.rail.pops{grid-template-columns:repeat(6,1fr)}.pops>*{width:auto}}
+.soon{font-size:15px;color:var(--muted);padding:12px 14px;border-radius:var(--r-sm);background:var(--soft);max-width:44ch}
+/* desktop home: open full-width sections instead of narrow cards on a cream page */
+@media (min-width:900px){
+  .home .sec-pad .panel{background:none;box-shadow:none;padding:0}
+  .home .sec-pad{padding-block:56px}
+  .home .sec-pad+.sec-pad{border-top:1px solid var(--line)}
+  .home .sec-pad[style]{padding-top:56px!important}
+  .home .split{gap:64px}
+  .home .split img{aspect-ratio:5/4}
+  .home .intro h2{font-size:64px}
+}
+</style><script>if('IntersectionObserver'in window&&matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('motion')</script></head><body><header class="top"><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark.png" alt="Misree Chai" width="404" height="219"></a><nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="order.html">Menu</a><a href="rewards.html" aria-current="page">Join our Rewards Program</a><a href="visit.html">Visit</a></nav><a class="btn" href="order.html">Order Online</a></div></header><nav class="tabbar" aria-label="Main"><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="order.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg>Menu</a><a href="rewards.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Rewards</a><a href="visit.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Visit</a></nav><main>
 <div class="phead"><div class="wrap"><h1>Rewards</h1><p>Join our Rewards Program through the Misree Chai app.</p></div></div>
 <section class="sec-pad" style="padding-top:16px"><div class="wrap rwrap">
 <div class="panel rhero"><img src="assets/img/chai-cheers.jpg" alt="Two glasses of chai raised over bun maska and a crepe" width="1400" height="1054">
 <div><h2>Every cup brings you closer to the next one</h2><p>Order ahead, skip the line, earn rewards on every visit, and hear about new drinks first.</p>
-<div class="stores"><span class="store" aria-disabled="true" title="Link coming soon"><small>Download on the</small><b>App Store</b></span><span class="store" aria-disabled="true" title="Link coming soon"><small>Get it on</small><b>Google Play</b></span></div></div></div>
+<p class="soon">App download links are coming soon. Ask at the counter to join today.</p></div></div>
 <div class="panel"><h2>How it works</h2><ol class="steps"><li><span class="num">1</span><div><h3>Get the app</h3><p>Download the Misree Chai app and create your free account.</p></div></li><li><span class="num">2</span><div><h3>Order or check in</h3><p>Order ahead in the app, or show it at the counter when you pay.</p></div></li><li><span class="num">3</span><div><h3>Earn rewards</h3><p>Every visit counts toward rewards you can use at either cafe.</p></div></li></ol></div>
 <div class="promo"><div><h2>Hungry now?</h2><p>Order on the website for pickup at Jersey City or Jackson Heights.</p></div><a class="btn" href="order.html">Start an order</a></div>
 </div></section>
-</main><footer><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark-light.png" alt="Misree Chai" width="404" height="219" loading="lazy"></a><nav aria-label="More"><a href="menu.html">Menu</a><a href="order.html">Order pickup</a><a href="rewards.html">Rewards</a><a href="visit.html">Visit</a><a href="https://www.instagram.com/misreechai/" target="_blank" rel="noopener">Instagram</a><a href="https://www.doordash.com/store/misree-chai-jersey-city-33169529/" target="_blank" rel="noopener">DoorDash</a><a href="https://www.ubereats.com/store/misree-chai/WD4OQXx5XaaWosChalkFYA" target="_blank" rel="noopener">Uber Eats</a></nav><p>Jersey City &amp; Jackson Heights. Prices are from the cafe's in-store menu and may change. Photos are styled representations.</p></div></footer><script>
+</main><footer><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark-light.png" alt="Misree Chai" width="404" height="219" loading="lazy"></a><nav aria-label="More"><a href="order.html">Menu &amp; order</a><a href="rewards.html">Rewards</a><a href="visit.html">Visit</a><a href="https://www.instagram.com/misreechai/" target="_blank" rel="noopener">Instagram</a><a href="https://www.doordash.com/store/misree-chai-jersey-city-33169529/" target="_blank" rel="noopener">DoorDash</a><a href="https://www.ubereats.com/store/misree-chai/WD4OQXx5XaaWosChalkFYA" target="_blank" rel="noopener">Uber Eats</a></nav><p>Jersey City &amp; Jackson Heights. Prices are from the cafe's in-store menu and may change. Photos are styled representations.</p></div></footer><script>
 // scroll motion (see the .motion styles): reveal blocks as they enter, drift photos, ease the home hero out
 if(document.documentElement.classList.contains('motion')){
   const $$=q=>document.querySelectorAll(q);
@@ -539,7 +603,7 @@ if(qv){
   document.querySelectorAll('[data-qv]').forEach(c=>c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click()}}));
   document.querySelectorAll('[data-qv]').forEach(c=>c.addEventListener('click',()=>{last=c;const d=c.dataset;
     const qi=qv.querySelector('img');qi.hidden=!d.img;if(d.img)qi.src=d.img;qv.querySelector('h3').textContent=d.title;qv.querySelector('.price').textContent=d.price;
-    qv.querySelector('.desc').textContent=d.desc||'';qv.hidden=false;document.body.style.overflow='hidden';qv.querySelector('.close').focus()}));
+    qv.querySelector('.desc').textContent=d.desc||'';qv.querySelector('.bar a').href='order.html?item='+encodeURIComponent(d.title);qv.hidden=false;document.body.style.overflow='hidden';qv.querySelector('.close').focus()}));
   qv.addEventListener('click',e=>{if(e.target===qv)close()});qv.querySelector('.close').addEventListener('click',close);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!qv.hidden)close()});
 }

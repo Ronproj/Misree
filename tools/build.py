@@ -2,7 +2,7 @@
 Usage: python3 tools/build.py OUTDIR [--artifact]
 Pages reference photos at assets/img/<name>.jpg, with 520px copies in assets/img/sm/ for cards and lists."""
 import os, sys, html, json
-from urllib.parse import quote_plus
+from urllib.parse import quote, quote_plus
 
 OUT = sys.argv[1]
 ARTIFACT = "--artifact" in sys.argv
@@ -26,47 +26,47 @@ PLAY_STORE = None
 def store_btn(url, small, big):
     if url:
         return f'<a class="store" href="{url}" target="_blank" rel="noopener"><small>{small}</small><b>{big}</b></a>'
-    return f'<span class="store" aria-disabled="true" title="Link coming soon"><small>{small}</small><b>{big}</b></span>'
+    return ""
 
 # Menu data from the cafe's in-store menu board (Misree Chai NY, photo sent by Ron on 2026-11-06).
 # Item: (name, price, photo or None, description[, options key]). A category's opts names its default entry in OPTIONS.
 # Acai bowl prices aren't printed on the board; the bowls keep their delivery-app prices until the cafe confirms them.
 CATS = [
     dict(slug="chai", name="Tea & Coffee", opts="hot",
-         items=[("Irani Chai", "2.50", "chai-cheers", ""), ("Zafrani Chai", "3.00", "zafrani-chai", "Saffron chai."),
+         items=[("Irani Chai", "2.50", "irani-chai", ""), ("Zafrani Chai", "3.00", "zafrani-chai", "Saffron chai."),
                 ("Masala Chai", "3.50", "masala-chai", "Slow-brewed with whole spices."),
-                ("Coffee", "3.00", "south-indian-coffee", ""), ("Hot Chocolate", "3.00", None, "", "none")]),
+                ("Coffee", "3.00", "coffee", ""), ("Hot Chocolate", "3.00", "hot-chocolate", "", "none")]),
     dict(slug="milktea", name="Milk Tea", opts="boba",
          items=[("Mango Kulfi Milk Tea", "7.00", "mango-kulfi", ""), ("Falooda Kulfi Milk Tea", "7.00", "falooda-kulfi", ""),
                 ("Pista Kulfi Milk Tea", "7.00", "pista-kulfi", ""), ("Taro Milk Tea", "6.00", "taro-milk-tea", ""),
                 ("Classic Milk Tea", "6.00", "classic-milk-tea", ""), ("Strawberry Milk Tea", "6.00", "strawberry-milk-tea", ""),
-                ("Honeydew Milk Tea", "6.00", None, ""), ("Mango Milk Tea", "6.00", None, ""), ("Watermelon Milk Tea", "6.00", None, "")]),
+                ("Honeydew Milk Tea", "6.00", "honeydew-milk-tea", ""), ("Mango Milk Tea", "6.00", "mango-milk-tea", ""), ("Watermelon Milk Tea", "6.00", "watermelon-milk-tea", "")]),
     dict(slug="fruittea", name="Fruit Tea", opts="boba",
-         items=[("Passion Fruit Tea", "5.00", None, ""), ("Strawberry Fruit Tea", "5.00", "strawberry-fruit-tea", ""),
+         items=[("Passion Fruit Tea", "5.00", "passion-fruit-tea", ""), ("Strawberry Fruit Tea", "5.00", "strawberry-fruit-tea", ""),
                 ("Mango Fruit Tea", "5.00", "mango-fruit-tea", ""), ("Peach Fruit Tea", "5.00", "peach-fruit-tea", "")]),
     dict(slug="refreshers", name="Refreshers", opts="cold",
-         items=[("Passion Fruit Lime", "5.00", None, ""), ("Blue Raz Sparkler", "5.00", None, ""), ("Pink Berry", "5.00", None, ""),
-                ("Lychee Refresher", "5.00", "lychee-refresher", ""), ("Virgin Mojito", "5.00", None, ""),
-                ("Kiwi Guava Sparkler", "5.00", None, ""), ("Jaljeera Refresher", "5.00", None, "")]),
+         items=[("Passion Fruit Lime", "5.00", "passion-fruit-lime", ""), ("Blue Raz Sparkler", "5.00", "blue-raz-sparkler", ""), ("Pink Berry", "5.00", "pink-berry", ""),
+                ("Lychee Refresher", "5.00", "lychee-refresher", ""), ("Virgin Mojito", "5.00", "virgin-mojito", ""),
+                ("Kiwi Guava Sparkler", "5.00", "kiwi-guava-sparkler", ""), ("Jaljeera Refresher", "5.00", "jaljeera-refresher", "")]),
     dict(slug="shakes", name="Milkshakes", opts="none",
-         items=[("Oreo Milkshake", "8.00", None, ""), ("Ferrero Rocher Milkshake", "8.00", None, ""), ("Lotus Biscoff Milkshake", "8.00", None, ""),
-                ("Nutella Milkshake", "8.00", None, ""), ("Brownie Milkshake", "8.00", None, ""), ("KitKat Milkshake", "8.00", None, ""),
-                ("Vanilla Caramel Milkshake", "8.00", None, ""), ("Dubai Kunafa Milkshake", "8.00", None, "")]),
+         items=[("Oreo Milkshake", "8.00", "oreo-milkshake", ""), ("Ferrero Rocher Milkshake", "8.00", "ferrero-rocher-milkshake", ""), ("Lotus Biscoff Milkshake", "8.00", "lotus-biscoff-milkshake", ""),
+                ("Nutella Milkshake", "8.00", "nutella-milkshake", ""), ("Brownie Milkshake", "8.00", "brownie-milkshake", ""), ("KitKat Milkshake", "8.00", "kitkat-milkshake", ""),
+                ("Vanilla Caramel Milkshake", "8.00", "vanilla-caramel-milkshake", ""), ("Dubai Kunafa Milkshake", "8.00", "dubai-kunafa-milkshake", "")]),
     dict(slug="crepes", name="Crepes", opts="none",
          items=[("Nutella Crepe", "10.00", "nutella-crepe", "Nutella, strawberry, banana."),
                 ("Fudge Brownie Crepe", "10.00", "fudge-brownie-crepe", "Brownies, strawberries, Nutella."),
                 ("Oreo Crepe", "10.00", "oreo-crepe", "Oreo cookie crumble, Nutella, banana."),
                 ("Royal Pistachio Crepe", "10.00", "royal-pistachio-crepe", "Nutella, pistachio, banana."),
-                ("Marshmallow Crunch Crepe", "10.00", None, "Biscoff, marshmallow, Nutella."),
+                ("Marshmallow Crunch Crepe", "10.00", "marshmallow-crunch-crepe", "Biscoff, marshmallow, Nutella."),
                 ("Triple Chocolate Crepe", "13.00", "triple-chocolate-crepe", "Kinder Bueno, Ferrero, Nutella."),
-                ("Dubai Kunafa Crepe", "13.00", None, "Strawberry, kunafa, pistachio, Nutella.")]),
+                ("Dubai Kunafa Crepe", "13.00", "dubai-kunafa-crepe", "Strawberry, kunafa, pistachio, Nutella.")]),
     dict(slug="bowls", name="Acai Bowls", opts="none",
-         items=[("Nutella Bowl", "12.99", "nutella-acai-bowl", "Acai blended, granola, strawberry, banana."),
+         items=[("Nutella Bowl", "12.99", "nutella-bowl", "Acai blended, granola, strawberry, banana."),
                 ("Almond Lover Bowl", "13.99", "almond-lover-bowl", "Acai blended, almond, granola, strawberry, blueberry."),
                 ("Coconut Honey Bowl", "13.99", "coconut-honey-bowl", "Acai blended, granola, strawberry, blueberry, honey, coconut."),
                 ("Protein Bowl", "12.99", "protein-bowl", "Acai blended, granola, peanut butter, banana.")]),
     dict(slug="bakery", name="Bakery", opts="none",
-         items=[("Butter Croissant", "4.00", "butter-croissant", ""), ("Osmania Biscuits (3 pc)", "2.00", None, "Hyderabadi tea biscuits."),
+         items=[("Butter Croissant", "4.00", "butter-croissant", ""), ("Osmania Biscuits (3 pc)", "2.00", "osmania-biscuits", "Hyderabadi tea biscuits."),
                 ("Bun Maska", "3.00", "bun-maska", "Soft bun with a thick layer of butter.", "jam")]),
 ]
 SWEET = ("Sweetness", 1, 1, [("Regular", 0), ("Less sweet", 0), ("No sugar", 0)])
@@ -239,12 +239,13 @@ footer nav a{color:#fff8ec;padding:6px 0}
 .phead{padding-block:28px 22px;background:url(assets/img/art/sprig-2-d.png) right -80px center/auto 170% no-repeat,url(assets/img/art/sprig-1-d.png) left -120px center/auto 150% no-repeat,var(--night);color:#fff}
 .phead p{margin-top:6px;color:rgba(255,248,236,.72)}
 @media (min-width:900px){.phead{padding-block:48px 24px}}
-.chips{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px));z-index:20;background:rgba(250,246,239,.95);
+/* section tabs: plain text with an underline on the section in view */
+.chips{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px));z-index:20;background:rgba(255,253,248,.96);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.chips .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:10px;scrollbar-width:none}
+.chips .wrap{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none}
 .chips .wrap::-webkit-scrollbar{display:none}
-.chips a{flex:none;height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:var(--r-sm);background:var(--soft);color:var(--muted);font-size:14px;font-weight:500}
-.chips a[aria-current]{background:var(--ink);color:#fff}
+.chips a{flex:none;height:46px;display:inline-flex;align-items:center;padding:0 2px;border-bottom:2px solid transparent;color:var(--muted);font-size:15px;font-weight:500;transition:color .2s,border-color .2s}
+.chips a[aria-current]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
 
 /* item rows: text left, photo right (menu and order) */
 .rows{list-style:none;margin:0;padding:0}
@@ -277,6 +278,10 @@ footer nav a{color:#fff8ec;padding:6px 0}
 .mi .n{font-size:17px;font-weight:500}
 .mi .dots{flex:1;min-width:16px;border-bottom:2px dotted var(--line-2);transform:translateY(-4px)}
 .mi .p{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}
+.mi{display:flex;align-items:center;gap:14px}
+.mi .mtx{flex:1;min-width:0}
+.mth{flex:none;width:56px;height:56px;object-fit:cover;border-radius:var(--r-sm);background:#fff}
+.mth.none{background:none}
 .mi small{display:block;margin-top:3px;font-size:14px;line-height:1.45;color:var(--muted);max-width:52ch}
 .mi:hover .n{color:var(--accent)}
 .note{font-size:14px;color:var(--muted);text-align:center;margin:32px auto 0;max-width:46ch}
@@ -423,14 +428,30 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .sheet h3{font-size:24px;font-weight:400}
 .sheet .price{margin-top:4px;font-size:17px;font-weight:500}
 .sheet .desc{margin-top:8px;color:var(--muted)}
-.sheet fieldset{margin:20px 0 0;padding:0;border:0}
-.sheet legend{margin-bottom:10px;font-size:15px;font-weight:500}
-.opts{display:flex;flex-wrap:wrap;gap:8px}
-.opts label{position:relative}
-.opts input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
-.opts span{display:block;padding:9px 16px;border:1px solid var(--line-2);border-radius:var(--r-sm);font-size:15px;cursor:pointer}
-.opts input:checked+span{background:var(--ink);border-color:var(--ink);color:#fff}
-.opts input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+/* option groups, one list per group like a delivery app: a header with Required/Optional, then a full-width row per choice */
+.og{margin:20px calc(-1*var(--gut)) 0;padding:0;border:0;border-top:8px solid var(--soft)}
+.og legend{float:left;width:100%;padding:16px var(--gut) 10px}
+.ogt{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ogt b{display:block;font-size:17px;font-weight:500}
+.ogt small{display:block;margin-top:2px;color:var(--muted);font-size:14px}
+.req{flex:none;padding:3px 10px;border-radius:999px;background:var(--soft);font-size:12px;font-weight:500;transition:background .2s,color .2s}
+.req.opt{background:none;color:var(--muted)}
+.og.ok .req{background:#e3f1e7;color:#1d6a37}
+.og.ok .req::before{content:"✓ "}
+.og.miss .req{background:#fbe3de;color:#a3301c}
+.oc{position:relative;clear:both;display:flex;align-items:center;gap:12px;min-height:56px;padding:6px var(--gut);border-top:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.oc:active{background:var(--soft)}
+.oc .on{flex:1;font-size:16px}
+.oc .op{color:var(--muted);font-size:15px}
+.oc input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.oc i{flex:none;display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--line-2);border-radius:50%;transition:background .15s,border-color .15s}
+.oc input[type=checkbox]+i{border-radius:6px}
+.oc input:checked+i{background:var(--ink);border-color:var(--ink)}
+.oc input:checked+i::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.oc input[type=checkbox]:checked+i::after{width:11px;height:6px;margin-top:-3px;border-radius:0;background:none;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg)}
+.oc input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+.oc:has(input:disabled){opacity:.45;cursor:default}
+.og+.field{margin-inline:calc(-1*var(--gut));padding:16px var(--gut) 0;border-top:8px solid var(--soft)}
 .sheet .bar{position:sticky;bottom:0;display:flex;align-items:center;gap:10px;margin-top:auto;padding:14px var(--gut) 16px;background:var(--surface);border-top:1px solid var(--line)}
 .sheet .bar .step{margin:0}
 .sheet .bar .btn{flex:1}
@@ -575,6 +596,49 @@ footer .brand .wm{height:44px}
 .motion .hero .wrap>:nth-child(3){animation-delay:.55s}
 .motion .phead .wrap>:nth-child(2){animation-delay:.12s}
 .motion .hero .wrap{will-change:opacity,translate}
+
+/* design pass (2026-12-02) */
+/* section titles in Jost; the tall board lettering stays for page titles and big statements */
+body .osec h2,body .shead h2,body .panel:not(.intro)>h2{font-family:var(--font);font-weight:600;font-size:22px;line-height:1.2;letter-spacing:-.01em;color:var(--ink)}
+body .osec h2{margin-bottom:4px}
+@media (min-width:900px){body .osec h2,body .shead h2,body .panel:not(.intro)>h2{font-size:26px}body .osec h2{margin-bottom:14px}}
+/* tighter item rows: about 7 per phone screen */
+.row{grid-template-columns:minmax(0,1fr) 72px;gap:14px;padding:10px 0}
+.row img{width:72px;height:72px}
+.row .p{margin-top:3px}
+.row small{-webkit-line-clamp:1}
+.row .add{width:28px;height:28px;right:-4px;bottom:-4px}
+@media (min-width:900px){
+  .ogrid .row{grid-template-columns:minmax(0,1fr) 88px;padding:12px}
+  .ogrid .row img{width:88px;height:88px}
+  .ogrid .row.noph{min-height:88px}
+  .row small{-webkit-line-clamp:2}
+}
+/* home: the hero already shows the big wordmark, so the header logo waits until you scroll */
+.top.over .brand{transition:opacity .25s}
+.top.over:not(.solid) .brand{opacity:0;pointer-events:none}
+/* most popular */
+.pops>*{width:148px}
+.pop{display:block;color:var(--ink)}
+.pim{position:relative;display:block}
+.pim img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-sm);background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.pim i{position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:normal 20px/1 var(--font);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.pop b{display:block;margin-top:8px;font-size:15px;font-weight:500;line-height:1.3}
+.pop em{display:block;margin-top:2px;font-style:normal;font-size:14px;color:var(--muted)}
+.pop:hover .pim img{box-shadow:inset 0 0 0 1px var(--line-2)}
+@media (min-width:900px){.lps{column-gap:0}.lp:first-child{padding-right:40px}}
+@media (min-width:900px){.rail.pops{grid-template-columns:repeat(6,1fr)}.pops>*{width:auto}}
+.soon{font-size:15px;color:var(--muted);padding:12px 14px;border-radius:var(--r-sm);background:var(--soft);max-width:44ch}
+/* desktop home: open full-width sections instead of narrow cards on a cream page */
+@media (min-width:900px){
+  .home .sec-pad .panel{background:none;box-shadow:none;padding:0}
+  .home .sec-pad{padding-block:56px}
+  .home .sec-pad+.sec-pad{border-top:1px solid var(--line)}
+  .home .sec-pad[style]{padding-top:56px!important}
+  .home .split{gap:64px}
+  .home .split img{aspect-ratio:5/4}
+  .home .intro h2{font-size:64px}
+}
 """
 
 JS = r"""
@@ -629,7 +693,7 @@ if(qv){
   document.querySelectorAll('[data-qv]').forEach(c=>c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();c.click()}}));
   document.querySelectorAll('[data-qv]').forEach(c=>c.addEventListener('click',()=>{last=c;const d=c.dataset;
     const qi=qv.querySelector('img');qi.hidden=!d.img;if(d.img)qi.src=d.img;qv.querySelector('h3').textContent=d.title;qv.querySelector('.price').textContent=d.price;
-    qv.querySelector('.desc').textContent=d.desc||'';qv.hidden=false;document.body.style.overflow='hidden';qv.querySelector('.close').focus()}));
+    qv.querySelector('.desc').textContent=d.desc||'';qv.querySelector('.bar a').href='order.html?item='+encodeURIComponent(d.title);qv.hidden=false;document.body.style.overflow='hidden';qv.querySelector('.close').focus()}));
   qv.addEventListener('click',e=>{if(e.target===qv)close()});qv.querySelector('.close').addEventListener('click',close);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!qv.hidden)close()});
 }
@@ -650,7 +714,7 @@ const store=()=>D.stores.find(s=>s.id===state.store);
 const LIVE={};let live=null;
 const DEMO={menu:$('.omenu').innerHTML,chips:$('.oside').innerHTML,items:ITEMS,note:$('.obar .demo').textContent};
 const segs=document.querySelectorAll('.seg button');
-const setStore=id=>{state.store=id;segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.store===id));render();loadLive(id)};
+const setStore=id=>{state.store=id;segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.store===id));render();return loadLive(id)};
 segs.forEach(b=>b.addEventListener('click',()=>setStore(b.dataset.store)));
 async function loadLive(id){
   let m=LIVE[id];
@@ -662,9 +726,9 @@ async function loadLive(id){
 const row=it=>`<button class="row${it.sm?'':' noph'}" type="button" data-add="${it.id}" aria-label="${esc(it.name)}, ${money(it.price)}"><span class="txt"><span class="n">${esc(it.name)}</span>${it.desc?`<small>${esc(it.desc)}</small>`:''}<span class="p">${money(it.price)}</span></span>`+
   `<span class="ph">${it.sm?`<img src="${it.sm}" alt="" loading="lazy" width="84" height="84">`:''}<span class="add" aria-hidden="true">+</span><span class="qtyb" hidden></span></span></button>`;
 // Clover has no item photos, so match each item to our photo set by name: exact, then all words of a photo name, then a general keyword.
-const PHOTO_KEYS=[[/kulfi/,'mango-kulfi'],[/falooda/,'falooda-kulfi'],[/taro/,'taro-milk-tea'],[/fruit tea|refresher|lemonade/,'peach-fruit-tea'],[/milk ?tea|boba|bubble/,'classic-milk-tea'],
-  [/chai|karak/,'masala-chai'],[/coff?ee?\b|latte|cappuccino|espresso|mocha/,'south-indian-coffee'],[/crepe/,'nutella-crepe'],[/bowl|acai/,'protein-bowl'],
-  [/croissant/,'butter-croissant'],[/bun|maska|toast/,'bun-maska']];
+const PHOTO_KEYS=[[/kunaf.*shake|shake.*kunaf/,'dubai-kunafa-milkshake'],[/kunaf/,'dubai-kunafa-crepe'],[/marshm/,'marshmallow-crunch-crepe'],[/osmania/,'osmania-biscuits'],[/hot choc/,'hot-chocolate'],[/mojito/,'virgin-mojito'],[/irani/,'irani-chai'],[/kulfi/,'mango-kulfi'],[/falooda/,'falooda-kulfi'],[/taro/,'taro-milk-tea'],[/fruit tea|refresher|lemonade/,'peach-fruit-tea'],[/milk ?tea|boba|bubble/,'classic-milk-tea'],
+  [/chai|karak/,'masala-chai'],[/coff?ee?\b|latte|cappuccino|espresso|mocha/,'coffee'],[/crepe/,'nutella-crepe'],[/bowl|acai/,'protein-bowl'],
+  [/croissant|crossiant/,'butter-croissant'],[/bun|maska|toast/,'bun-maska']];
 function photoFor(name){const s=slug(name);if(D.photos.includes(s))return s;const w=new Set(s.split('-'));
   const hit=D.photos.filter(p=>p.split('-').every(x=>w.has(x))).sort((a,b)=>b.length-a.length)[0];if(hit)return hit;
   const n=name.toLowerCase();const k=PHOTO_KEYS.find(([re])=>re.test(n));return k&&D.photos.includes(k[1])?k[1]:null}
@@ -685,13 +749,16 @@ for(let i=0;i<12;i++){const t=new Date(now.getTime()+i*9e5);const o=document.cre
 const sheet=$('#sheet');let cur=null,qty=1,lastBtn=null;
 const chosen=()=>cur.opts.flatMap((g,gi)=>[...sheet.querySelectorAll(`[name=o${gi}]:checked`)].map(i=>g.mods[i.value]));
 const unit=()=>cur.price+chosen().reduce((a,m)=>a+m.price,0);
-const sync=()=>{$('#s-qty').textContent=qty;$('#s-add').textContent='Add '+qty+' to order · '+money(unit()*qty)};
+const sync=()=>{cur.opts.forEach((g,gi)=>{const fs=sheet.querySelector(`.og[data-g="${gi}"]`),ins=[...fs.querySelectorAll('input')],n=ins.filter(i=>i.checked).length;
+    fs.classList.toggle('ok',g.min>0&&n>=g.min);if(n>=g.min)fs.classList.remove('miss');
+    if(g.max>1)ins.forEach(i=>i.disabled=!i.checked&&n>=g.max)});$('#s-qty').textContent=qty;$('#s-add').textContent='Add '+qty+' to order · '+money(unit()*qty)};
 function openItem(id,btn){cur=ITEMS.get(id);qty=1;lastBtn=btn;const im=sheet.querySelector('img');
   im.hidden=!cur.img;if(cur.img){im.src=cur.img;im.alt=cur.name}$('#s-name').textContent=cur.name;$('#s-price').textContent=money(cur.price);
   $('#s-desc').textContent=cur.desc;$('#s-desc').hidden=!cur.desc;
-  $('#s-opts').innerHTML=cur.opts.map((g,gi)=>{const one=g.max===1,hint=one?'':g.min?`Choose at least ${g.min}`:g.max?`Up to ${g.max}`:'';
-    return `<fieldset><legend>${esc(g.name)}${hint?` <small class="muted">${hint}</small>`:''}</legend><div class="opts">${g.mods.map((o,oi)=>
-      `<label><input type="${one?'radio':'checkbox'}" name="o${gi}" value="${oi}"${one&&g.min&&!oi?' checked':''}><span>${esc(o.name)}${o.price?' +'+money(o.price):''}</span></label>`).join('')}</div></fieldset>`}).join('');
+  $('#s-opts').innerHTML=cur.opts.map((g,gi)=>{const one=g.max===1;
+    const sub=one?'Select 1':g.min&&g.min===g.max?`Select ${g.min}`:g.min?`Select at least ${g.min}`:g.max?`Select up to ${g.max}`:'Select any';
+    return `<fieldset class="og" data-g="${gi}"><legend><span class="ogt"><span><b>${esc(g.name)}</b><small>${sub}</small></span><span class="req${g.min?'':' opt'}">${g.min?'Required':'Optional'}</span></span></legend>${g.mods.map((o,oi)=>
+      `<label class="oc"><span class="on">${esc(o.name)}</span>${o.price?`<span class="op">+${money(o.price)}</span>`:''}<input type="${one?'radio':'checkbox'}" name="o${gi}" value="${oi}"><i aria-hidden="true"></i></label>`).join('')}</fieldset>`}).join('');
   $('#s-note').value='';sync();sheet.hidden=false;document.body.style.overflow='hidden';sheet.querySelector('.close').focus()}
 function closeItem(){sheet.hidden=true;if(!cartOpen())document.body.style.overflow='';lastBtn&&lastBtn.focus()}
 $('.omenu').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)openItem(b.dataset.add,b)});
@@ -700,7 +767,7 @@ sheet.addEventListener('change',sync);
 $('#s-minus').addEventListener('click',()=>{qty=Math.max(1,qty-1);sync()});$('#s-plus').addEventListener('click',()=>{qty=Math.min(20,qty+1);sync()});
 $('#s-add').addEventListener('click',()=>{
   for(const [gi,g] of cur.opts.entries()){const n=sheet.querySelectorAll(`[name=o${gi}]:checked`).length;
-    if(n<g.min)return toast(g.max===1?`Choose a ${g.name.toLowerCase()}`:`Choose at least ${g.min} for ${g.name}`);
+    if(n<g.min){const fs=sheet.querySelector(`.og[data-g="${gi}"]`);fs.classList.add('miss');fs.scrollIntoView({behavior:'smooth',block:'center'});return toast(g.max===1?`Choose a ${g.name.toLowerCase()}`:`Choose at least ${g.min} for ${g.name}`)}
     if(g.max&&n>g.max)return toast(`Choose up to ${g.max} for ${g.name}`)}
   const mods=chosen(),names=mods.map(m=>m.name).filter(v=>!/^Regular/.test(v)),note=$('#s-note').value.trim();
   const key=cur.id+'|'+mods.map(m=>m.id||m.name).join(',')+'|'+note;
@@ -801,7 +868,12 @@ function render(){
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let tt;function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1600)}
-setStore(state.store);
+// order.html?item=<name> (from the Menu page) opens that item's options once the menu is in
+function openWanted(){const q=new URLSearchParams(location.search),w=q.get('item');if(!w)return;q.delete('item');
+  history.replaceState(null,'',location.pathname+(q.size?'?'+q:''));const s=slug(w),all=[...ITEMS.values()];
+  const it=all.find(i=>slug(i.name)===s)||all.find(i=>{const iw=new Set(slug(i.name).split('-'));return s.split('-').every(x=>iw.has(x))});if(!it)return;
+  const b=document.querySelector(`[data-add="${CSS.escape(it.id)}"]`);b&&b.scrollIntoView({block:'center'});openItem(it.id,b)}
+setStore(state.store).then(openWanted,openWanted);
 // preselect the closest cafe, unless the link already chose one
 const rad=x=>x*Math.PI/180,dist=(a,b,c,d)=>Math.sin(rad(c-a)/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(rad(d-b)/2)**2;
 if(!want&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{const {latitude:a,longitude:b}=p.coords;
@@ -816,7 +888,7 @@ MOTION_ON = "<script>if('IntersectionObserver'in window&&matchMedia('(prefers-re
 
 def page(title, desc, body, is_index=False, extra_js=""):
     head = (f'<title>{title}</title><meta name="claude:viewport-fit-sides" content="cover"><meta name="theme-color" content="#faf6ef">'
-            f'<meta name="description" content="{esc(desc)}"><meta property="og:image" content="{img("chai-pour")}"><link rel="icon" href="assets/img/logo.png">{FONTS}<style>{CSS}</style>{MOTION_ON}')
+            f'<meta name="description" content="{esc(desc)}"><meta property="og:image" content="{img("cafe-spread")}"><link rel="icon" href="assets/img/logo.png">{FONTS}<style>{CSS}</style>{MOTION_ON}')
     tail = f'<script>{JS}{extra_js}</script>'
     if ARTIFACT and is_index:
         return head + body + tail
@@ -831,20 +903,20 @@ ICONS = {
     "visit": '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
 }
 PIN = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS["visit"] + '</svg>'
-NAV = [("home", "Home", "index.html"), ("menu", "Menu", "menu.html"), ("order", "Order", "order.html"),
+NAV = [("home", "Home", "index.html"), ("order", "Menu", "order.html"),
        ("rewards", "Rewards", "rewards.html"), ("visit", "Visit", "visit.html")]
 
 def header(current="home", over=False):
     cur = lambda k: ' aria-current="page"' if k == current else ""
-    links = "".join(f'<a href="{h}"{cur(k)}>{"Join our Rewards Program" if k == "rewards" else t}</a>' for k, t, h in NAV if k != "order")
-    tabs = "".join(f'<a href="{h}"{cur(k)}><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[k]}</svg>{t}</a>' for k, t, h in NAV)
+    links = "".join(f'<a href="{h}"{cur(k)}>{"Join our Rewards Program" if k == "rewards" else t}</a>' for k, t, h in NAV)
+    tabs = "".join(f'<a href="{h}"{cur(k)}><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS["menu" if k == "order" else k]}</svg>{t}</a>' for k, t, h in NAV)
     return (f'<header class="top{" over" if over else ""}"><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark.png" alt="Misree Chai" width="404" height="219"></a>'
-            f'<nav class="nav" aria-label="Main">{links}</nav><a class="btn" href="order.html"{cur("order")}>Order Online</a></div></header>'
+            f'<nav class="nav" aria-label="Main">{links}</nav>{"" if current == "order" else '<a class="btn" href="order.html">Order Online</a>'}</div></header>'
             f'<nav class="tabbar" aria-label="Main">{tabs}</nav>')
 
 def footer():
     return (f'<footer><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark-light.png" alt="Misree Chai" width="404" height="219" loading="lazy"></a>'
-            f'<nav aria-label="More"><a href="menu.html">Menu</a><a href="order.html">Order pickup</a><a href="rewards.html">Rewards</a><a href="visit.html">Visit</a>'
+            f'<nav aria-label="More"><a href="order.html">Menu &amp; order</a><a href="rewards.html">Rewards</a><a href="visit.html">Visit</a>'
             f'<a href="{INSTA}" target="_blank" rel="noopener">Instagram</a><a href="{DOORDASH}" target="_blank" rel="noopener">DoorDash</a><a href="{UBER}" target="_blank" rel="noopener">Uber Eats</a></nav>'
             f'<p>Jersey City &amp; Jackson Heights. Prices are from the cafe\'s in-store menu and may change. Photos are styled representations.</p></div></footer>')
 
@@ -862,32 +934,38 @@ def loc_cards():
                 f'<div class="acts"><a class="btn sec" href="{L["dir"]}" target="_blank" rel="noopener">Directions</a><a class="btn" href="order.html?store={L["id"]}">Order</a></div></div>')
     return f'<div class="locs">{"".join(card(L) for L in LOCATIONS)}</div>'
 
+# Shown in the "Most popular" row on the home page; each opens that item's options on the menu page.
+POPULAR = ["Mango Kulfi Milk Tea", "Ferrero Rocher Milkshake", "Dubai Kunafa Crepe", "Nutella Bowl", "Masala Chai", "Pink Berry"]
+
 def build_index():
-    tiles = "".join(f'<a class="tile" href="menu.html#{g}"><img src="{img(MENU_BANNERS[g])}" alt="" loading="lazy" width="1400" height="1054"><span>{name}</span></a>' for g, name, _ in GROUPS)
+    tiles = "".join(f'<a class="tile" href="order.html#{GROUP_FIRST[g]}"><img src="{img(MENU_BANNERS[g])}" alt="" loading="lazy" width="1400" height="1054"><span>{name}</span></a>' for g, name, _ in GROUPS)
+    price = {n: p for c in CATS for n, p, *_ in items_of(c)}
+    photo = {n: im for c in CATS for n, _, im, *_ in items_of(c)}
+    pops = "".join(f'<a class="pop" href="order.html?item={quote(n)}"><span class="pim"><img src="{sm(photo[n])}" alt="" loading="lazy" width="320" height="320"><i aria-hidden="true">+</i></span>'
+                   f'<b>{n}</b><em>${price[n]}</em></a>' for n in POPULAR)
     body = f'''{header("home", over=True)}
-<main>
-<section class="hero"><img src="{img("chai-pour")}" alt="Chai being poured into small glasses" width="1400" height="1054" fetchpriority="high">
+<main class="home">
+<section class="hero"><img src="{img("cafe-spread")}" alt="Crepes, kulfi milk tea, sparklers and a Ferrero shake on a wooden table at Misree Chai" width="1400" height="1052" fetchpriority="high">
 <div class="wrap"><h1><img class="hwm" src="assets/img/art/wordmark-light.png" alt="Misree Chai" width="404" height="219"></h1>
 <p class="lede">Chai house and crepe bar in Jersey City and Jackson Heights.</p>
-<div class="ctas"><a class="btn" href="order.html">Order pickup</a><a class="btn ghost" href="menu.html">View menu</a></div></div></section>
-<section class="sec-pad"><div class="wrap"><div class="panel intro"><p class="eyebrow">Welcome</p>
+<div class="ctas"><a class="btn" href="order.html">Order pickup</a><a class="btn ghost" href="visit.html">Find a cafe</a></div></div></section>
+<section class="sec-pad"><div class="wrap"><div class="panel"><div class="shead"><h2>Most popular</h2><a href="order.html">Full menu</a></div>
+<div class="rail pops">{pops}</div></div></div></section>
+<section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel intro"><p class="eyebrow">Welcome</p>
 <h2>Spiced chai, kulfi milk teas, warm crepes and acai bowls</h2>
 <p>Made fresh at both cafes, for here or to go.</p>
 <div class="tiles">{tiles}</div></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel split"><img src="{img("misri")}" alt="Misri rock sugar beside a glass of chai" loading="lazy" width="1400" height="1054">
 <div><p class="eyebrow">Our name</p><h2>Named for the sugar that sweetens the cup</h2>
 <p>Misri is crystallized rock sugar, stirred into chai and passed around after meals across South Asia. We brought that ritual to Jersey City and Jackson Heights, alongside the milk teas, crepes and bowls our neighbors keep coming back for.</p>
-<a class="btn sec" href="menu.html">See the menu</a></div></div></div></section>
+<a class="btn sec" href="order.html">See the menu</a></div></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="promo"><div><h2>Skip the line</h2>
 <p>Order ahead for pickup, or join our <a href="rewards.html">Rewards Program</a> to earn on every visit.</p></div><a class="btn" href="order.html">Start an order</a></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel"><div class="shead"><h2>Visit us</h2><a href="visit.html">Map</a></div>{loc_plain()}</div></div></section>
 </main>{footer()}'''
     return page("Misree Chai", "Misree Chai: chai, kulfi milk tea, crepes and bowls in Jersey City and Jackson Heights. Order online for pickup.", body, True)
 
-QV = '''<div class="sheet" id="qv" hidden role="dialog" aria-modal="true" aria-labelledby="qv-t"><div class="box"><button class="close" type="button" aria-label="Close">✕</button><img src="" alt="">
-<div class="in"><h3 id="qv-t"></h3><p class="price"></p><p class="desc"></p></div><div class="bar"><a class="btn block" href="order.html">Order for pickup</a></div></div></div>'''
-
-MENU_BANNERS = {"drinks": "milk-tea-pour", "crepes": "ferrero-crepe", "bowls": "nutella-acai-bowl", "bakery": "bun-maska"}
+MENU_BANNERS = {"drinks": "milk-tea-pour", "crepes": "ferrero-crepe", "bowls": "nutella-acai-bowl", "bakery": "bun-maska-banner"}
 
 def item_row(n, p, im, d, attrs, add=False):
     extra = '<span class="add" aria-hidden="true">+</span><span class="qtyb" hidden></span>' if add else ""
@@ -895,28 +973,15 @@ def item_row(n, p, im, d, attrs, add=False):
     return (f'<button class="row{"" if im else " noph"}" type="button" {attrs}><span class="txt"><span class="n">{n}</span>{f"<small>{d}</small>" if d else ""}<span class="p">${p}</span></span>'
             f'<span class="ph">{pic}{extra}</span></button>')
 
-def build_menu():
-    chips = "".join(f'<a href="#{g}">{name}</a>' for g, name, _ in GROUPS)
-    secs = ""
-    for g, name, slugs in GROUPS:
-        lists = ""
-        for sl in slugs:
-            c = BYSLUG[sl]
-            sub = f'<h3 class="msub" id="{sl}"><i aria-hidden="true">✦</i>{c["name"]}<i aria-hidden="true">✦</i></h3>' if len(slugs) > 1 else ""
-            rows = "".join(f'<li><button class="mi" type="button" data-qv data-title="{esc(n)}" data-price="${p}" data-img="{img(im) if im else ''}" data-desc="{esc(d)}">'
-                           f'<span class="mt"><span class="n">{n}</span><span class="dots"></span><span class="p">${p}</span></span>{f"<small>{d}</small>" if d else ""}</button></li>' for n, p, im, d, _ in items_of(c))
-            lists += f'{sub}<ul class="mlist">{rows}</ul>'
-        count = sum(len(BYSLUG[sl]["items"]) for sl in slugs)
-        secs += (f'<section class="mgroup" id="{g}" data-sec><div class="mban"><img src="{img(MENU_BANNERS[g])}" alt="" loading="lazy" width="1400" height="1054"><div><h2>{name}</h2><span>{count} items</span></div></div>'
-                 f'{lists}</section>')
-    body = f'''{header("menu")}<main>
-<div class="phead"><div class="wrap"><h1>Menu</h1><p>Served at both cafes. Tap any item to see a photo.</p></div></div>
-<nav class="chips" aria-label="Menu sections"><div class="wrap">{chips}</div></nav>
-<div class="wrap">{secs}
-<p class="note">Prices are from the in-store menu and may change.</p>
-<div class="endcta"><a class="btn" href="order.html">Order for pickup</a></div></div></main>
-{footer()}{QV}'''
-    return page("Menu · Misree Chai", "The full Misree Chai menu: drinks, crepes, bowls and bakery.", body)
+GROUP_FIRST = {g: f"o-{slugs[0]}" for g, _, slugs in GROUPS}
+
+def build_menu_redirect():
+    """menu.html used to be a separate menu board; it now forwards to the one menu you can order from."""
+    m = json.dumps(GROUP_FIRST)
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Menu · Misree Chai</title><meta name="robots" content="noindex">'
+            f'<link rel="canonical" href="order.html"><meta http-equiv="refresh" content="0;url=order.html">'
+            f'<script>var m={m},h=location.hash.slice(1);location.replace("order.html"+(m[h]?"#"+m[h]:location.hash))</script></head>'
+            f'<body><a href="order.html">See the menu</a></body></html>')
 
 def build_order():
     items = []
@@ -935,7 +1000,7 @@ def build_order():
     seg = "".join(f'<button type="button" data-store="{L["id"]}" aria-pressed="false"><b>{L["name"]}</b><span>{L["line1"]}</span></button>' for L in LOCATIONS)
     chips = "".join(f'<a href="#o-{c["slug"]}">{c["name"]}</a>' for c in CATS)
     body = f'''{header("order")}<main class="opage">
-<section class="obar"><div class="wrap"><div><h1>Order online</h1><p class="demo">Demo preview. Orders aren't sent to the cafe and no card is charged.</p>
+<section class="obar"><div class="wrap"><div><h1>Menu</h1><p class="demo">Demo preview. Orders aren't sent to the cafe and no card is charged.</p>
 <button class="psum" id="psum" type="button" aria-haspopup="dialog">{PIN}<span><b id="ps-store"></b><span id="ps-meta"></span></span><em>Change</em></button></div>
 <div class="ocontrols" id="pick" role="dialog" aria-label="Pickup details"><h3 class="phd">Pickup details</h3>
 <div><span class="lbl">Pick up from</span><div class="seg" role="group" aria-label="Pickup location">{seg}</div></div>
@@ -955,7 +1020,7 @@ def build_order():
 <div id="toast" class="toast" hidden role="status"></div>
 <script type="application/json" id="menu-data">{data}</script>
 {footer()}'''
-    return page("Order Online · Misree Chai", "Order Misree Chai online for pickup in Jersey City or Jackson Heights.", body, extra_js=ORDER_JS)
+    return page("Menu · Misree Chai", "The Misree Chai menu: chai, milk tea, refreshers, shakes, crepes, bowls and bakery. Order online for pickup in Jersey City or Jackson Heights.", body, extra_js=ORDER_JS)
 
 def build_visit():
     strip = "".join(f'<img src="{sm(n)}" alt="" loading="lazy" width="520" height="650">' for n in ["cafe-counter", "store-jersey-city", "ferrero-crepe", "loaded-pancakes", "store-jackson-heights"])
@@ -979,12 +1044,14 @@ def build_rewards():
              ("2", "Order or check in", "Order ahead in the app, or show it at the counter when you pay."),
              ("3", "Earn rewards", "Every visit counts toward rewards you can use at either cafe.")]
     st = "".join(f'<li><span class="num">{n}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for n, t, d in steps)
+    btns = store_btn(APP_STORE, "Download on the", "App Store") + store_btn(PLAY_STORE, "Get it on", "Google Play")
+    stores = f'<div class="stores">{btns}</div>' if btns else '<p class="soon">App download links are coming soon. Ask at the counter to join today.</p>'
     body = f'''{header("rewards")}<main>
 <div class="phead"><div class="wrap"><h1>Rewards</h1><p>Join our Rewards Program through the Misree Chai app.</p></div></div>
 <section class="sec-pad" style="padding-top:16px"><div class="wrap rwrap">
 <div class="panel rhero"><img src="{img("chai-cheers")}" alt="Two glasses of chai raised over bun maska and a crepe" width="1400" height="1054">
 <div><h2>Every cup brings you closer to the next one</h2><p>Order ahead, skip the line, earn rewards on every visit, and hear about new drinks first.</p>
-<div class="stores">{store_btn(APP_STORE, "Download on the", "App Store")}{store_btn(PLAY_STORE, "Get it on", "Google Play")}</div></div></div>
+{stores}</div></div>
 <div class="panel"><h2>How it works</h2><ol class="steps">{st}</ol></div>
 <div class="promo"><div><h2>Hungry now?</h2><p>Order on the website for pickup at Jersey City or Jackson Heights.</p></div><a class="btn" href="order.html">Start an order</a></div>
 </div></section>
@@ -1042,7 +1109,7 @@ def write_ornaments(out):
 
 os.makedirs(OUT, exist_ok=True)
 write_ornaments(OUT)
-for name, fn in [("index.html", build_index), ("menu.html", build_menu), ("order.html", build_order), ("visit.html", build_visit), ("rewards.html", build_rewards)]:
+for name, fn in [("index.html", build_index), ("menu.html", build_menu_redirect), ("order.html", build_order), ("visit.html", build_visit), ("rewards.html", build_rewards)]:
     with open(os.path.join(OUT, name), "w") as fh:
         fh.write(fn())
 print("built", OUT)
