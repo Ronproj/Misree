@@ -2,7 +2,7 @@
 Usage: python3 tools/build.py OUTDIR [--artifact]
 Pages reference photos at assets/img/<name>.jpg, with 520px copies in assets/img/sm/ for cards and lists."""
 import os, sys, html, json
-from urllib.parse import quote_plus
+from urllib.parse import quote, quote_plus
 
 OUT = sys.argv[1]
 ARTIFACT = "--artifact" in sys.argv
@@ -26,7 +26,7 @@ PLAY_STORE = None
 def store_btn(url, small, big):
     if url:
         return f'<a class="store" href="{url}" target="_blank" rel="noopener"><small>{small}</small><b>{big}</b></a>'
-    return f'<span class="store" aria-disabled="true" title="Link coming soon"><small>{small}</small><b>{big}</b></span>'
+    return ""
 
 # Menu data from the cafe's in-store menu board (Misree Chai NY, photo sent by Ron on 2026-11-06).
 # Item: (name, price, photo or None, description[, options key]). A category's opts names its default entry in OPTIONS.
@@ -596,6 +596,49 @@ footer .brand .wm{height:44px}
 .motion .hero .wrap>:nth-child(3){animation-delay:.55s}
 .motion .phead .wrap>:nth-child(2){animation-delay:.12s}
 .motion .hero .wrap{will-change:opacity,translate}
+
+/* design pass (2026-12-02) */
+/* section titles in Jost; the tall board lettering stays for page titles and big statements */
+body .osec h2,body .shead h2,body .panel:not(.intro)>h2{font-family:var(--font);font-weight:600;font-size:22px;line-height:1.2;letter-spacing:-.01em;color:var(--ink)}
+body .osec h2{margin-bottom:4px}
+@media (min-width:900px){body .osec h2,body .shead h2,body .panel:not(.intro)>h2{font-size:26px}body .osec h2{margin-bottom:14px}}
+/* tighter item rows: about 7 per phone screen */
+.row{grid-template-columns:minmax(0,1fr) 72px;gap:14px;padding:10px 0}
+.row img{width:72px;height:72px}
+.row .p{margin-top:3px}
+.row small{-webkit-line-clamp:1}
+.row .add{width:28px;height:28px;right:-4px;bottom:-4px}
+@media (min-width:900px){
+  .ogrid .row{grid-template-columns:minmax(0,1fr) 88px;padding:12px}
+  .ogrid .row img{width:88px;height:88px}
+  .ogrid .row.noph{min-height:88px}
+  .row small{-webkit-line-clamp:2}
+}
+/* home: the hero already shows the big wordmark, so the header logo waits until you scroll */
+.top.over .brand{transition:opacity .25s}
+.top.over:not(.solid) .brand{opacity:0;pointer-events:none}
+/* most popular */
+.pops>*{width:148px}
+.pop{display:block;color:var(--ink)}
+.pim{position:relative;display:block}
+.pim img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-sm);background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.pim i{position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:normal 20px/1 var(--font);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.pop b{display:block;margin-top:8px;font-size:15px;font-weight:500;line-height:1.3}
+.pop em{display:block;margin-top:2px;font-style:normal;font-size:14px;color:var(--muted)}
+.pop:hover .pim img{box-shadow:inset 0 0 0 1px var(--line-2)}
+@media (min-width:900px){.lps{column-gap:0}.lp:first-child{padding-right:40px}}
+@media (min-width:900px){.rail.pops{grid-template-columns:repeat(6,1fr)}.pops>*{width:auto}}
+.soon{font-size:15px;color:var(--muted);padding:12px 14px;border-radius:var(--r-sm);background:var(--soft);max-width:44ch}
+/* desktop home: open full-width sections instead of narrow cards on a cream page */
+@media (min-width:900px){
+  .home .sec-pad .panel{background:none;box-shadow:none;padding:0}
+  .home .sec-pad{padding-block:56px}
+  .home .sec-pad+.sec-pad{border-top:1px solid var(--line)}
+  .home .sec-pad[style]{padding-top:56px!important}
+  .home .split{gap:64px}
+  .home .split img{aspect-ratio:5/4}
+  .home .intro h2{font-size:64px}
+}
 """
 
 JS = r"""
@@ -860,20 +903,20 @@ ICONS = {
     "visit": '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
 }
 PIN = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS["visit"] + '</svg>'
-NAV = [("home", "Home", "index.html"), ("menu", "Menu", "menu.html"), ("order", "Order", "order.html"),
+NAV = [("home", "Home", "index.html"), ("order", "Menu", "order.html"),
        ("rewards", "Rewards", "rewards.html"), ("visit", "Visit", "visit.html")]
 
 def header(current="home", over=False):
     cur = lambda k: ' aria-current="page"' if k == current else ""
-    links = "".join(f'<a href="{h}"{cur(k)}>{"Join our Rewards Program" if k == "rewards" else t}</a>' for k, t, h in NAV if k != "order")
-    tabs = "".join(f'<a href="{h}"{cur(k)}><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[k]}</svg>{t}</a>' for k, t, h in NAV)
+    links = "".join(f'<a href="{h}"{cur(k)}>{"Join our Rewards Program" if k == "rewards" else t}</a>' for k, t, h in NAV)
+    tabs = "".join(f'<a href="{h}"{cur(k)}><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS["menu" if k == "order" else k]}</svg>{t}</a>' for k, t, h in NAV)
     return (f'<header class="top{" over" if over else ""}"><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark.png" alt="Misree Chai" width="404" height="219"></a>'
-            f'<nav class="nav" aria-label="Main">{links}</nav><a class="btn" href="order.html"{cur("order")}>Order Online</a></div></header>'
+            f'<nav class="nav" aria-label="Main">{links}</nav>{"" if current == "order" else '<a class="btn" href="order.html">Order Online</a>'}</div></header>'
             f'<nav class="tabbar" aria-label="Main">{tabs}</nav>')
 
 def footer():
     return (f'<footer><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark-light.png" alt="Misree Chai" width="404" height="219" loading="lazy"></a>'
-            f'<nav aria-label="More"><a href="menu.html">Menu</a><a href="order.html">Order pickup</a><a href="rewards.html">Rewards</a><a href="visit.html">Visit</a>'
+            f'<nav aria-label="More"><a href="order.html">Menu &amp; order</a><a href="rewards.html">Rewards</a><a href="visit.html">Visit</a>'
             f'<a href="{INSTA}" target="_blank" rel="noopener">Instagram</a><a href="{DOORDASH}" target="_blank" rel="noopener">DoorDash</a><a href="{UBER}" target="_blank" rel="noopener">Uber Eats</a></nav>'
             f'<p>Jersey City &amp; Jackson Heights. Prices are from the cafe\'s in-store menu and may change. Photos are styled representations.</p></div></footer>')
 
@@ -891,30 +934,36 @@ def loc_cards():
                 f'<div class="acts"><a class="btn sec" href="{L["dir"]}" target="_blank" rel="noopener">Directions</a><a class="btn" href="order.html?store={L["id"]}">Order</a></div></div>')
     return f'<div class="locs">{"".join(card(L) for L in LOCATIONS)}</div>'
 
+# Shown in the "Most popular" row on the home page; each opens that item's options on the menu page.
+POPULAR = ["Mango Kulfi Milk Tea", "Ferrero Rocher Milkshake", "Dubai Kunafa Crepe", "Nutella Bowl", "Masala Chai", "Pink Berry"]
+
 def build_index():
-    tiles = "".join(f'<a class="tile" href="menu.html#{g}"><img src="{img(MENU_BANNERS[g])}" alt="" loading="lazy" width="1400" height="1054"><span>{name}</span></a>' for g, name, _ in GROUPS)
+    tiles = "".join(f'<a class="tile" href="order.html#{GROUP_FIRST[g]}"><img src="{img(MENU_BANNERS[g])}" alt="" loading="lazy" width="1400" height="1054"><span>{name}</span></a>' for g, name, _ in GROUPS)
+    price = {n: p for c in CATS for n, p, *_ in items_of(c)}
+    photo = {n: im for c in CATS for n, _, im, *_ in items_of(c)}
+    pops = "".join(f'<a class="pop" href="order.html?item={quote(n)}"><span class="pim"><img src="{sm(photo[n])}" alt="" loading="lazy" width="320" height="320"><i aria-hidden="true">+</i></span>'
+                   f'<b>{n}</b><em>${price[n]}</em></a>' for n in POPULAR)
     body = f'''{header("home", over=True)}
-<main>
+<main class="home">
 <section class="hero"><img src="{img("cafe-spread")}" alt="Crepes, kulfi milk tea, sparklers and a Ferrero shake on a wooden table at Misree Chai" width="1400" height="1052" fetchpriority="high">
 <div class="wrap"><h1><img class="hwm" src="assets/img/art/wordmark-light.png" alt="Misree Chai" width="404" height="219"></h1>
 <p class="lede">Chai house and crepe bar in Jersey City and Jackson Heights.</p>
-<div class="ctas"><a class="btn" href="order.html">Order pickup</a><a class="btn ghost" href="menu.html">View menu</a></div></div></section>
-<section class="sec-pad"><div class="wrap"><div class="panel intro"><p class="eyebrow">Welcome</p>
+<div class="ctas"><a class="btn" href="order.html">Order pickup</a><a class="btn ghost" href="visit.html">Find a cafe</a></div></div></section>
+<section class="sec-pad"><div class="wrap"><div class="panel"><div class="shead"><h2>Most popular</h2><a href="order.html">Full menu</a></div>
+<div class="rail pops">{pops}</div></div></div></section>
+<section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel intro"><p class="eyebrow">Welcome</p>
 <h2>Spiced chai, kulfi milk teas, warm crepes and acai bowls</h2>
 <p>Made fresh at both cafes, for here or to go.</p>
 <div class="tiles">{tiles}</div></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel split"><img src="{img("misri")}" alt="Misri rock sugar beside a glass of chai" loading="lazy" width="1400" height="1054">
 <div><p class="eyebrow">Our name</p><h2>Named for the sugar that sweetens the cup</h2>
 <p>Misri is crystallized rock sugar, stirred into chai and passed around after meals across South Asia. We brought that ritual to Jersey City and Jackson Heights, alongside the milk teas, crepes and bowls our neighbors keep coming back for.</p>
-<a class="btn sec" href="menu.html">See the menu</a></div></div></div></section>
+<a class="btn sec" href="order.html">See the menu</a></div></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="promo"><div><h2>Skip the line</h2>
 <p>Order ahead for pickup, or join our <a href="rewards.html">Rewards Program</a> to earn on every visit.</p></div><a class="btn" href="order.html">Start an order</a></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel"><div class="shead"><h2>Visit us</h2><a href="visit.html">Map</a></div>{loc_plain()}</div></div></section>
 </main>{footer()}'''
     return page("Misree Chai", "Misree Chai: chai, kulfi milk tea, crepes and bowls in Jersey City and Jackson Heights. Order online for pickup.", body, True)
-
-QV = '''<div class="sheet" id="qv" hidden role="dialog" aria-modal="true" aria-labelledby="qv-t"><div class="box"><button class="close" type="button" aria-label="Close">✕</button><img src="" alt="">
-<div class="in"><h3 id="qv-t"></h3><p class="price"></p><p class="desc"></p></div><div class="bar"><a class="btn block" href="order.html">Choose options and order</a></div></div></div>'''
 
 MENU_BANNERS = {"drinks": "milk-tea-pour", "crepes": "ferrero-crepe", "bowls": "nutella-acai-bowl", "bakery": "bun-maska-banner"}
 
@@ -924,29 +973,15 @@ def item_row(n, p, im, d, attrs, add=False):
     return (f'<button class="row{"" if im else " noph"}" type="button" {attrs}><span class="txt"><span class="n">{n}</span>{f"<small>{d}</small>" if d else ""}<span class="p">${p}</span></span>'
             f'<span class="ph">{pic}{extra}</span></button>')
 
-def build_menu():
-    chips = "".join(f'<a href="#{g}">{name}</a>' for g, name, _ in GROUPS)
-    secs = ""
-    for g, name, slugs in GROUPS:
-        lists = ""
-        for sl in slugs:
-            c = BYSLUG[sl]
-            sub = f'<h3 class="msub" id="{sl}"><i aria-hidden="true">✦</i>{c["name"]}<i aria-hidden="true">✦</i></h3>' if len(slugs) > 1 else ""
-            rows = "".join(f'<li><button class="mi" type="button" data-qv data-title="{esc(n)}" data-price="${p}" data-img="{img(im) if im else ''}" data-desc="{esc(d)}">' +
-                           (f'<img class="mth" src="{sm(im)}" alt="" loading="lazy" width="56" height="56">' if im else '<span class="mth none" aria-hidden="true"></span>') +
-                           f'<span class="mtx"><span class="mt"><span class="n">{n}</span><span class="dots"></span><span class="p">${p}</span></span>{f"<small>{d}</small>" if d else ""}</span></button></li>' for n, p, im, d, _ in items_of(c))
-            lists += f'{sub}<ul class="mlist">{rows}</ul>'
-        count = sum(len(BYSLUG[sl]["items"]) for sl in slugs)
-        secs += (f'<section class="mgroup" id="{g}" data-sec><div class="mban"><img src="{img(MENU_BANNERS[g])}" alt="" loading="lazy" width="1400" height="1054"><div><h2>{name}</h2><span>{count} items</span></div></div>'
-                 f'{lists}</section>')
-    body = f'''{header("menu")}<main>
-<div class="phead"><div class="wrap"><h1>Menu</h1><p>Served at both cafes. Tap any item for a bigger photo.</p></div></div>
-<nav class="chips" aria-label="Menu sections"><div class="wrap">{chips}</div></nav>
-<div class="wrap">{secs}
-<p class="note">Prices are from the in-store menu and may change.</p>
-<div class="endcta"><a class="btn" href="order.html">Order for pickup</a></div></div></main>
-{footer()}{QV}'''
-    return page("Menu · Misree Chai", "The full Misree Chai menu: drinks, crepes, bowls and bakery.", body)
+GROUP_FIRST = {g: f"o-{slugs[0]}" for g, _, slugs in GROUPS}
+
+def build_menu_redirect():
+    """menu.html used to be a separate menu board; it now forwards to the one menu you can order from."""
+    m = json.dumps(GROUP_FIRST)
+    return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Menu · Misree Chai</title><meta name="robots" content="noindex">'
+            f'<link rel="canonical" href="order.html"><meta http-equiv="refresh" content="0;url=order.html">'
+            f'<script>var m={m},h=location.hash.slice(1);location.replace("order.html"+(m[h]?"#"+m[h]:location.hash))</script></head>'
+            f'<body><a href="order.html">See the menu</a></body></html>')
 
 def build_order():
     items = []
@@ -965,7 +1000,7 @@ def build_order():
     seg = "".join(f'<button type="button" data-store="{L["id"]}" aria-pressed="false"><b>{L["name"]}</b><span>{L["line1"]}</span></button>' for L in LOCATIONS)
     chips = "".join(f'<a href="#o-{c["slug"]}">{c["name"]}</a>' for c in CATS)
     body = f'''{header("order")}<main class="opage">
-<section class="obar"><div class="wrap"><div><h1>Order online</h1><p class="demo">Demo preview. Orders aren't sent to the cafe and no card is charged.</p>
+<section class="obar"><div class="wrap"><div><h1>Menu</h1><p class="demo">Demo preview. Orders aren't sent to the cafe and no card is charged.</p>
 <button class="psum" id="psum" type="button" aria-haspopup="dialog">{PIN}<span><b id="ps-store"></b><span id="ps-meta"></span></span><em>Change</em></button></div>
 <div class="ocontrols" id="pick" role="dialog" aria-label="Pickup details"><h3 class="phd">Pickup details</h3>
 <div><span class="lbl">Pick up from</span><div class="seg" role="group" aria-label="Pickup location">{seg}</div></div>
@@ -985,7 +1020,7 @@ def build_order():
 <div id="toast" class="toast" hidden role="status"></div>
 <script type="application/json" id="menu-data">{data}</script>
 {footer()}'''
-    return page("Order Online · Misree Chai", "Order Misree Chai online for pickup in Jersey City or Jackson Heights.", body, extra_js=ORDER_JS)
+    return page("Menu · Misree Chai", "The Misree Chai menu: chai, milk tea, refreshers, shakes, crepes, bowls and bakery. Order online for pickup in Jersey City or Jackson Heights.", body, extra_js=ORDER_JS)
 
 def build_visit():
     strip = "".join(f'<img src="{sm(n)}" alt="" loading="lazy" width="520" height="650">' for n in ["cafe-counter", "store-jersey-city", "ferrero-crepe", "loaded-pancakes", "store-jackson-heights"])
@@ -1009,12 +1044,14 @@ def build_rewards():
              ("2", "Order or check in", "Order ahead in the app, or show it at the counter when you pay."),
              ("3", "Earn rewards", "Every visit counts toward rewards you can use at either cafe.")]
     st = "".join(f'<li><span class="num">{n}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for n, t, d in steps)
+    btns = store_btn(APP_STORE, "Download on the", "App Store") + store_btn(PLAY_STORE, "Get it on", "Google Play")
+    stores = f'<div class="stores">{btns}</div>' if btns else '<p class="soon">App download links are coming soon. Ask at the counter to join today.</p>'
     body = f'''{header("rewards")}<main>
 <div class="phead"><div class="wrap"><h1>Rewards</h1><p>Join our Rewards Program through the Misree Chai app.</p></div></div>
 <section class="sec-pad" style="padding-top:16px"><div class="wrap rwrap">
 <div class="panel rhero"><img src="{img("chai-cheers")}" alt="Two glasses of chai raised over bun maska and a crepe" width="1400" height="1054">
 <div><h2>Every cup brings you closer to the next one</h2><p>Order ahead, skip the line, earn rewards on every visit, and hear about new drinks first.</p>
-<div class="stores">{store_btn(APP_STORE, "Download on the", "App Store")}{store_btn(PLAY_STORE, "Get it on", "Google Play")}</div></div></div>
+{stores}</div></div>
 <div class="panel"><h2>How it works</h2><ol class="steps">{st}</ol></div>
 <div class="promo"><div><h2>Hungry now?</h2><p>Order on the website for pickup at Jersey City or Jackson Heights.</p></div><a class="btn" href="order.html">Start an order</a></div>
 </div></section>
@@ -1072,7 +1109,7 @@ def write_ornaments(out):
 
 os.makedirs(OUT, exist_ok=True)
 write_ornaments(OUT)
-for name, fn in [("index.html", build_index), ("menu.html", build_menu), ("order.html", build_order), ("visit.html", build_visit), ("rewards.html", build_rewards)]:
+for name, fn in [("index.html", build_index), ("menu.html", build_menu_redirect), ("order.html", build_order), ("visit.html", build_visit), ("rewards.html", build_rewards)]:
     with open(os.path.join(OUT, name), "w") as fh:
         fh.write(fn())
 print("built", OUT)

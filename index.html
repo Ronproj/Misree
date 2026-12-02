@@ -499,24 +499,69 @@ footer .brand .wm{height:44px}
 .motion .hero .wrap>:nth-child(3){animation-delay:.55s}
 .motion .phead .wrap>:nth-child(2){animation-delay:.12s}
 .motion .hero .wrap{will-change:opacity,translate}
-</style><script>if('IntersectionObserver'in window&&matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('motion')</script></head><body><header class="top over"><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark.png" alt="Misree Chai" width="404" height="219"></a><nav class="nav" aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="menu.html">Menu</a><a href="rewards.html">Join our Rewards Program</a><a href="visit.html">Visit</a></nav><a class="btn" href="order.html">Order Online</a></div></header><nav class="tabbar" aria-label="Main"><a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="menu.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg>Menu</a><a href="order.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Order</a><a href="rewards.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Rewards</a><a href="visit.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Visit</a></nav>
-<main>
+
+/* design pass (2026-12-02) */
+/* section titles in Jost; the tall board lettering stays for page titles and big statements */
+body .osec h2,body .shead h2,body .panel:not(.intro)>h2{font-family:var(--font);font-weight:600;font-size:22px;line-height:1.2;letter-spacing:-.01em;color:var(--ink)}
+body .osec h2{margin-bottom:4px}
+@media (min-width:900px){body .osec h2,body .shead h2,body .panel:not(.intro)>h2{font-size:26px}body .osec h2{margin-bottom:14px}}
+/* tighter item rows: about 7 per phone screen */
+.row{grid-template-columns:minmax(0,1fr) 72px;gap:14px;padding:10px 0}
+.row img{width:72px;height:72px}
+.row .p{margin-top:3px}
+.row small{-webkit-line-clamp:1}
+.row .add{width:28px;height:28px;right:-4px;bottom:-4px}
+@media (min-width:900px){
+  .ogrid .row{grid-template-columns:minmax(0,1fr) 88px;padding:12px}
+  .ogrid .row img{width:88px;height:88px}
+  .ogrid .row.noph{min-height:88px}
+  .row small{-webkit-line-clamp:2}
+}
+/* home: the hero already shows the big wordmark, so the header logo waits until you scroll */
+.top.over .brand{transition:opacity .25s}
+.top.over:not(.solid) .brand{opacity:0;pointer-events:none}
+/* most popular */
+.pops>*{width:148px}
+.pop{display:block;color:var(--ink)}
+.pim{position:relative;display:block}
+.pim img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-sm);background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.pim i{position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:normal 20px/1 var(--font);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.pop b{display:block;margin-top:8px;font-size:15px;font-weight:500;line-height:1.3}
+.pop em{display:block;margin-top:2px;font-style:normal;font-size:14px;color:var(--muted)}
+.pop:hover .pim img{box-shadow:inset 0 0 0 1px var(--line-2)}
+@media (min-width:900px){.lps{column-gap:0}.lp:first-child{padding-right:40px}}
+@media (min-width:900px){.rail.pops{grid-template-columns:repeat(6,1fr)}.pops>*{width:auto}}
+.soon{font-size:15px;color:var(--muted);padding:12px 14px;border-radius:var(--r-sm);background:var(--soft);max-width:44ch}
+/* desktop home: open full-width sections instead of narrow cards on a cream page */
+@media (min-width:900px){
+  .home .sec-pad .panel{background:none;box-shadow:none;padding:0}
+  .home .sec-pad{padding-block:56px}
+  .home .sec-pad+.sec-pad{border-top:1px solid var(--line)}
+  .home .sec-pad[style]{padding-top:56px!important}
+  .home .split{gap:64px}
+  .home .split img{aspect-ratio:5/4}
+  .home .intro h2{font-size:64px}
+}
+</style><script>if('IntersectionObserver'in window&&matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('motion')</script></head><body><header class="top over"><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark.png" alt="Misree Chai" width="404" height="219"></a><nav class="nav" aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="order.html">Menu</a><a href="rewards.html">Join our Rewards Program</a><a href="visit.html">Visit</a></nav><a class="btn" href="order.html">Order Online</a></div></header><nav class="tabbar" aria-label="Main"><a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="order.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg>Menu</a><a href="rewards.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Rewards</a><a href="visit.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Visit</a></nav>
+<main class="home">
 <section class="hero"><img src="assets/img/cafe-spread.jpg" alt="Crepes, kulfi milk tea, sparklers and a Ferrero shake on a wooden table at Misree Chai" width="1400" height="1052" fetchpriority="high">
 <div class="wrap"><h1><img class="hwm" src="assets/img/art/wordmark-light.png" alt="Misree Chai" width="404" height="219"></h1>
 <p class="lede">Chai house and crepe bar in Jersey City and Jackson Heights.</p>
-<div class="ctas"><a class="btn" href="order.html">Order pickup</a><a class="btn ghost" href="menu.html">View menu</a></div></div></section>
-<section class="sec-pad"><div class="wrap"><div class="panel intro"><p class="eyebrow">Welcome</p>
+<div class="ctas"><a class="btn" href="order.html">Order pickup</a><a class="btn ghost" href="visit.html">Find a cafe</a></div></div></section>
+<section class="sec-pad"><div class="wrap"><div class="panel"><div class="shead"><h2>Most popular</h2><a href="order.html">Full menu</a></div>
+<div class="rail pops"><a class="pop" href="order.html?item=Mango%20Kulfi%20Milk%20Tea"><span class="pim"><img src="assets/img/sm/mango-kulfi.jpg" alt="" loading="lazy" width="320" height="320"><i aria-hidden="true">+</i></span><b>Mango Kulfi Milk Tea</b><em>$7.00</em></a><a class="pop" href="order.html?item=Ferrero%20Rocher%20Milkshake"><span class="pim"><img src="assets/img/sm/ferrero-rocher-milkshake.jpg" alt="" loading="lazy" width="320" height="320"><i aria-hidden="true">+</i></span><b>Ferrero Rocher Milkshake</b><em>$8.00</em></a><a class="pop" href="order.html?item=Dubai%20Kunafa%20Crepe"><span class="pim"><img src="assets/img/sm/dubai-kunafa-crepe.jpg" alt="" loading="lazy" width="320" height="320"><i aria-hidden="true">+</i></span><b>Dubai Kunafa Crepe</b><em>$13.00</em></a><a class="pop" href="order.html?item=Nutella%20Bowl"><span class="pim"><img src="assets/img/sm/nutella-bowl.jpg" alt="" loading="lazy" width="320" height="320"><i aria-hidden="true">+</i></span><b>Nutella Bowl</b><em>$12.99</em></a><a class="pop" href="order.html?item=Masala%20Chai"><span class="pim"><img src="assets/img/sm/masala-chai.jpg" alt="" loading="lazy" width="320" height="320"><i aria-hidden="true">+</i></span><b>Masala Chai</b><em>$3.50</em></a><a class="pop" href="order.html?item=Pink%20Berry"><span class="pim"><img src="assets/img/sm/pink-berry.jpg" alt="" loading="lazy" width="320" height="320"><i aria-hidden="true">+</i></span><b>Pink Berry</b><em>$5.00</em></a></div></div></div></section>
+<section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel intro"><p class="eyebrow">Welcome</p>
 <h2>Spiced chai, kulfi milk teas, warm crepes and acai bowls</h2>
 <p>Made fresh at both cafes, for here or to go.</p>
-<div class="tiles"><a class="tile" href="menu.html#drinks"><img src="assets/img/milk-tea-pour.jpg" alt="" loading="lazy" width="1400" height="1054"><span>Drinks</span></a><a class="tile" href="menu.html#crepes"><img src="assets/img/ferrero-crepe.jpg" alt="" loading="lazy" width="1400" height="1054"><span>Crepes</span></a><a class="tile" href="menu.html#bowls"><img src="assets/img/nutella-acai-bowl.jpg" alt="" loading="lazy" width="1400" height="1054"><span>Acai Bowls</span></a><a class="tile" href="menu.html#bakery"><img src="assets/img/bun-maska-banner.jpg" alt="" loading="lazy" width="1400" height="1054"><span>Bakery</span></a></div></div></div></section>
+<div class="tiles"><a class="tile" href="order.html#o-chai"><img src="assets/img/milk-tea-pour.jpg" alt="" loading="lazy" width="1400" height="1054"><span>Drinks</span></a><a class="tile" href="order.html#o-crepes"><img src="assets/img/ferrero-crepe.jpg" alt="" loading="lazy" width="1400" height="1054"><span>Crepes</span></a><a class="tile" href="order.html#o-bowls"><img src="assets/img/nutella-acai-bowl.jpg" alt="" loading="lazy" width="1400" height="1054"><span>Acai Bowls</span></a><a class="tile" href="order.html#o-bakery"><img src="assets/img/bun-maska-banner.jpg" alt="" loading="lazy" width="1400" height="1054"><span>Bakery</span></a></div></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel split"><img src="assets/img/misri.jpg" alt="Misri rock sugar beside a glass of chai" loading="lazy" width="1400" height="1054">
 <div><p class="eyebrow">Our name</p><h2>Named for the sugar that sweetens the cup</h2>
 <p>Misri is crystallized rock sugar, stirred into chai and passed around after meals across South Asia. We brought that ritual to Jersey City and Jackson Heights, alongside the milk teas, crepes and bowls our neighbors keep coming back for.</p>
-<a class="btn sec" href="menu.html">See the menu</a></div></div></div></section>
+<a class="btn sec" href="order.html">See the menu</a></div></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="promo"><div><h2>Skip the line</h2>
 <p>Order ahead for pickup, or join our <a href="rewards.html">Rewards Program</a> to earn on every visit.</p></div><a class="btn" href="order.html">Start an order</a></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel"><div class="shead"><h2>Visit us</h2><a href="visit.html">Map</a></div><div class="lps"><div class="lp"><img src="assets/img/sm/store-jersey-city.jpg" alt="Misree Chai storefront in Jersey City" loading="lazy" width="480" height="640"><h3>Jersey City</h3><p>789 Newark Ave, Jersey City, NJ 07306</p><p>Open daily · (856) 210-2029</p><p class="lk"><a href="https://www.google.com/maps/dir/?api=1&destination=Misree+Chai%2C+789+Newark+Ave%2C+Jersey+City%2C+NJ+07306" target="_blank" rel="noopener">Directions</a><a href="order.html?store=jersey-city">Order pickup</a></p></div><div class="lp"><img src="assets/img/sm/store-jackson-heights.jpg" alt="Misree Chai storefront in Jackson Heights" loading="lazy" width="480" height="640"><h3>Jackson Heights</h3><p>72-35 Broadway, Jackson Heights, NY 11372</p><p>Open daily · (347) 448-6367</p><p class="lk"><a href="https://www.google.com/maps/dir/?api=1&destination=Misree+Chai+NY%2C+72-35+Broadway%2C+Jackson+Heights%2C+NY+11372" target="_blank" rel="noopener">Directions</a><a href="order.html?store=jackson-heights">Order pickup</a></p></div></div></div></div></section>
-</main><footer><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark-light.png" alt="Misree Chai" width="404" height="219" loading="lazy"></a><nav aria-label="More"><a href="menu.html">Menu</a><a href="order.html">Order pickup</a><a href="rewards.html">Rewards</a><a href="visit.html">Visit</a><a href="https://www.instagram.com/misreechai/" target="_blank" rel="noopener">Instagram</a><a href="https://www.doordash.com/store/misree-chai-jersey-city-33169529/" target="_blank" rel="noopener">DoorDash</a><a href="https://www.ubereats.com/store/misree-chai/WD4OQXx5XaaWosChalkFYA" target="_blank" rel="noopener">Uber Eats</a></nav><p>Jersey City &amp; Jackson Heights. Prices are from the cafe's in-store menu and may change. Photos are styled representations.</p></div></footer><script>
+</main><footer><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark-light.png" alt="Misree Chai" width="404" height="219" loading="lazy"></a><nav aria-label="More"><a href="order.html">Menu &amp; order</a><a href="rewards.html">Rewards</a><a href="visit.html">Visit</a><a href="https://www.instagram.com/misreechai/" target="_blank" rel="noopener">Instagram</a><a href="https://www.doordash.com/store/misree-chai-jersey-city-33169529/" target="_blank" rel="noopener">DoorDash</a><a href="https://www.ubereats.com/store/misree-chai/WD4OQXx5XaaWosChalkFYA" target="_blank" rel="noopener">Uber Eats</a></nav><p>Jersey City &amp; Jackson Heights. Prices are from the cafe's in-store menu and may change. Photos are styled representations.</p></div></footer><script>
 // scroll motion (see the .motion styles): reveal blocks as they enter, drift photos, ease the home hero out
 if(document.documentElement.classList.contains('motion')){
   const $$=q=>document.querySelectorAll(q);
