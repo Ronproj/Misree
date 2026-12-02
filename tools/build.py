@@ -42,15 +42,15 @@ CATS = [
                 ("Classic Milk Tea", "6.00", "classic-milk-tea", ""), ("Strawberry Milk Tea", "6.00", "strawberry-milk-tea", ""),
                 ("Honeydew Milk Tea", "6.00", None, ""), ("Mango Milk Tea", "6.00", None, ""), ("Watermelon Milk Tea", "6.00", None, "")]),
     dict(slug="fruittea", name="Fruit Tea", opts="boba",
-         items=[("Passion Fruit Tea", "5.00", None, ""), ("Strawberry Fruit Tea", "5.00", "strawberry-fruit-tea", ""),
+         items=[("Passion Fruit Tea", "5.00", "passion-fruit-tea", ""), ("Strawberry Fruit Tea", "5.00", "strawberry-fruit-tea", ""),
                 ("Mango Fruit Tea", "5.00", "mango-fruit-tea", ""), ("Peach Fruit Tea", "5.00", "peach-fruit-tea", "")]),
     dict(slug="refreshers", name="Refreshers", opts="cold",
-         items=[("Passion Fruit Lime", "5.00", None, ""), ("Blue Raz Sparkler", "5.00", None, ""), ("Pink Berry", "5.00", None, ""),
+         items=[("Passion Fruit Lime", "5.00", None, ""), ("Blue Raz Sparkler", "5.00", "blue-raz-sparkler", ""), ("Pink Berry", "5.00", "pink-berry", ""),
                 ("Lychee Refresher", "5.00", "lychee-refresher", ""), ("Virgin Mojito", "5.00", None, ""),
-                ("Kiwi Guava Sparkler", "5.00", None, ""), ("Jaljeera Refresher", "5.00", None, "")]),
+                ("Kiwi Guava Sparkler", "5.00", "kiwi-guava-sparkler", ""), ("Jaljeera Refresher", "5.00", None, "")]),
     dict(slug="shakes", name="Milkshakes", opts="none",
-         items=[("Oreo Milkshake", "8.00", None, ""), ("Ferrero Rocher Milkshake", "8.00", None, ""), ("Lotus Biscoff Milkshake", "8.00", None, ""),
-                ("Nutella Milkshake", "8.00", None, ""), ("Brownie Milkshake", "8.00", None, ""), ("KitKat Milkshake", "8.00", None, ""),
+         items=[("Oreo Milkshake", "8.00", "oreo-milkshake", ""), ("Ferrero Rocher Milkshake", "8.00", "ferrero-rocher-milkshake", ""), ("Lotus Biscoff Milkshake", "8.00", None, ""),
+                ("Nutella Milkshake", "8.00", "nutella-milkshake", ""), ("Brownie Milkshake", "8.00", None, ""), ("KitKat Milkshake", "8.00", None, ""),
                 ("Vanilla Caramel Milkshake", "8.00", None, ""), ("Dubai Kunafa Milkshake", "8.00", None, "")]),
     dict(slug="crepes", name="Crepes", opts="none",
          items=[("Nutella Crepe", "10.00", "nutella-crepe", "Nutella, strawberry, banana."),
@@ -61,7 +61,7 @@ CATS = [
                 ("Triple Chocolate Crepe", "13.00", "triple-chocolate-crepe", "Kinder Bueno, Ferrero, Nutella."),
                 ("Dubai Kunafa Crepe", "13.00", None, "Strawberry, kunafa, pistachio, Nutella.")]),
     dict(slug="bowls", name="Acai Bowls", opts="none",
-         items=[("Nutella Bowl", "12.99", "nutella-acai-bowl", "Acai blended, granola, strawberry, banana."),
+         items=[("Nutella Bowl", "12.99", "nutella-bowl", "Acai blended, granola, strawberry, banana."),
                 ("Almond Lover Bowl", "13.99", "almond-lover-bowl", "Acai blended, almond, granola, strawberry, blueberry."),
                 ("Coconut Honey Bowl", "13.99", "coconut-honey-bowl", "Acai blended, granola, strawberry, blueberry, honey, coconut."),
                 ("Protein Bowl", "12.99", "protein-bowl", "Acai blended, granola, peanut butter, banana.")]),
@@ -664,7 +664,7 @@ const row=it=>`<button class="row${it.sm?'':' noph'}" type="button" data-add="${
 // Clover has no item photos, so match each item to our photo set by name: exact, then all words of a photo name, then a general keyword.
 const PHOTO_KEYS=[[/kulfi/,'mango-kulfi'],[/falooda/,'falooda-kulfi'],[/taro/,'taro-milk-tea'],[/fruit tea|refresher|lemonade/,'peach-fruit-tea'],[/milk ?tea|boba|bubble/,'classic-milk-tea'],
   [/chai|karak/,'masala-chai'],[/coff?ee?\b|latte|cappuccino|espresso|mocha/,'south-indian-coffee'],[/crepe/,'nutella-crepe'],[/bowl|acai/,'protein-bowl'],
-  [/croissant/,'butter-croissant'],[/bun|maska|toast/,'bun-maska']];
+  [/croissant|crossiant/,'butter-croissant'],[/bun|maska|toast/,'bun-maska']];
 function photoFor(name){const s=slug(name);if(D.photos.includes(s))return s;const w=new Set(s.split('-'));
   const hit=D.photos.filter(p=>p.split('-').every(x=>w.has(x))).sort((a,b)=>b.length-a.length)[0];if(hit)return hit;
   const n=name.toLowerCase();const k=PHOTO_KEYS.find(([re])=>re.test(n));return k&&D.photos.includes(k[1])?k[1]:null}
@@ -816,7 +816,7 @@ MOTION_ON = "<script>if('IntersectionObserver'in window&&matchMedia('(prefers-re
 
 def page(title, desc, body, is_index=False, extra_js=""):
     head = (f'<title>{title}</title><meta name="claude:viewport-fit-sides" content="cover"><meta name="theme-color" content="#faf6ef">'
-            f'<meta name="description" content="{esc(desc)}"><meta property="og:image" content="{img("chai-pour")}"><link rel="icon" href="assets/img/logo.png">{FONTS}<style>{CSS}</style>{MOTION_ON}')
+            f'<meta name="description" content="{esc(desc)}"><meta property="og:image" content="{img("cafe-spread")}"><link rel="icon" href="assets/img/logo.png">{FONTS}<style>{CSS}</style>{MOTION_ON}')
     tail = f'<script>{JS}{extra_js}</script>'
     if ARTIFACT and is_index:
         return head + body + tail
@@ -866,7 +866,7 @@ def build_index():
     tiles = "".join(f'<a class="tile" href="menu.html#{g}"><img src="{img(MENU_BANNERS[g])}" alt="" loading="lazy" width="1400" height="1054"><span>{name}</span></a>' for g, name, _ in GROUPS)
     body = f'''{header("home", over=True)}
 <main>
-<section class="hero"><img src="{img("chai-pour")}" alt="Chai being poured into small glasses" width="1400" height="1054" fetchpriority="high">
+<section class="hero"><img src="{img("cafe-spread")}" alt="Crepes, kulfi milk tea, sparklers and a Ferrero shake on a wooden table at Misree Chai" width="1400" height="1052" fetchpriority="high">
 <div class="wrap"><h1><img class="hwm" src="assets/img/art/wordmark-light.png" alt="Misree Chai" width="404" height="219"></h1>
 <p class="lede">Chai house and crepe bar in Jersey City and Jackson Heights.</p>
 <div class="ctas"><a class="btn" href="order.html">Order pickup</a><a class="btn ghost" href="menu.html">View menu</a></div></div></section>
@@ -887,7 +887,7 @@ def build_index():
 QV = '''<div class="sheet" id="qv" hidden role="dialog" aria-modal="true" aria-labelledby="qv-t"><div class="box"><button class="close" type="button" aria-label="Close">✕</button><img src="" alt="">
 <div class="in"><h3 id="qv-t"></h3><p class="price"></p><p class="desc"></p></div><div class="bar"><a class="btn block" href="order.html">Order for pickup</a></div></div></div>'''
 
-MENU_BANNERS = {"drinks": "milk-tea-pour", "crepes": "ferrero-crepe", "bowls": "nutella-acai-bowl", "bakery": "bun-maska"}
+MENU_BANNERS = {"drinks": "milk-tea-pour", "crepes": "ferrero-crepe", "bowls": "nutella-acai-bowl", "bakery": "bun-maska-banner"}
 
 def item_row(n, p, im, d, attrs, add=False):
     extra = '<span class="add" aria-hidden="true">+</span><span class="qtyb" hidden></span>' if add else ""
