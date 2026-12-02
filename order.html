@@ -499,6 +499,7 @@ footer .brand .wm{height:44px}
 .motion .hero .wrap>:nth-child(3){animation-delay:.55s}
 .motion .phead .wrap>:nth-child(2){animation-delay:.12s}
 .motion .hero .wrap{will-change:opacity,translate}
+.cline .redo{grid-column:1/-1;justify-self:start;margin-top:4px;padding:0;border:0;background:none;color:#a3301c;font:500 14px/1.3 var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* design pass (2026-12-02) */
 /* section titles in Jost; the tall board lettering stays for page titles and big statements */
@@ -638,9 +639,27 @@ async function loadLive(id){
   let m=LIVE[id];
   if(m===undefined){try{const r=await fetch('/api/menu?store='+encodeURIComponent(id));m=r.ok?await r.json():null}catch{m=null}
     LIVE[id]=m&&m.live?m:null;m=LIVE[id]}
-  if(id!==state.store||m===live)return;
-  if(state.cart.length&&(live||m)){state.cart=[];state.view='cart';toast('Your bag was cleared for this cafe’s menu')}
-  live=m;m?showMenu(m):showDemo();render()}
+  if(id!==state.store)return;
+  if(m!==live){live=m;m?showMenu(m):showDemo()}
+  if(state.cart.length)carry();render()}
+// The bag survives a cafe switch (each cafe's Clover menu has its own item ids): every line is matched to the
+// new menu by item and option names. Only items this cafe doesn't sell drop out, and the toast names them.
+function carry(){const all=[...ITEMS.values()],kept=[],lost=[];let moved=false;
+  const find=n=>{const s=slug(n);return all.find(i=>slug(i.name)===s)||all.find(i=>{const w=new Set(slug(i.name).split('-'));return s.split('-').every(x=>w.has(x))})};
+  for(const l of state.cart){const name=l.name||(ITEMS.get(l.id)||{}).name;const it=name&&find(name);
+    if(!it){lost.push(name||'An item');moved=true;continue}
+    // want: the options first picked, so switching cafes and back restores ones the other cafe didn't offer
+    const want=l.want||l.mods.map(m=>m.name);
+    const mods=want.map(n=>{for(const g of it.opts){const f=g.mods.find(x=>slug(x.name)===slug(n));if(f)return f}return null}).filter(Boolean);
+    const needs=it.opts.some(g=>mods.filter(m=>g.mods.includes(m)).length<g.min);
+    const key=it.id+'|'+mods.map(m=>m.id||m.name).join(',')+'|'+l.note;if(key!==l.key)moved=true;
+    const nl={...l,want,key,id:it.id,name:it.name,mods,names:mods.map(m=>m.name).filter(v=>!/^Regular/.test(v)),unit:it.price+mods.reduce((a,m)=>a+m.price,0),needs};
+    const hit=kept.find(k=>k.key===key);if(hit)hit.qty+=l.qty;else kept.push(nl)}
+  state.cart=kept;if(moved&&state.view==='checkout')state.view='cart';
+  if(lost.length)toast(lost.length===1?`${lost[0]} isn't on this cafe's menu, so it was taken out`:`${lost.length} items aren't on this cafe's menu, so they were taken out`)}
+// keep the bag through reloads and visits to other pages (this tab only)
+const BAG='misree-bag';try{const b=JSON.parse(sessionStorage.getItem(BAG)||'null');if(b&&Array.isArray(b.cart))state.cart=b.cart}catch{}
+const saveBag=()=>{try{sessionStorage.setItem(BAG,JSON.stringify({cart:state.view==='done'?[]:state.cart}))}catch{}};
 const row=it=>`<button class="row${it.sm?'':' noph'}" type="button" data-add="${it.id}" aria-label="${esc(it.name)}, ${money(it.price)}"><span class="txt"><span class="n">${esc(it.name)}</span>${it.desc?`<small>${esc(it.desc)}</small>`:''}<span class="p">${money(it.price)}</span></span>`+
   `<span class="ph">${it.sm?`<img src="${it.sm}" alt="" loading="lazy" width="84" height="84">`:''}<span class="add" aria-hidden="true">+</span><span class="qtyb" hidden></span></span></button>`;
 // Clover has no item photos, so match each item to our photo set by name: exact, then all words of a photo name, then a general keyword.
@@ -689,7 +708,7 @@ $('#s-add').addEventListener('click',()=>{
     if(g.max&&n>g.max)return toast(`Choose up to ${g.max} for ${g.name}`)}
   const mods=chosen(),names=mods.map(m=>m.name).filter(v=>!/^Regular/.test(v)),note=$('#s-note').value.trim();
   const key=cur.id+'|'+mods.map(m=>m.id||m.name).join(',')+'|'+note;
-  const hit=state.cart.find(l=>l.key===key);if(hit)hit.qty+=qty;else state.cart.push({key,id:cur.id,qty,mods,names,note,unit:unit()});
+  const hit=state.cart.find(l=>l.key===key);if(hit)hit.qty+=qty;else state.cart.push({key,id:cur.id,name:cur.name,qty,mods,names,note,unit:unit()});
   state.view='cart';closeItem();render();toast(cur.name+' added')});
 // cart
 const cart=$('#cart'),scrim=$('#scrim'),bar=$('#cartbar');
@@ -745,7 +764,7 @@ async function placeLive(f,btn){
     state.no=j.number;state.paid=j.total!=null?j.total/100:null;state.real=true;state.name=f.name.value.trim();
     state.time=sel.selectedIndex?'at '+sel.value:'in about 15 minutes';state.view='done';render();cart.scrollIntoView({block:'nearest'})}
   catch(e){payErr(e.message);btn.disabled=false;btn.textContent=label}}
-function render(){
+function render(){saveBag();
   const t=totals(),body=$('#c-body'),foot=$('#c-foot'),s=store();syncPick();
   document.querySelectorAll('[data-add]').forEach(b=>{const n=state.cart.filter(l=>l.id===b.dataset.add).reduce((a,l)=>a+l.qty,0);const q=b.querySelector('.qtyb');q.hidden=!n;q.textContent=n});
   bar.hidden=!t.count||state.view==='done';document.body.classList.toggle('has-cartbar',!bar.hidden);
@@ -777,12 +796,14 @@ function render(){
       state.name=n.value.trim();state.no=1000+Math.floor(Math.random()*9000);state.time=sel.selectedIndex?'at '+sel.value:'in about 15 minutes';state.view='done';render();
       cart.scrollIntoView({block:'nearest'})});return}
   body.innerHTML=state.cart.map((l,i)=>{const it=ITEMS.get(l.id);const extra=[...l.names.map(esc),l.note&&('“'+esc(l.note)+'”')].filter(Boolean).join(' · ');
-    return `<div class="cline"><b>${esc(it.name)}</b><span>${money(l.unit*l.qty)}</span>${extra?`<small>${extra}</small>`:''}
+    return `<div class="cline"><b>${esc(it.name)}</b><span>${money(l.unit*l.qty)}</span>${extra?`<small>${extra}</small>`:''}${l.needs?`<button class="redo" type="button" data-redo="${i}">Choose options for this cafe</button>`:''}
     <div class="step" style="grid-column:1"><button type="button" aria-label="Remove one" data-dec="${i}">${l.qty>1?'−':'×'}</button><span>${l.qty}</span><button type="button" aria-label="Add one" data-inc="${i}">+</button></div></div>`}).join('');
   foot.innerHTML=sumHtml(t.sub,t.tax,t.total,'Est. tax')+`<button class="btn block" type="button" id="c-go">Checkout</button>`;
   body.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{state.cart[b.dataset.inc].qty++;render()});
   body.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const l=state.cart[b.dataset.dec];if(--l.qty<1)state.cart.splice(b.dataset.dec,1);render();if(!state.cart.length&&cartOpen())closeCart()});
-  $('#c-go').onclick=()=>{state.view='checkout';render()};
+  body.querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const l=state.cart[b.dataset.redo];state.cart.splice(b.dataset.redo,1);render();if(cartOpen())closeCart();openItem(l.id);qty=l.qty;$('#s-note').value=l.note||'';
+    cur.opts.forEach((g,gi)=>g.mods.forEach((m,mi)=>{if(l.mods.includes(m))sheet.querySelector(`[name=o${gi}][value="${mi}"]`).checked=true}));sync()});
+  $('#c-go').onclick=()=>{if(state.cart.some(l=>l.needs))return toast('Choose options for the marked item first');state.view='checkout';render()};
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let tt;function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1600)}
