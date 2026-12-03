@@ -244,6 +244,8 @@ footer nav a{color:#fff8ec;padding:6px 0}
 
 /* page heads and sticky section tabs */
 .phead{padding-block:120px 24px;background:linear-gradient(180deg,rgba(28,25,10,.3),rgba(28,25,10,.86)),var(--ph,none) center 45%/cover no-repeat,var(--night);color:#fff}
+.phead.sky{padding-block:36px 150px;background:url(assets/img/skyline.svg) center bottom/auto 150px repeat-x,linear-gradient(180deg,#3a3517 0%,#5e5626 55%,#a08f4a 100%)}
+@media (min-width:900px){.phead.sky{padding-block:48px 190px;background-size:auto 210px,auto}}
 .phead p{margin-top:6px;color:rgba(255,248,236,.86);font-size:16px}
 @media (min-width:900px){.phead{padding-block:170px 36px}}
 /* section tabs: plain text with an underline on the section in view */
@@ -302,7 +304,7 @@ footer nav a{color:#fff8ec;padding:6px 0}
 }
 
 /* order page */
-.obar{padding:110px 0 22px;background:linear-gradient(180deg,rgba(28,25,10,.3),rgba(28,25,10,.88)),url(assets/img/cafe-spread.jpg) center 40%/cover no-repeat,var(--night);color:#fff}
+.obar{padding:110px 0 22px;background:linear-gradient(180deg,rgba(28,25,10,.3),rgba(28,25,10,.88)),url(assets/img/cafe-counter.jpg) center 45%/cover no-repeat,var(--night);color:#fff}
 .obar .tag{color:rgba(255,248,236,.86);font-size:16px;line-height:1.45;margin:2px 0 14px;max-width:30ch}
 .obar .demo{font-size:13px;color:rgba(255,248,236,.72);margin-top:4px}
 .obar .psum{border-color:transparent;color:var(--ink)}
@@ -332,7 +334,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .osec{padding-top:24px;scroll-margin-top:calc(var(--hh) + 60px)}
 .osec h2{font-size:20px;font-weight:500;margin-bottom:2px}
 @media (min-width:900px){
-  .obar{background:linear-gradient(180deg,rgba(28,25,10,.35),rgba(28,25,10,.85)),url(assets/img/cafe-spread.jpg) center 45%/cover no-repeat,var(--night);color:#fff;padding:140px 0 36px}
+  .obar{background:linear-gradient(180deg,rgba(28,25,10,.35),rgba(28,25,10,.85)),url(assets/img/cafe-counter.jpg) center 45%/cover no-repeat,var(--night);color:#fff;padding:140px 0 36px}
   .obar .tag{font-size:18px}
   .obar .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:32px}
   .obar .demo{color:rgba(255,248,236,.66)}
@@ -1113,7 +1115,7 @@ def build_visit():
     tabs = "".join(f'<button type="button" role="tab" class="loc-tab" aria-selected="{"true" if i == 0 else "false"}" data-loc="{L["id"]}" data-embed="{L["embed"]}" data-dir="{L["dir"]}" '
                    f'data-l1="{esc(L["line1"])}" data-l2="{esc(L["line2"])}" data-phone="{L["phone"]}" data-name="{L["name"]}">{L["name"]}</button>' for i, L in enumerate(LOCATIONS))
     body = f'''{header("visit")}<main>
-<div class="phead" style="--ph:url(assets/img/cafe-interior.jpg)"><div class="wrap"><h1>Visit</h1><p>Two cafes, one menu. Pick a location for the map and directions.</p></div></div>
+<div class="phead sky"><div class="wrap"><h1>Visit</h1><p>Two cafes, one menu. Pick a location for the map and directions.</p></div></div>
 <div class="wrap"><div class="ltabs" role="tablist" aria-label="Choose a location">{tabs}</div>
 <div class="bigmap"><div class="map-fallback"><img src="{sm("cafe-counter")}" alt=""><span>The live Google Map loads here on the published site.</span></div>
 <iframe id="loc-map" src="{L0["embed"]}" title="Google Map showing Misree Chai" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
