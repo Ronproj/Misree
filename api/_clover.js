@@ -118,17 +118,21 @@ function nyNow(d = new Date()) {
     .formatToParts(d).map(x => [x.type, x.value]));
   return { day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), min: (Number(p.hour) % 24) * 60 + Number(p.minute) };
 }
-function pickupProblem(hours, pickupMin) {
+// pickupDay: days from today for an order placed ahead while the cafe is closed (0 = today).
+function pickupProblem(hours, pickupMin, pickupDay) {
   if (!hours) return null;
   const n = nyNow();
   const w = hours[n.day].map(x => [...x]);
   for (const [a, b] of hours[(n.day + 6) % 7]) if (b > 1440) w.push([0, b - 1440]);
-  const open = w.find(([a, b]) => n.min >= a && n.min + LEAD <= b - LAST);
-  if (!open) return "The cafe isn't taking online orders right now. Please check the opening hours. You have not been charged.";
+  const open = w.some(([a, b]) => n.min >= a && n.min + LEAD <= b - LAST);
+  if (!open && pickupMin == null) return "The cafe is closed right now. Please pick a time to order ahead. You have not been charged.";
   if (pickupMin == null) return null;
-  const t = Number(pickupMin);
-  if (!Number.isFinite(t) || t < n.min + LEAD - 5) return 'That pickup time has passed. Please pick a new time. You have not been charged.';
-  if (!w.some(([a, b]) => t >= a && t <= b - LAST)) return "That pickup time is outside the cafe's hours. Please pick a new time. You have not been charged.";
+  const t = Number(pickupMin), k = pickupDay == null ? 0 : Number(pickupDay);
+  if (!Number.isInteger(k) || k < 0 || k > 7 || !Number.isFinite(t)) return 'That pickup time is not valid. Please pick a new time. You have not been charged.';
+  if (k === 0 && t < n.min + LEAD - 5) return 'That pickup time has passed. Please pick a new time. You have not been charged.';
+  if (k > 0 && open) return 'Please pick a time for today. You have not been charged.';
+  const day = k === 0 ? w : hours[(n.day + k) % 7];
+  if (!day.some(([a, b]) => t >= a && t <= Math.min(b, 1440) - LAST)) return "That pickup time is outside the cafe's hours. Please pick a new time. You have not been charged.";
   return null;
 }
 
@@ -153,7 +157,7 @@ function buildCart(body) {
   const pickup = String(body.pickup || 'ASAP').trim().slice(0, 40);
   const orderCart = {
     lineItems,
-    title: `ONLINE PICKUP: ${name}`.slice(0, 127),
+    title: `ONLINE PICKUP${pickup === 'ASAP' ? '' : ' ' + pickup}: ${name}`.slice(0, 127),
     note: `Online order for pickup ${pickup}. ${name}${phone ? ', ' + phone : ''}`.slice(0, 255),
   };
   if (process.env.CLOVER_ORDER_TYPE_ID) orderCart.orderType = { id: process.env.CLOVER_ORDER_TYPE_ID };
