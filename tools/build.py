@@ -91,6 +91,7 @@ OPTIONS = {
 GROUPS = [("drinks", "Drinks", ["chai", "milktea", "fruittea", "refreshers", "shakes"]), ("crepes", "Crepes", ["crepes"]),
           ("bowls", "Acai Bowls", ["bowls"]), ("bakery", "Bakery", ["bakery"])]
 BYSLUG = {c["slug"]: c for c in CATS}
+PARADE=[("masala-chai","Chai","chai|tea &|coffee"),("mango-milk-tea","Milk Tea","milk tea"),("strawberry-fruit-tea","Fruit Tea","fruit tea"),("virgin-mojito","Refreshers","refresh"),("ferrero-rocher-milkshake","Shakes","shake"),("dubai-kunafa-crepe","Crepes","crepe"),("nutella-bowl","Bowls","bowl|acai"),("butter-croissant","Bakery","bakery|pastr")]
 
 def items_of(c):
     """Yield (name, price, photo, desc, options key) for a category; the options key falls back to the category's."""
@@ -305,6 +306,12 @@ footer nav a{color:#fff8ec;padding:6px 0}
 .obar{padding:24px 0 20px;background:url(assets/img/art/sprig-1-d.png) left -120px center/auto 160% no-repeat,var(--night);color:#fff}
 .obar .demo{font-size:13px;color:rgba(255,248,236,.72);margin-top:4px}
 .obar .psum{border-color:transparent;color:var(--ink)}
+.parade{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:18px 16px 4px;margin:4px -16px 0}
+.parade::-webkit-scrollbar{display:none}
+.parade a{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.parade img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid #c9b46a;box-shadow:0 6px 18px rgba(0,0,0,.3);transition:transform .2s}
+.parade a:hover img,.parade a:focus-visible img{transform:translateY(-3px) scale(1.04)}
+@media (min-width:900px){.obar .wrap{flex-wrap:wrap}.parade{order:3;flex-basis:100%;justify-content:space-between;margin:8px 0 0;padding:20px 0 4px}.parade img{width:112px;height:112px}.parade a{font-size:13px}}
 .psum{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);
   border-radius:var(--r);text-align:left;cursor:pointer}
 .psum svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -745,6 +752,10 @@ const store=()=>D.stores.find(s=>s.id===state.store);
 // Live menus come from each cafe's Clover through /api/menu. Until a cafe's keys are set (or on a plain static host),
 // the request fails or answers live:false and the built-in demo menu stays.
 const LIVE={};let live=null;
+// Category circles: jump to the first section whose title matches (works for the demo and each cafe's Clover names).
+document.querySelectorAll('.parade a').forEach(x=>x.addEventListener('click',e=>{e.preventDefault();const re=new RegExp(x.dataset.cat,'i');
+  const sec=[...document.querySelectorAll('.osec')].find(s=>re.test(s.querySelector('h2').textContent))||document.querySelector('.osec');
+  if(sec)sec.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}));
 const DEMO={menu:$('.omenu').innerHTML,chips:$('.oside').innerHTML,items:ITEMS,note:$('.obar .demo').textContent};
 const segs=document.querySelectorAll('.seg button');
 const setStore=id=>{state.store=id;segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.store===id));render();return loadLive(id)};
@@ -1082,13 +1093,14 @@ def build_order():
     data = json.dumps(dict(items=items, stores=stores, photos=photos)).replace("</", "<\\/")
     seg = "".join(f'<button type="button" data-store="{L["id"]}" aria-pressed="false"><b>{L["name"]}</b><span>{L["line1"]}</span></button>' for L in LOCATIONS)
     chips = "".join(f'<a href="#o-{c["slug"]}">{c["name"]}</a>' for c in CATS)
+    parade = '<nav class="parade" aria-label="Jump to a category">' + "".join(f'<a href="#" data-cat="{k}"><img src="assets/img/sm/{ph}.jpg" alt="" width="112" height="112" loading="lazy">{n}</a>' for ph, n, k in PARADE) + '</nav>'
     body = f'''{header("order")}<main class="opage">
 <section class="obar"><div class="wrap"><div><h1>Menu</h1><p class="demo">Demo preview. Orders aren't sent to the cafe and no card is charged.</p>
 <button class="psum" id="psum" type="button" aria-haspopup="dialog">{PIN}<span><b id="ps-store"></b><span id="ps-meta"></span></span><em>Change</em></button></div>
 <div class="ocontrols" id="pick" role="dialog" aria-label="Pickup details"><h3 class="phd">Pickup details</h3>
 <div><span class="lbl">Pick up from</span><div class="seg" role="group" aria-label="Pickup location">{seg}</div></div>
 <div class="pt"><span class="lbl" id="pt-l">Pickup time</span><div class="slots" id="slots" role="radiogroup" aria-labelledby="pt-l"></div><p class="closedmsg" id="closedmsg" hidden></p></div>
-<button class="btn block" id="pdone" type="button">Done</button></div></div></section>
+<button class="btn block" id="pdone" type="button">Done</button></div>{parade}</div></section>
 <nav class="chips" aria-label="Order sections"><div class="wrap">{chips}</div></nav>
 <div class="wrap olayout"><nav class="oside" aria-label="Menu sections">{chips}</nav><div class="omenu">{secs}</div>
 <aside class="cart" id="cart" aria-label="Your order"><header><h2 id="c-title">Your order</h2><button class="x" type="button" aria-label="Close order">✕</button></header>

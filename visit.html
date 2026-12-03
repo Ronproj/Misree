@@ -201,6 +201,12 @@ footer nav a{color:#fff8ec;padding:6px 0}
 .obar{padding:24px 0 20px;background:url(assets/img/art/sprig-1-d.png) left -120px center/auto 160% no-repeat,var(--night);color:#fff}
 .obar .demo{font-size:13px;color:rgba(255,248,236,.72);margin-top:4px}
 .obar .psum{border-color:transparent;color:var(--ink)}
+.parade{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:18px 16px 4px;margin:4px -16px 0}
+.parade::-webkit-scrollbar{display:none}
+.parade a{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.parade img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#fff;border:3px solid #c9b46a;box-shadow:0 6px 18px rgba(0,0,0,.3);transition:transform .2s}
+.parade a:hover img,.parade a:focus-visible img{transform:translateY(-3px) scale(1.04)}
+@media (min-width:900px){.obar .wrap{flex-wrap:wrap}.parade{order:3;flex-basis:100%;justify-content:space-between;margin:8px 0 0;padding:20px 0 4px}.parade img{width:112px;height:112px}.parade a{font-size:13px}}
 .psum{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);
   border-radius:var(--r);text-align:left;cursor:pointer}
 .psum svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
