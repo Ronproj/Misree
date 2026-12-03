@@ -518,6 +518,12 @@ footer .brand .wm{height:44px}
 .slots [aria-checked="true"] small{color:rgba(255,255,255,.72)}
 .closedmsg{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-sm);background:#fbe3de;color:#8a2a18;font-size:14px;line-height:1.4}
 #c-go:disabled{opacity:.45;cursor:not-allowed}
+.closedbox{padding:14px;border-radius:var(--r-sm);background:#fbe3de;color:#8a2a18}
+.closedbox p{margin:0 0 12px;font-size:15px;line-height:1.45}
+.schednote{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.linkbtn{padding:0;border:0;background:none;color:var(--accent);font:500 14px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.slots.flash button{animation:flash 1.4s ease}
+@keyframes flash{30%{box-shadow:0 0 0 3px #e1c37d}}
 .cline .redo{grid-column:1/-1;justify-self:start;margin-top:4px;padding:0;border:0;background:none;color:#a3301c;font:500 14px/1.3 var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* design pass (2026-12-02) */
@@ -709,19 +715,27 @@ const hoursOf=()=>(live&&live.hours)||store().hours||null;
 const todayWins=(h,d)=>{const w=h[d].map(x=>[...x]);for(const [a,b] of h[(d+6)%7])if(b>1440)w.push([0,b-1440]);return w.sort((x,y)=>x[0]-y[0])};
 function nextOpen(h,n){for(let k=0;k<8;k++){const d=(n.day+k)%7;for(const [a] of h[d]){if(k===0&&a<=n.min)continue;return (k===0?'today':k===1?'tomorrow':DAYN[d])+' at '+clock(a)}}return null}
 const slotsEl=$('#slots'),closedEl=$('#closedmsg');let slot=null,slotList=[];
-function buildSlots(){const h=hoursOf(),n=nyNow(),list=[];state.closed=null;
+// Closed: offer the next opening day's times to order ahead (k = days from today), from 15 minutes after opening.
+function aheadSlots(h,n){for(let k=0;k<8;k++){const d=(n.day+k)%7,word=k===0?'Today':k===1?'Tomorrow':DAYN[d].slice(0,3),out=[];
+    for(const [a,b] of h[d])for(let t=Math.ceil((a+LEAD)/15)*15;t<=Math.min(b,1440)-LAST;t+=15)if(k>0||t>=n.min+LEAD)out.push({label:word+' '+clock(t),min:t,k,word,sched:true});
+    if(out.length)return out}return[]}
+function buildSlots(){const h=hoursOf(),n=nyNow();let list=[];state.closed=null;
   if(!h){list.push({label:'ASAP',min:null});const s=Math.ceil((n.min+20)/15)*15;for(let i=0;i<12;i++)list.push({label:clock(s+i*15),min:s+i*15})}
   else{const w=todayWins(h,n.day);
-    if(!w.some(([a,b])=>n.min>=a&&n.min+LEAD<=b-LAST)){const nx=nextOpen(h,n);state.closed=nx?`We're closed right now. Online ordering opens ${nx}.`:"Online ordering is closed right now."}
+    if(!w.some(([a,b])=>n.min>=a&&n.min+LEAD<=b-LAST)){const nx=nextOpen(h,n);state.closed=nx?`We're closed right now. Online ordering opens ${nx}.`:"Online ordering is closed right now.";list=aheadSlots(h,n)}
     else{list.push({label:'ASAP',min:null});for(const [a,b] of w){for(let t=Math.max(a,Math.ceil((n.min+LEAD+5)/15)*15);t<=b-LAST;t+=15)list.push({label:clock(t),min:t})}}}
-  const key=JSON.stringify(list);if(slot&&!list.some(s=>s.min===slot.min))slot=null;slot=slot||list[0]||null;
+  const same=(x,y)=>x&&y&&x.min===y.min&&(x.k||0)===(y.k||0);
+  if(slot&&!list.some(s=>same(s,slot)))slot=null;if(!state.closed)slot=slot||list[0]||null;
+  const key=JSON.stringify(list);
   if(key!==slotsEl.dataset.k){const x=slotsEl.scrollLeft;slotsEl.dataset.k=key;slotList=list;
-    slotsEl.innerHTML=list.map((s,i)=>`<button type="button" role="radio" data-i="${i}">${s.min==null?'<b>ASAP</b><small>~15 min</small>':`<b>${s.label.slice(0,-3)}</b><small>${s.label.slice(-2)}</small>`}</button>`).join('');slotsEl.scrollLeft=x}
-  slotsEl.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-checked',slotList[b.dataset.i]===slot||(slot&&slotList[b.dataset.i].min===slot.min)));
-  slotsEl.hidden=!list.length;closedEl.hidden=!state.closed;closedEl.textContent=state.closed||''}
-slotsEl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;slot=slotList[b.dataset.i];render()});
+    slotsEl.innerHTML=list.map((s,i)=>`<button type="button" role="radio" data-i="${i}">${s.min==null?'<b>ASAP</b><small>~15 min</small>':`<b>${clock(s.min).slice(0,-3)}</b><small>${clock(s.min).slice(-2)}</small>`}</button>`).join('');slotsEl.scrollLeft=x}
+  slotsEl.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-checked',!!same(slotList[b.dataset.i],slot)));
+  $('#pt-l').textContent=state.closed&&list.length?'Order ahead for '+list[0].word.toLowerCase().replace(/^(mon|tue|wed|thu|fri|sat|sun)$/,m=>DAYN.find(d=>d.toLowerCase().startsWith(m))):'Pickup time';
+  slotsEl.hidden=!list.length;closedEl.hidden=!state.closed;closedEl.textContent=state.closed?(list.length?state.closed+' Pick a time below to order ahead.':state.closed):''}
+slotsEl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;slot=slotList[b.dataset.i];state.askAhead=false;render()});
 setInterval(render,60000);
-const pickText=()=>state.closed?'Closed now':!slot||slot.min==null?'ASAP (~15 min)':slot.label;
+const pickText=()=>slot&&slot.sched?slot.label:state.closed?'Closed now':!slot||slot.min==null?'ASAP (~15 min)':slot.label;
+const readyText=()=>!slot||slot.min==null?'in about 15 minutes':slot.sched?(slot.k<2?slot.word.toLowerCase():slot.word)+' at '+clock(slot.min):'at '+slot.label;
 // item sheet. Option groups: max 1 shows as one-choice buttons, otherwise as checkboxes; min is how many are required.
 const sheet=$('#sheet');let cur=null,qty=1,lastBtn=null;
 const chosen=()=>cur.opts.flatMap((g,gi)=>[...sheet.querySelectorAll(`[name=o${gi}]:checked`)].map(i=>g.mods[i.value]));
@@ -795,14 +809,14 @@ function cardHint(ev){const h=$('#cc-hint');if(!h||!ev)return;const bad=Object.v
 const payErr=m=>{const e=$('#cc-err');if(e){e.textContent=m;e.hidden=!m;if(m)e.scrollIntoView({block:'nearest'})}};
 async function placeLive(f,btn){
   const label=btn.textContent;btn.disabled=true;btn.textContent='Placing order…';payErr('');
-  try{buildSlots();if(state.closed)throw new Error(state.closed);
+  try{buildSlots();if(state.closed&&!(slot&&slot.sched))throw new Error(state.closed);
     if(!CL)throw new Error("The card form didn't load. Please refresh the page and try again.");
     const t=await CL.c.createToken();const errs=Object.values(t.errors||{}).filter(Boolean);if(errs.length||!t.token)throw new Error(errs[0]||'Please check your card details.');
     const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({store:state.store,lines:wire(),name:f.name.value.trim(),phone:f.phone.value.trim(),pickup:pickup(),pickupMin:slot?slot.min:null,token:t.token})});
+      body:JSON.stringify({store:state.store,lines:wire(),name:f.name.value.trim(),phone:f.phone.value.trim(),pickup:pickup(),pickupMin:slot?slot.min:null,pickupDay:slot&&slot.sched?slot.k:0,token:t.token})});
     const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. You have not been charged.');
     state.no=j.number;state.paid=j.total!=null?j.total/100:null;state.real=true;state.name=f.name.value.trim();
-    state.time=!slot||slot.min==null?'in about 15 minutes':'at '+slot.label;state.view='done';render();cart.scrollIntoView({block:'nearest'})}
+    state.time=readyText();state.view='done';render();cart.scrollIntoView({block:'nearest'})}
   catch(e){payErr(e.message);btn.disabled=false;btn.textContent=label}}
 function render(){saveBag();
   const t=totals(),body=$('#c-body'),foot=$('#c-foot'),s=store();syncPick();
@@ -833,7 +847,7 @@ function render(){saveBag();
     if(pay)mountCard(pay);if(live){state.qk=null;quote()}
     $('#c-form').addEventListener('submit',e=>{e.preventDefault();const f=e.target,n=f.name;if(!n.value.trim()){n.focus();n.style.borderColor='#b3261e';return}
       if(pay)return placeLive(f,$('#c-place'));
-      state.name=n.value.trim();state.no=1000+Math.floor(Math.random()*9000);state.time=!slot||slot.min==null?'in about 15 minutes':'at '+slot.label;state.view='done';render();
+      state.name=n.value.trim();state.no=1000+Math.floor(Math.random()*9000);state.time=readyText();state.view='done';render();
       cart.scrollIntoView({block:'nearest'})});return}
   body.innerHTML=state.cart.map((l,i)=>{const it=ITEMS.get(l.id);const extra=[...l.names.map(esc),l.note&&('“'+esc(l.note)+'”')].filter(Boolean).join(' · ');
     return `<div class="cline"><b>${esc(it.name)}</b><span>${money(l.unit*l.qty)}</span>${extra?`<small>${extra}</small>`:''}${l.needs?`<button class="redo" type="button" data-redo="${i}">Choose options for this cafe</button>`:''}
@@ -843,8 +857,12 @@ function render(){saveBag();
   body.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const l=state.cart[b.dataset.dec];if(--l.qty<1)state.cart.splice(b.dataset.dec,1);render();if(!state.cart.length&&cartOpen())closeCart()});
   body.querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const l=state.cart[b.dataset.redo];state.cart.splice(b.dataset.redo,1);render();if(cartOpen())closeCart();openItem(l.id);qty=l.qty;$('#s-note').value=l.note||'';
     cur.opts.forEach((g,gi)=>g.mods.forEach((m,mi)=>{if(l.mods.includes(m))sheet.querySelector(`[name=o${gi}][value="${mi}"]`).checked=true}));sync()});
-  if(state.closed){const g=$('#c-go');g.disabled=true;g.insertAdjacentHTML('beforebegin',`<p class="closedmsg">${esc(state.closed)}</p>`)}
-  $('#c-go').onclick=()=>{if(state.closed)return toast(state.closed);if(state.cart.some(l=>l.needs))return toast('Choose options for the marked item first');state.view='checkout';render()};
+  const g=$('#c-go');
+  if(state.closed&&slot&&slot.sched)g.insertAdjacentHTML('beforebegin',`<p class="schednote">Scheduled for pickup ${esc(readyText())}. <button type="button" class="linkbtn" data-ahead>Change</button></p>`);
+  else if(state.closed&&state.askAhead)g.outerHTML=`<div class="closedbox" role="alert"><p>${esc(state.closed)}</p>${slotList.length?`<button class="btn block" type="button" data-ahead>Schedule ahead</button>`:''}</div>`;
+  foot.querySelectorAll('[data-ahead]').forEach(b=>b.onclick=()=>{if(matchMedia('(max-width:899px)').matches){if(cartOpen())closeCart();pick.dataset.o=1;openPick()}else{scrollTo({top:0,behavior:'smooth'});slotsEl.classList.add('flash');setTimeout(()=>slotsEl.classList.remove('flash'),1600)}});
+  if(!$('#c-go'))return;
+  $('#c-go').onclick=()=>{if(state.closed&&!(slot&&slot.sched)){state.askAhead=true;return render()}if(state.cart.some(l=>l.needs))return toast('Choose options for the marked item first');state.view='checkout';render()};
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let tt;function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1600)}
