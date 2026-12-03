@@ -16,7 +16,9 @@ LOCATIONS = [
 # Fallback opening hours, used only when a cafe's Clover has none: 7 lists (Sunday first) of [open, close] in minutes
 # after midnight, e.g. [[600, 1320]] for 10 AM to 10 PM; a close past 1440 runs into the next morning.
 # None means unknown, which leaves pickup times unrestricted.
-HOURS = {"jersey-city": None, "jackson-heights": None}
+# Jersey City: 9 AM to midnight daily, Friday to 12:30 AM (Restaurantji listing, checked 2026-12-03; Clover's hours win if set).
+_JC = [[540, 1440]]
+HOURS = {"jersey-city": [_JC, _JC, _JC, _JC, _JC, [[540, 1470]], _JC], "jackson-heights": None}
 
 for L in LOCATIONS:
     L["embed"] = f"https://www.google.com/maps?q={quote_plus(L['query'])}&z=16&output=embed"
