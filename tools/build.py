@@ -976,10 +976,6 @@ def build_index():
 <h2>Spiced chai, kulfi milk teas, warm crepes and acai bowls</h2>
 <p>Made fresh at both cafes, for here or to go.</p>
 <div class="tiles">{tiles}</div></div></div></section>
-<section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel split"><img src="{img("misri")}" alt="Misri rock sugar beside a glass of chai" loading="lazy" width="1400" height="1054">
-<div><p class="eyebrow">Our name</p><h2>Named for the sugar that sweetens the cup</h2>
-<p>Misri is crystallized rock sugar, stirred into chai and passed around after meals across South Asia. We brought that ritual to Jersey City and Jackson Heights, alongside the milk teas, crepes and bowls our neighbors keep coming back for.</p>
-<a class="btn sec" href="order.html">See the menu</a></div></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="promo"><div><h2>Skip the line</h2>
 <p>Order ahead for pickup, or join our <a href="rewards.html">Rewards Program</a> to earn on every visit.</p></div><a class="btn" href="order.html">Start an order</a></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel"><div class="shead"><h2>Visit us</h2><a href="visit.html">Map</a></div>{loc_plain()}</div></div></section>
