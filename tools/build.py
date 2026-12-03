@@ -13,6 +13,11 @@ LOCATIONS = [
     dict(id="jackson-heights", name="Jackson Heights", line1="72-35 Broadway", line2="Jackson Heights, NY 11372",
          query="Misree Chai NY, 72-35 Broadway, Jackson Heights, NY 11372", phone="(347) 448-6367", photo="store-jackson-heights", tax=0.08875, lat=40.7467, lng=-73.8935),
 ]
+# Fallback opening hours, used only when a cafe's Clover has none: 7 lists (Sunday first) of [open, close] in minutes
+# after midnight, e.g. [[600, 1320]] for 10 AM to 10 PM; a close past 1440 runs into the next morning.
+# None means unknown, which leaves pickup times unrestricted.
+HOURS = {"jersey-city": None, "jackson-heights": None}
+
 for L in LOCATIONS:
     L["embed"] = f"https://www.google.com/maps?q={quote_plus(L['query'])}&z=16&output=embed"
     L["dir"] = f"https://www.google.com/maps/dir/?api=1&destination={quote_plus(L['query'])}"
@@ -311,6 +316,7 @@ footer nav a{color:#fff8ec;padding:6px 0}
 .seg button b{display:block;font-weight:500}
 .seg button span{font-size:14px;color:var(--muted)}
 .seg button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ocontrols{color:var(--ink)}
 .seg button.is-near b::after{content:"Closest";margin-left:8px;font-size:12px;font-weight:500;color:var(--accent)}
 select,input,textarea{width:100%;min-height:48px;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-sm)}
 select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
@@ -335,6 +341,12 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
   .ocontrols .seg button[aria-pressed="true"]{background:#fff;color:var(--ink)}
   .ocontrols .seg button[aria-pressed="true"] span{color:var(--muted)}
   .ocontrols select{height:58px;border:0}
+  .ocontrols{grid-template-columns:400px minmax(0,440px)}
+  .ocontrols .slots button{background:rgba(255,255,255,.1);border-color:transparent;color:#fff}
+  .ocontrols .slots small{color:rgba(255,248,236,.6)}
+  .ocontrols .slots [aria-checked="true"]{background:#fff;color:var(--ink)}
+  .ocontrols .slots [aria-checked="true"] small{color:var(--muted)}
+  .ocontrols .closedmsg{background:rgba(255,255,255,.12);color:#fff}
   .osec h2{font-size:24px;font-weight:400;margin-bottom:14px}
   .opage .wrap{max-width:1360px}
   .obar{padding:24px 0}
@@ -596,6 +608,18 @@ footer .brand .wm{height:44px}
 .motion .hero .wrap>:nth-child(3){animation-delay:.55s}
 .motion .phead .wrap>:nth-child(2){animation-delay:.12s}
 .motion .hero .wrap{will-change:opacity,translate}
+.pt{min-width:0}
+.slots{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px;margin:-2px;
+  -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.slots::-webkit-scrollbar{display:none}
+.slots button{flex:none;scroll-snap-align:start;min-width:74px;height:58px;padding:0 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.slots b{font-size:17px;font-weight:600;line-height:1.1}
+.slots small{font-size:11px;font-weight:500;letter-spacing:.06em;color:var(--muted)}
+.slots [aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.slots [aria-checked="true"] small{color:rgba(255,255,255,.72)}
+.closedmsg{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-sm);background:#fbe3de;color:#8a2a18;font-size:14px;line-height:1.4}
+#c-go:disabled{opacity:.45;cursor:not-allowed}
 .cline .redo{grid-column:1/-1;justify-self:start;margin-top:4px;padding:0;border:0;background:none;color:#a3301c;font:500 14px/1.3 var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* design pass (2026-12-02) */
@@ -761,9 +785,30 @@ function showMenu(m){
   const note=$('.obar .demo');note.hidden=m.env==='production';note.textContent='Test mode. Orders go to a Clover test store and no real card is charged.';armSpy()}
 function showDemo(){ITEMS=DEMO.items;$('.omenu').innerHTML=DEMO.menu;document.querySelectorAll('.chips .wrap, .oside').forEach(n=>n.innerHTML=DEMO.chips);
   const note=$('.obar .demo');note.hidden=false;note.textContent=DEMO.note;armSpy()}
-// pickup times: ASAP plus 15 minute slots for the next 3 hours
-const sel=$('#pickup');const now=new Date();now.setMinutes(Math.ceil((now.getMinutes()+20)/15)*15,0,0);
-for(let i=0;i<12;i++){const t=new Date(now.getTime()+i*9e5);const o=document.createElement('option');o.textContent=t.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});sel.append(o)}
+// Pickup times: only while the cafe is open, on the cafe's own clock (New York) whatever the visitor's timezone.
+// Hours come from the cafe's Clover (api/menu) or HOURS in build.py; each day is a list of [open, close] in minutes.
+const TZ='America/New_York',LEAD=15,LAST=15,DAYN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const nyNow=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return{day:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),min:(+p.hour%24)*60+ +p.minute}};
+const clock=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return (h%12||12)+':'+String(m%60).padStart(2,'0')+' '+(h<12?'AM':'PM')};
+const hoursOf=()=>(live&&live.hours)||store().hours||null;
+// today's open windows, including the tail of last night if it ran past midnight
+const todayWins=(h,d)=>{const w=h[d].map(x=>[...x]);for(const [a,b] of h[(d+6)%7])if(b>1440)w.push([0,b-1440]);return w.sort((x,y)=>x[0]-y[0])};
+function nextOpen(h,n){for(let k=0;k<8;k++){const d=(n.day+k)%7;for(const [a] of h[d]){if(k===0&&a<=n.min)continue;return (k===0?'today':k===1?'tomorrow':DAYN[d])+' at '+clock(a)}}return null}
+const slotsEl=$('#slots'),closedEl=$('#closedmsg');let slot=null,slotList=[];
+function buildSlots(){const h=hoursOf(),n=nyNow(),list=[];state.closed=null;
+  if(!h){list.push({label:'ASAP',min:null});const s=Math.ceil((n.min+20)/15)*15;for(let i=0;i<12;i++)list.push({label:clock(s+i*15),min:s+i*15})}
+  else{const w=todayWins(h,n.day);
+    if(!w.some(([a,b])=>n.min>=a&&n.min+LEAD<=b-LAST)){const nx=nextOpen(h,n);state.closed=nx?`We're closed right now. Online ordering opens ${nx}.`:"Online ordering is closed right now."}
+    else{list.push({label:'ASAP',min:null});for(const [a,b] of w){for(let t=Math.max(a,Math.ceil((n.min+LEAD+5)/15)*15);t<=b-LAST;t+=15)list.push({label:clock(t),min:t})}}}
+  const key=JSON.stringify(list);if(slot&&!list.some(s=>s.min===slot.min))slot=null;slot=slot||list[0]||null;
+  if(key!==slotsEl.dataset.k){const x=slotsEl.scrollLeft;slotsEl.dataset.k=key;slotList=list;
+    slotsEl.innerHTML=list.map((s,i)=>`<button type="button" role="radio" data-i="${i}">${s.min==null?'<b>ASAP</b><small>~15 min</small>':`<b>${s.label.slice(0,-3)}</b><small>${s.label.slice(-2)}</small>`}</button>`).join('');slotsEl.scrollLeft=x}
+  slotsEl.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-checked',slotList[b.dataset.i]===slot||(slot&&slotList[b.dataset.i].min===slot.min)));
+  slotsEl.hidden=!list.length;closedEl.hidden=!state.closed;closedEl.textContent=state.closed||''}
+slotsEl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;slot=slotList[b.dataset.i];render()});
+setInterval(render,60000);
+const pickText=()=>state.closed?'Closed now':!slot||slot.min==null?'ASAP (~15 min)':slot.label;
 // item sheet. Option groups: max 1 shows as one-choice buttons, otherwise as checkboxes; min is how many are required.
 const sheet=$('#sheet');let cur=null,qty=1,lastBtn=null;
 const chosen=()=>cur.opts.flatMap((g,gi)=>[...sheet.querySelectorAll(`[name=o${gi}]:checked`)].map(i=>g.mods[i.value]));
@@ -802,9 +847,8 @@ const pick=$('#pick'),pickOpen=()=>pick.classList.contains('open');
 const openPick=()=>{pick.classList.add('open');scrim.hidden=false;document.body.style.overflow='hidden';pick.querySelector('[aria-pressed=true]')?.focus()};
 const closePick=()=>{pick.classList.remove('open');if(!cartOpen()){scrim.hidden=true;document.body.style.overflow=''}if(pick.dataset.o){delete pick.dataset.o;$('#psum').focus()}};
 $('#psum').addEventListener('click',()=>{pick.dataset.o=1;openPick()});$('#pdone').addEventListener('click',closePick);
-const pickup=()=>sel.selectedIndex?sel.value:'ASAP';
-function syncPick(){const s=store();$('#ps-store').textContent='Pickup at '+s.name;$('#ps-meta').textContent=s.line1+' · '+(sel.selectedIndex?sel.value:'ASAP (~15 min)')}
-sel.addEventListener('change',syncPick);
+const pickup=()=>!slot||slot.min==null?'ASAP':slot.label;
+function syncPick(){buildSlots();const s=store();$('#ps-store').textContent='Pickup at '+s.name;$('#ps-meta').textContent=s.line1+' · '+pickText()}
 bar.addEventListener('click',openCart);scrim.addEventListener('click',()=>pickOpen()?closePick():closeCart());cart.querySelector('.x').addEventListener('click',closeCart);
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!sheet.hidden)closeItem();else if(pickOpen())closePick();else if(cartOpen())closeCart()});
 const totals=()=>{const sub=state.cart.reduce((s,l)=>s+l.unit*l.qty,0);const tax=Math.round(sub*store().tax*100)/100;return{sub,tax,total:sub+tax,count:state.cart.reduce((s,l)=>s+l.qty,0)}};
@@ -838,13 +882,14 @@ function cardHint(ev){const h=$('#cc-hint');if(!h||!ev)return;const bad=Object.v
 const payErr=m=>{const e=$('#cc-err');if(e){e.textContent=m;e.hidden=!m;if(m)e.scrollIntoView({block:'nearest'})}};
 async function placeLive(f,btn){
   const label=btn.textContent;btn.disabled=true;btn.textContent='Placing order…';payErr('');
-  try{if(!CL)throw new Error("The card form didn't load. Please refresh the page and try again.");
+  try{buildSlots();if(state.closed)throw new Error(state.closed);
+    if(!CL)throw new Error("The card form didn't load. Please refresh the page and try again.");
     const t=await CL.c.createToken();const errs=Object.values(t.errors||{}).filter(Boolean);if(errs.length||!t.token)throw new Error(errs[0]||'Please check your card details.');
     const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({store:state.store,lines:wire(),name:f.name.value.trim(),phone:f.phone.value.trim(),pickup:pickup(),token:t.token})});
+      body:JSON.stringify({store:state.store,lines:wire(),name:f.name.value.trim(),phone:f.phone.value.trim(),pickup:pickup(),pickupMin:slot?slot.min:null,token:t.token})});
     const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. You have not been charged.');
     state.no=j.number;state.paid=j.total!=null?j.total/100:null;state.real=true;state.name=f.name.value.trim();
-    state.time=sel.selectedIndex?'at '+sel.value:'in about 15 minutes';state.view='done';render();cart.scrollIntoView({block:'nearest'})}
+    state.time=!slot||slot.min==null?'in about 15 minutes':'at '+slot.label;state.view='done';render();cart.scrollIntoView({block:'nearest'})}
   catch(e){payErr(e.message);btn.disabled=false;btn.textContent=label}}
 function render(){saveBag();
   const t=totals(),body=$('#c-body'),foot=$('#c-foot'),s=store();syncPick();
@@ -867,7 +912,7 @@ function render(){saveBag();
       :live?`<div class="paybox">Online payment for this cafe isn't switched on yet.</div>`
       :`<div class="paybox">Payment (demo, nothing is charged)<input aria-label="Card number" inputmode="numeric" placeholder="Card number" style="margin-top:8px"><div class="rowx"><input aria-label="Expiry" placeholder="MM / YY" inputmode="numeric"><input aria-label="CVC" placeholder="CVC" inputmode="numeric"></div></div>`;
     body.innerHTML=`<button class="back" type="button" id="c-back">← Back to order</button>
-    <p class="muted small" style="margin-bottom:14px">Pickup at <b style="color:var(--ink);font-weight:500">${s.name}</b>, ${s.line1} · ${esc(sel.value)}</p>
+    <p class="muted small" style="margin-bottom:14px">Pickup at <b style="color:var(--ink);font-weight:500">${s.name}</b>, ${s.line1} · ${esc(pickText())}</p>
     <form class="form" id="c-form" novalidate><label class="field">Name<input name="name" autocomplete="given-name" required placeholder="Your name"></label>
     <label class="field">Phone, for a text when it's ready<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123"></label>${box}</form>`;
     foot.innerHTML=sumHtml(t.sub,t.tax,t.total,'Est. tax')+`<button class="btn block" type="submit" form="c-form" id="c-place"${live&&!pay?' disabled':''}>Place order · ${money(t.total)}</button>`;
@@ -875,7 +920,7 @@ function render(){saveBag();
     if(pay)mountCard(pay);if(live){state.qk=null;quote()}
     $('#c-form').addEventListener('submit',e=>{e.preventDefault();const f=e.target,n=f.name;if(!n.value.trim()){n.focus();n.style.borderColor='#b3261e';return}
       if(pay)return placeLive(f,$('#c-place'));
-      state.name=n.value.trim();state.no=1000+Math.floor(Math.random()*9000);state.time=sel.selectedIndex?'at '+sel.value:'in about 15 minutes';state.view='done';render();
+      state.name=n.value.trim();state.no=1000+Math.floor(Math.random()*9000);state.time=!slot||slot.min==null?'in about 15 minutes':'at '+slot.label;state.view='done';render();
       cart.scrollIntoView({block:'nearest'})});return}
   body.innerHTML=state.cart.map((l,i)=>{const it=ITEMS.get(l.id);const extra=[...l.names.map(esc),l.note&&('“'+esc(l.note)+'”')].filter(Boolean).join(' · ');
     return `<div class="cline"><b>${esc(it.name)}</b><span>${money(l.unit*l.qty)}</span>${extra?`<small>${extra}</small>`:''}${l.needs?`<button class="redo" type="button" data-redo="${i}">Choose options for this cafe</button>`:''}
@@ -885,7 +930,8 @@ function render(){saveBag();
   body.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const l=state.cart[b.dataset.dec];if(--l.qty<1)state.cart.splice(b.dataset.dec,1);render();if(!state.cart.length&&cartOpen())closeCart()});
   body.querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const l=state.cart[b.dataset.redo];state.cart.splice(b.dataset.redo,1);render();if(cartOpen())closeCart();openItem(l.id);qty=l.qty;$('#s-note').value=l.note||'';
     cur.opts.forEach((g,gi)=>g.mods.forEach((m,mi)=>{if(l.mods.includes(m))sheet.querySelector(`[name=o${gi}][value="${mi}"]`).checked=true}));sync()});
-  $('#c-go').onclick=()=>{if(state.cart.some(l=>l.needs))return toast('Choose options for the marked item first');state.view='checkout';render()};
+  if(state.closed){const g=$('#c-go');g.disabled=true;g.insertAdjacentHTML('beforebegin',`<p class="closedmsg">${esc(state.closed)}</p>`)}
+  $('#c-go').onclick=()=>{if(state.closed)return toast(state.closed);if(state.cart.some(l=>l.needs))return toast('Choose options for the marked item first');state.view='checkout';render()};
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let tt;function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1600)}
@@ -1011,7 +1057,7 @@ def build_order():
                               opts=[dict(id=None, name=g, min=mn, max=mx, mods=[dict(id=None, name=o, price=pr) for o, pr in ch]) for g, mn, mx, ch in OPTIONS[ok]]))
             rows += item_row(n, p, im, d, f'data-add="{iid}" aria-label="{esc(n)}, ${p}"', add=True)
         secs += f'<section class="osec" id="o-{c["slug"]}" data-sec><h2>{c["name"]}</h2><div class="ogrid">{rows}</div></section>'
-    stores = [dict(id=L["id"], name=L["name"], line1=L["line1"], tax=L["tax"], lat=L["lat"], lng=L["lng"]) for L in LOCATIONS]
+    stores = [dict(id=L["id"], name=L["name"], line1=L["line1"], tax=L["tax"], lat=L["lat"], lng=L["lng"], hours=HOURS.get(L["id"])) for L in LOCATIONS]
     photos = sorted({t[2] for c in CATS for t in items_of(c) if t[2]})
     data = json.dumps(dict(items=items, stores=stores, photos=photos)).replace("</", "<\\/")
     seg = "".join(f'<button type="button" data-store="{L["id"]}" aria-pressed="false"><b>{L["name"]}</b><span>{L["line1"]}</span></button>' for L in LOCATIONS)
@@ -1021,7 +1067,7 @@ def build_order():
 <button class="psum" id="psum" type="button" aria-haspopup="dialog">{PIN}<span><b id="ps-store"></b><span id="ps-meta"></span></span><em>Change</em></button></div>
 <div class="ocontrols" id="pick" role="dialog" aria-label="Pickup details"><h3 class="phd">Pickup details</h3>
 <div><span class="lbl">Pick up from</span><div class="seg" role="group" aria-label="Pickup location">{seg}</div></div>
-<label><span class="lbl">Pickup time</span><select id="pickup"><option>ASAP</option></select></label>
+<div class="pt"><span class="lbl" id="pt-l">Pickup time</span><div class="slots" id="slots" role="radiogroup" aria-labelledby="pt-l"></div><p class="closedmsg" id="closedmsg" hidden></p></div>
 <button class="btn block" id="pdone" type="button">Done</button></div></div></section>
 <nav class="chips" aria-label="Order sections"><div class="wrap">{chips}</div></nav>
 <div class="wrap olayout"><nav class="oside" aria-label="Menu sections">{chips}</nav><div class="omenu">{secs}</div>

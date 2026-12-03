@@ -15,6 +15,9 @@ module.exports = async (req, res) => {
     if (typeof body.token !== 'string' || !/^clv_/.test(body.token)) throw new Error('Please enter your card details.');
   } catch (e) { return C.fail(res, e, 'Something in your order is not valid.'); }
 
+  const late = C.pickupProblem(await C.loadHours(s), body.pickupMin);
+  if (late) return C.send(res, 409, { error: late });
+
   let order;
   try { order = await C.createOrder(s, cart.orderCart); }
   catch (e) { return C.fail(res, e, "We couldn't send your order to the cafe. You have not been charged. Please try again."); }
