@@ -139,9 +139,9 @@ footer nav{display:flex;flex-wrap:wrap;gap:2px 20px}
 footer nav a{color:#fff8ec;padding:6px 0}
 
 /* page heads and sticky section tabs */
-.phead{padding-block:28px 22px;background:url(assets/img/art/sprig-2-d.png) right -80px center/auto 170% no-repeat,url(assets/img/art/sprig-1-d.png) left -120px center/auto 150% no-repeat,var(--night);color:#fff}
-.phead p{margin-top:6px;color:rgba(255,248,236,.72)}
-@media (min-width:900px){.phead{padding-block:48px 24px}}
+.phead{padding-block:120px 24px;background:linear-gradient(180deg,rgba(28,25,10,.3),rgba(28,25,10,.86)),var(--ph,none) center 45%/cover no-repeat,var(--night);color:#fff}
+.phead p{margin-top:6px;color:rgba(255,248,236,.86);font-size:16px}
+@media (min-width:900px){.phead{padding-block:170px 36px}}
 /* section tabs: plain text with an underline on the section in view */
 .chips{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px));z-index:20;background:rgba(255,253,248,.96);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
@@ -198,7 +198,8 @@ footer nav a{color:#fff8ec;padding:6px 0}
 }
 
 /* order page */
-.obar{padding:24px 0 20px;background:url(assets/img/art/sprig-1-d.png) left -120px center/auto 160% no-repeat,var(--night);color:#fff}
+.obar{padding:110px 0 22px;background:linear-gradient(180deg,rgba(28,25,10,.3),rgba(28,25,10,.88)),url(assets/img/cafe-spread.jpg) center 40%/cover no-repeat,var(--night);color:#fff}
+.obar .tag{color:rgba(255,248,236,.86);font-size:16px;line-height:1.45;margin:2px 0 14px;max-width:30ch}
 .obar .demo{font-size:13px;color:rgba(255,248,236,.72);margin-top:4px}
 .obar .psum{border-color:transparent;color:var(--ink)}
 .psum{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);
@@ -227,7 +228,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .osec{padding-top:24px;scroll-margin-top:calc(var(--hh) + 60px)}
 .osec h2{font-size:20px;font-weight:500;margin-bottom:2px}
 @media (min-width:900px){
-  .obar{background:url(assets/img/art/sprig-2-d.png) right -60px center/auto 170% no-repeat,url(assets/img/art/sprig-1-d.png) left -140px center/auto 150% no-repeat,var(--night);color:#fff;padding:32px 0}
+  .obar{background:linear-gradient(180deg,rgba(28,25,10,.35),rgba(28,25,10,.85)),url(assets/img/cafe-spread.jpg) center 45%/cover no-repeat,var(--night);color:#fff;padding:140px 0 36px}
+  .obar .tag{font-size:18px}
   .obar .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:32px}
   .obar .demo{color:rgba(255,248,236,.66)}
   .psum,.ocontrols .phd,#pdone{display:none}
@@ -247,7 +249,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
   .ocontrols .closedmsg{background:rgba(255,255,255,.12);color:#fff}
   .osec h2{font-size:24px;font-weight:400;margin-bottom:14px}
   .opage .wrap{max-width:1360px}
-  .obar{padding:24px 0}
+  .obar{padding:150px 0 36px}
   .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
   .ogrid .row{grid-template-columns:minmax(0,1fr) 104px;gap:14px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);transition:border-color .15s,box-shadow .15s}
   .ogrid .row:hover{border-color:var(--line-2);box-shadow:0 4px 14px rgba(34,26,20,.08)}
@@ -569,7 +571,7 @@ body .osec h2{margin-bottom:4px}
   .home .intro h2{font-size:64px}
 }
 </style><script>if('IntersectionObserver'in window&&matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('motion')</script></head><body><header class="top"><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark.png" alt="Misree Chai" width="404" height="219"></a><nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="order.html" aria-current="page">Menu</a><a href="rewards.html">Join our Rewards Program</a><a href="visit.html">Visit</a></nav></div></header><nav class="tabbar" aria-label="Main"><a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="order.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg>Menu</a><a href="rewards.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Rewards</a><a href="visit.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Visit</a></nav><main class="opage">
-<section class="obar"><div class="wrap"><div><h1>Menu</h1><p class="demo">Demo preview. Orders aren't sent to the cafe and no card is charged.</p>
+<section class="obar"><div class="wrap"><div><h1>Menu</h1><p class="tag">Chai, milk tea, crepes and bowls, made fresh for pickup.</p><p class="demo">Demo preview. Orders aren't sent to the cafe and no card is charged.</p>
 <button class="psum" id="psum" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b id="ps-store"></b><span id="ps-meta"></span></span><em>Change</em></button></div>
 <div class="ocontrols" id="pick" role="dialog" aria-label="Pickup details"><h3 class="phd">Pickup details</h3>
 <div><span class="lbl">Pick up from</span><div class="seg" role="group" aria-label="Pickup location"><button type="button" data-store="jersey-city" aria-pressed="false"><b>Jersey City</b><span>789 Newark Ave</span></button><button type="button" data-store="jackson-heights" aria-pressed="false"><b>Jackson Heights</b><span>72-35 Broadway</span></button></div></div>

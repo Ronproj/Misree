@@ -243,9 +243,9 @@ footer nav{display:flex;flex-wrap:wrap;gap:2px 20px}
 footer nav a{color:#fff8ec;padding:6px 0}
 
 /* page heads and sticky section tabs */
-.phead{padding-block:28px 22px;background:url(assets/img/art/sprig-2-d.png) right -80px center/auto 170% no-repeat,url(assets/img/art/sprig-1-d.png) left -120px center/auto 150% no-repeat,var(--night);color:#fff}
-.phead p{margin-top:6px;color:rgba(255,248,236,.72)}
-@media (min-width:900px){.phead{padding-block:48px 24px}}
+.phead{padding-block:120px 24px;background:linear-gradient(180deg,rgba(28,25,10,.3),rgba(28,25,10,.86)),var(--ph,none) center 45%/cover no-repeat,var(--night);color:#fff}
+.phead p{margin-top:6px;color:rgba(255,248,236,.86);font-size:16px}
+@media (min-width:900px){.phead{padding-block:170px 36px}}
 /* section tabs: plain text with an underline on the section in view */
 .chips{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px));z-index:20;background:rgba(255,253,248,.96);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
@@ -302,7 +302,8 @@ footer nav a{color:#fff8ec;padding:6px 0}
 }
 
 /* order page */
-.obar{padding:24px 0 20px;background:url(assets/img/art/sprig-1-d.png) left -120px center/auto 160% no-repeat,var(--night);color:#fff}
+.obar{padding:110px 0 22px;background:linear-gradient(180deg,rgba(28,25,10,.3),rgba(28,25,10,.88)),url(assets/img/cafe-spread.jpg) center 40%/cover no-repeat,var(--night);color:#fff}
+.obar .tag{color:rgba(255,248,236,.86);font-size:16px;line-height:1.45;margin:2px 0 14px;max-width:30ch}
 .obar .demo{font-size:13px;color:rgba(255,248,236,.72);margin-top:4px}
 .obar .psum{border-color:transparent;color:var(--ink)}
 .psum{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);
@@ -331,7 +332,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .osec{padding-top:24px;scroll-margin-top:calc(var(--hh) + 60px)}
 .osec h2{font-size:20px;font-weight:500;margin-bottom:2px}
 @media (min-width:900px){
-  .obar{background:url(assets/img/art/sprig-2-d.png) right -60px center/auto 170% no-repeat,url(assets/img/art/sprig-1-d.png) left -140px center/auto 150% no-repeat,var(--night);color:#fff;padding:32px 0}
+  .obar{background:linear-gradient(180deg,rgba(28,25,10,.35),rgba(28,25,10,.85)),url(assets/img/cafe-spread.jpg) center 45%/cover no-repeat,var(--night);color:#fff;padding:140px 0 36px}
+  .obar .tag{font-size:18px}
   .obar .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:32px}
   .obar .demo{color:rgba(255,248,236,.66)}
   .psum,.ocontrols .phd,#pdone{display:none}
@@ -351,7 +353,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
   .ocontrols .closedmsg{background:rgba(255,255,255,.12);color:#fff}
   .osec h2{font-size:24px;font-weight:400;margin-bottom:14px}
   .opage .wrap{max-width:1360px}
-  .obar{padding:24px 0}
+  .obar{padding:150px 0 36px}
   .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
   .ogrid .row{grid-template-columns:minmax(0,1fr) 104px;gap:14px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);transition:border-color .15s,box-shadow .15s}
   .ogrid .row:hover{border-color:var(--line-2);box-shadow:0 4px 14px rgba(34,26,20,.08)}
@@ -1083,7 +1085,7 @@ def build_order():
     seg = "".join(f'<button type="button" data-store="{L["id"]}" aria-pressed="false"><b>{L["name"]}</b><span>{L["line1"]}</span></button>' for L in LOCATIONS)
     chips = "".join(f'<a href="#o-{c["slug"]}">{c["name"]}</a>' for c in CATS)
     body = f'''{header("order")}<main class="opage">
-<section class="obar"><div class="wrap"><div><h1>Menu</h1><p class="demo">Demo preview. Orders aren't sent to the cafe and no card is charged.</p>
+<section class="obar"><div class="wrap"><div><h1>Menu</h1><p class="tag">Chai, milk tea, crepes and bowls, made fresh for pickup.</p><p class="demo">Demo preview. Orders aren't sent to the cafe and no card is charged.</p>
 <button class="psum" id="psum" type="button" aria-haspopup="dialog">{PIN}<span><b id="ps-store"></b><span id="ps-meta"></span></span><em>Change</em></button></div>
 <div class="ocontrols" id="pick" role="dialog" aria-label="Pickup details"><h3 class="phd">Pickup details</h3>
 <div><span class="lbl">Pick up from</span><div class="seg" role="group" aria-label="Pickup location">{seg}</div></div>
@@ -1111,7 +1113,7 @@ def build_visit():
     tabs = "".join(f'<button type="button" role="tab" class="loc-tab" aria-selected="{"true" if i == 0 else "false"}" data-loc="{L["id"]}" data-embed="{L["embed"]}" data-dir="{L["dir"]}" '
                    f'data-l1="{esc(L["line1"])}" data-l2="{esc(L["line2"])}" data-phone="{L["phone"]}" data-name="{L["name"]}">{L["name"]}</button>' for i, L in enumerate(LOCATIONS))
     body = f'''{header("visit")}<main>
-<div class="phead"><div class="wrap"><h1>Visit</h1><p>Two cafes, one menu. Pick a location for the map and directions.</p></div></div>
+<div class="phead" style="--ph:url(assets/img/cafe-interior.jpg)"><div class="wrap"><h1>Visit</h1><p>Two cafes, one menu. Pick a location for the map and directions.</p></div></div>
 <div class="wrap"><div class="ltabs" role="tablist" aria-label="Choose a location">{tabs}</div>
 <div class="bigmap"><div class="map-fallback"><img src="{sm("cafe-counter")}" alt=""><span>The live Google Map loads here on the published site.</span></div>
 <iframe id="loc-map" src="{L0["embed"]}" title="Google Map showing Misree Chai" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
@@ -1130,7 +1132,7 @@ def build_rewards():
     btns = store_btn(APP_STORE, "Download on the", "App Store") + store_btn(PLAY_STORE, "Get it on", "Google Play")
     stores = f'<div class="stores">{btns}</div>' if btns else '<p class="soon">App download links are coming soon. Ask at the counter to join today.</p>'
     body = f'''{header("rewards")}<main>
-<div class="phead"><div class="wrap"><h1>Rewards</h1><p>Join our Rewards Program through the Misree Chai app.</p></div></div>
+<div class="phead" style="--ph:url(assets/img/milk-tea-pour.jpg)"><div class="wrap"><h1>Rewards</h1><p>Join our Rewards Program through the Misree Chai app.</p></div></div>
 <section class="sec-pad" style="padding-top:16px"><div class="wrap rwrap">
 <div class="panel rhero"><img src="{img("chai-cheers")}" alt="Two glasses of chai raised over bun maska and a crepe" width="1400" height="1054">
 <div><h2>Every cup brings you closer to the next one</h2><p>Order ahead, skip the line, earn rewards on every visit, and hear about new drinks first.</p>
