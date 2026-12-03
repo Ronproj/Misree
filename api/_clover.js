@@ -83,6 +83,55 @@ function normalizeMenu(cats, items, groups) {
   return { categories: out };
 }
 
+// Opening hours from the cafe's Clover (Setup > Business Information > Hours), as 7 lists (Sunday first) of
+// [open, close] in minutes after midnight; a close past 1440 runs into the next morning. null when none are set
+// or the token can't read them, in which case pickup times aren't restricted.
+const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const hm = v => Math.floor(Number(v) / 100) * 60 + (Number(v) % 100);
+const HOURS_CACHE = {};
+async function loadHours(s) {
+  const c = HOURS_CACHE[s.id];
+  if (c && Date.now() - c.at < 10 * 60e3) return c.hours;
+  let hours = null;
+  try {
+    const sets = await all(s, '/opening_hours');
+    const out = DAYS.map(() => []);
+    for (const set of sets) DAYS.forEach((d, i) => {
+      for (const r of (set[d] && set[d].elements) || []) {
+        const a = hm(r.start); let b = hm(r.end);
+        if (!(a >= 0) || !(b >= 0)) continue;
+        if (b <= a) b += 1440;
+        out[i].push([a, b]);
+      }
+    });
+    if (out.some(x => x.length)) hours = out.map(x => x.sort((p, q) => p[0] - q[0]));
+  } catch (e) { console.error('opening hours unavailable', s.id, e.message); }
+  HOURS_CACHE[s.id] = { at: Date.now(), hours };
+  return hours;
+}
+
+// Same rules as the order page: the cafe must be open now, and a chosen time must be at least 15 minutes out
+// and at least 15 minutes before closing. Times are the cafe's clock (New York).
+const LEAD = 15, LAST = 15;
+function nyNow(d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+    .formatToParts(d).map(x => [x.type, x.value]));
+  return { day: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday), min: (Number(p.hour) % 24) * 60 + Number(p.minute) };
+}
+function pickupProblem(hours, pickupMin) {
+  if (!hours) return null;
+  const n = nyNow();
+  const w = hours[n.day].map(x => [...x]);
+  for (const [a, b] of hours[(n.day + 6) % 7]) if (b > 1440) w.push([0, b - 1440]);
+  const open = w.find(([a, b]) => n.min >= a && n.min + LEAD <= b - LAST);
+  if (!open) return "The cafe isn't taking online orders right now. Please check the opening hours. You have not been charged.";
+  if (pickupMin == null) return null;
+  const t = Number(pickupMin);
+  if (!Number.isFinite(t) || t < n.min + LEAD - 5) return 'That pickup time has passed. Please pick a new time. You have not been charged.';
+  if (!w.some(([a, b]) => t >= a && t <= b - LAST)) return "That pickup time is outside the cafe's hours. Please pick a new time. You have not been charged.";
+  return null;
+}
+
 // Cart lines from the browser -> an atomic order cart. Prices and tax always come from Clover, never the browser.
 // Quantity is sent as repeated line items, which keeps each line's modifiers and note on the kitchen ticket.
 function buildCart(body) {
@@ -141,4 +190,4 @@ function fail(res, err, msg) {
   send(res, err instanceof CloverError ? 502 : 400, { error: err instanceof CloverError ? msg : (err && err.message) || msg });
 }
 
-module.exports = { ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, send, readJson, fail };
+module.exports = { loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, send, readJson, fail };

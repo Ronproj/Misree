@@ -63,7 +63,7 @@ h3{font-size:18px;font-weight:500}
 .top.over:not(.solid) .btn{background:#fff;color:var(--ink)}
 
 /* bottom tab bar on phones */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.96);
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:rgba(255,255,255,.96);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:0 env(safe-area-inset-right,0px) var(--safe-b) env(safe-area-inset-left,0px)}
 .tabbar a{height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:#8c8379}
 .tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -214,6 +214,7 @@ footer nav a{color:#fff8ec;padding:6px 0}
 .seg button b{display:block;font-weight:500}
 .seg button span{font-size:14px;color:var(--muted)}
 .seg button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ocontrols{color:var(--ink)}
 .seg button.is-near b::after{content:"Closest";margin-left:8px;font-size:12px;font-weight:500;color:var(--accent)}
 select,input,textarea{width:100%;min-height:48px;padding:12px 14px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-sm)}
 select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
@@ -238,6 +239,12 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
   .ocontrols .seg button[aria-pressed="true"]{background:#fff;color:var(--ink)}
   .ocontrols .seg button[aria-pressed="true"] span{color:var(--muted)}
   .ocontrols select{height:58px;border:0}
+  .ocontrols{grid-template-columns:400px minmax(0,440px)}
+  .ocontrols .slots button{background:rgba(255,255,255,.1);border-color:transparent;color:#fff}
+  .ocontrols .slots small{color:rgba(255,248,236,.6)}
+  .ocontrols .slots [aria-checked="true"]{background:#fff;color:var(--ink)}
+  .ocontrols .slots [aria-checked="true"] small{color:var(--muted)}
+  .ocontrols .closedmsg{background:rgba(255,255,255,.12);color:#fff}
   .osec h2{font-size:24px;font-weight:400;margin-bottom:14px}
   .opage .wrap{max-width:1360px}
   .obar{padding:24px 0}
@@ -499,6 +506,18 @@ footer .brand .wm{height:44px}
 .motion .hero .wrap>:nth-child(3){animation-delay:.55s}
 .motion .phead .wrap>:nth-child(2){animation-delay:.12s}
 .motion .hero .wrap{will-change:opacity,translate}
+.pt{min-width:0}
+.slots{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px;margin:-2px;
+  -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.slots::-webkit-scrollbar{display:none}
+.slots button{flex:none;scroll-snap-align:start;min-width:74px;height:58px;padding:0 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.slots b{font-size:17px;font-weight:600;line-height:1.1}
+.slots small{font-size:11px;font-weight:500;letter-spacing:.06em;color:var(--muted)}
+.slots [aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.slots [aria-checked="true"] small{color:rgba(255,255,255,.72)}
+.closedmsg{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-sm);background:#fbe3de;color:#8a2a18;font-size:14px;line-height:1.4}
+#c-go:disabled{opacity:.45;cursor:not-allowed}
 .cline .redo{grid-column:1/-1;justify-self:start;margin-top:4px;padding:0;border:0;background:none;color:#a3301c;font:500 14px/1.3 var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
 /* design pass (2026-12-02) */
@@ -555,10 +574,6 @@ body .osec h2{margin-bottom:4px}
 <h2>Spiced chai, kulfi milk teas, warm crepes and acai bowls</h2>
 <p>Made fresh at both cafes, for here or to go.</p>
 <div class="tiles"><a class="tile" href="order.html#o-chai"><img src="assets/img/milk-tea-pour.jpg" alt="" loading="lazy" width="1400" height="1054"><span>Drinks</span></a><a class="tile" href="order.html#o-crepes"><img src="assets/img/ferrero-crepe.jpg" alt="" loading="lazy" width="1400" height="1054"><span>Crepes</span></a><a class="tile" href="order.html#o-bowls"><img src="assets/img/nutella-acai-bowl.jpg" alt="" loading="lazy" width="1400" height="1054"><span>Acai Bowls</span></a><a class="tile" href="order.html#o-bakery"><img src="assets/img/bun-maska-banner.jpg" alt="" loading="lazy" width="1400" height="1054"><span>Bakery</span></a></div></div></div></section>
-<section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel split"><img src="assets/img/misri.jpg" alt="Misri rock sugar beside a glass of chai" loading="lazy" width="1400" height="1054">
-<div><p class="eyebrow">Our name</p><h2>Named for the sugar that sweetens the cup</h2>
-<p>Misri is crystallized rock sugar, stirred into chai and passed around after meals across South Asia. We brought that ritual to Jersey City and Jackson Heights, alongside the milk teas, crepes and bowls our neighbors keep coming back for.</p>
-<a class="btn sec" href="order.html">See the menu</a></div></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="promo"><div><h2>Skip the line</h2>
 <p>Order ahead for pickup, or join our <a href="rewards.html">Rewards Program</a> to earn on every visit.</p></div><a class="btn" href="order.html">Start an order</a></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel"><div class="shead"><h2>Visit us</h2><a href="visit.html">Map</a></div><div class="lps"><div class="lp"><img src="assets/img/sm/store-jersey-city.jpg" alt="Misree Chai storefront in Jersey City" loading="lazy" width="480" height="640"><h3>Jersey City</h3><p>789 Newark Ave, Jersey City, NJ 07306</p><p>Open daily · (856) 210-2029</p><p class="lk"><a href="https://www.google.com/maps/dir/?api=1&destination=Misree+Chai%2C+789+Newark+Ave%2C+Jersey+City%2C+NJ+07306" target="_blank" rel="noopener">Directions</a><a href="order.html?store=jersey-city">Order pickup</a></p></div><div class="lp"><img src="assets/img/sm/store-jackson-heights.jpg" alt="Misree Chai storefront in Jackson Heights" loading="lazy" width="480" height="640"><h3>Jackson Heights</h3><p>72-35 Broadway, Jackson Heights, NY 11372</p><p>Open daily · (347) 448-6367</p><p class="lk"><a href="https://www.google.com/maps/dir/?api=1&destination=Misree+Chai+NY%2C+72-35+Broadway%2C+Jackson+Heights%2C+NY+11372" target="_blank" rel="noopener">Directions</a><a href="order.html?store=jackson-heights">Order pickup</a></p></div></div></div></div></section>
