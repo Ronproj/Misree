@@ -707,20 +707,51 @@ body .opage .osec h2::after{display:none}
   .toast{bottom:96px}
 }
 @media (min-width:1200px){.ogrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-/* phones: clean list. One item per row, name and price left, photo right */
-@media (max-width:899px){
-  .ogrid{grid-template-columns:minmax(0,1fr);gap:0}
-  .ocard{flex-direction:row-reverse;align-items:center;gap:14px;padding:14px 0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;overflow:visible}
-  .ogrid>.ocard:last-child{border-bottom:0}
-  .ocard:hover{box-shadow:none}
-  .ocard .ph{flex:none;width:96px;height:96px;aspect-ratio:auto;border-radius:10px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
-  .ocard .add{top:auto;bottom:6px;right:-6px;width:32px;height:32px}
-  .ocard .qtyb{top:6px;left:auto;right:76px}
-  .ocard .txt{padding:0;min-height:96px;justify-content:center}
+/* design G (2026-12-04): dark pickup bar, round photo category tabs, tiles with a dark + button. Same look on phones and laptops */
+.obar{background:var(--night);color:#fff;padding:18px 0 44px}
+.obar h1{display:none}
+.obar .demo{color:rgba(255,248,236,.7)}
+.obar .psum,.psum{width:100%;padding:0;border:0;border-radius:0;background:none;color:#fff;gap:12px}
+.obar .psum svg{display:none}
+.psum b{font-size:20px;font-weight:500;color:#fff}
+.psum b::before{content:"Pickup from";display:block;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,248,236,.7)}
+.psum span span{font-size:14px;color:rgba(255,248,236,.78);white-space:normal}
+.psum em{flex:none;align-self:center;background:rgba(255,255,255,.16);color:#fff;padding:8px 14px;border-radius:999px;font-size:14px}
+.psum:hover em{background:rgba(255,255,255,.26)}
+.opage .chips{position:sticky;margin-top:-24px;border-radius:22px 22px 0 0;background:var(--bg);border-bottom:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+.chips .wrap{gap:4px;padding-block:14px 8px}
+.chips a{flex:none;width:80px;height:auto;padding:0;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;line-height:1.2;text-align:center;color:var(--muted);white-space:normal;background:none}
+.chips a img{width:58px;height:58px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid transparent;box-shadow:0 0 0 1px var(--line);transition:border-color .2s}
+.chips a .ci0{width:58px;height:58px;border-radius:50%;background:var(--soft);box-shadow:0 0 0 1px var(--line)}
+.chips a:hover{color:var(--ink);border:0}
+.chips a[aria-current]{background:none;color:var(--ink);font-weight:600}
+.chips a[aria-current] img{border-color:var(--ink)}
+.opage .osec{scroll-margin-top:calc(var(--hh) + 120px)}
+body .opage .osec h2{font-size:20px}
+.ogrid{gap:10px}
+.ocard{padding:10px;border-radius:14px}
+.ocard .ph{aspect-ratio:1.25;border-radius:10px;overflow:hidden}
+.ocard .ph img{object-fit:contain}
+.ocard .txt{padding:8px 2px 0}
+.ocard .n{font-size:14.5px;min-height:2.5em}
+.ocard .p{margin-top:auto;padding-top:8px;font-size:15px;font-weight:600;color:var(--ink);padding-right:40px}
+.ocard .add{top:auto;bottom:10px;right:10px;width:32px;height:32px;background:var(--night);border:0;color:#fff;box-shadow:none}
+.ocard:hover .add{background:var(--ink)}
+.ocard .qtyb{top:16px;left:16px}
+@media (min-width:900px){
+  .obar{padding:30px 0 56px}
+  .obar .wrap{flex-wrap:nowrap;align-items:center}
+  .obar h1{display:block;color:#fff;flex:none}
+  .obar .psum{width:auto;margin:0 0 0 auto;max-width:520px}
+  .psum b{font-size:22px}
+  .opage .chips{margin-top:-28px;border-radius:28px 28px 0 0}
+  .chips .wrap{gap:10px;padding-block:18px 10px}
+  .chips a{width:92px;font-size:13.5px}
+  .chips a img,.chips a .ci0{width:68px;height:68px}
+  .ogrid{gap:16px}
+  .ocard{padding:12px}
   .ocard .n{font-size:16px}
-  .ocard .p{margin-top:6px;padding-top:0;color:var(--ink);font-size:15px}
-  .opage .osec{padding-top:22px}
-  body .opage .osec h2{margin-bottom:2px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  body .opage .osec h2{font-size:24px}
 }
 """
 
@@ -914,7 +945,7 @@ const openPick=()=>{pick.classList.add('open');scrim.hidden=false;document.body.
 const closePick=()=>{pick.classList.remove('open');if(!cartOpen()){scrim.hidden=true;document.body.style.overflow=''}if(pick.dataset.o){delete pick.dataset.o;$('#psum').focus()}};
 $('#psum').addEventListener('click',()=>{pick.dataset.o=1;openPick()});$('#pdone').addEventListener('click',closePick);
 const pickup=()=>!slot||slot.min==null?'ASAP':slot.label;
-function syncPick(){buildSlots();const s=store();$('#ps-store').textContent='Pickup at '+s.name;$('#ps-meta').textContent=s.line1+' · '+pickText()}
+function syncPick(){buildSlots();const s=store();$('#ps-store').textContent=s.name;$('#ps-meta').textContent=s.line1+' · '+pickText()}
 bar.addEventListener('click',openCart);scrim.addEventListener('click',()=>pickOpen()?closePick():closeCart());cart.querySelector('.x').addEventListener('click',closeCart);
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!sheet.hidden)closeItem();else if(pickOpen())closePick();else if(cartOpen())closeCart()});
 const totals=()=>{const sub=state.cart.reduce((s,l)=>s+l.unit*l.qty,0);const tax=Math.round(sub*store().tax*100)/100;return{sub,tax,total:sub+tax,count:state.cart.reduce((s,l)=>s+l.qty,0)}};
@@ -1016,6 +1047,10 @@ const rad=x=>x*Math.PI/180,dist=(a,b,c,d)=>Math.sin(rad(c-a)/2)**2+Math.cos(rad(
 if(!want&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{const {latitude:a,longitude:b}=p.coords;
   const n=[...D.stores].sort((x,y)=>dist(a,b,x.lat,x.lng)-dist(a,b,y.lat,y.lng))[0];
   segs.forEach(x=>x.classList.toggle('is-near',x.dataset.store===n.id));if(n.id!==state.store)setStore(n.id)},()=>{},{timeout:10000,maximumAge:600000});
+// design G: a round photo on each category tab, from that section's first item photo
+{const put=()=>document.querySelectorAll('.chips .wrap a').forEach(a=>{if(a.querySelector('img,.ci0'))return;const s=document.getElementById(a.getAttribute('href').slice(1));
+  const im=s&&s.querySelector('.ocard img');a.insertAdjacentHTML('afterbegin',im?`<img src="${im.getAttribute('src')}" alt="" width="58" height="58">`:'<span class="ci0"></span>')});
+ const w=$('.chips .wrap');new MutationObserver(put).observe(w,{childList:true});put()}
 """
 
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Tulpen+One&display=swap">'
