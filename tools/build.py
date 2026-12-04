@@ -334,28 +334,8 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .osec{padding-top:24px;scroll-margin-top:calc(var(--hh) + 60px)}
 .osec h2{font-size:20px;font-weight:500;margin-bottom:2px}
 @media (min-width:900px){
-  .obar{background:linear-gradient(180deg,rgba(28,25,10,.35),rgba(28,25,10,.85)),url(assets/img/cafe-counter.jpg) center 45%/cover no-repeat,var(--night);color:#fff;padding:140px 0 36px}
-  .obar .tag{font-size:18px}
-  .obar .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:32px}
-  .obar .demo{color:rgba(255,248,236,.66)}
-  .psum,.ocontrols .phd,#pdone{display:none}
-  .ocontrols{position:static;transform:none;visibility:visible;transition:none;background:none;padding:0;border-radius:0;grid-template-columns:400px 200px;gap:12px;align-items:end}
-  .ocontrols .lbl{color:rgba(255,248,236,.66)}
-  .ocontrols .seg{grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:rgba(255,255,255,.1);border-radius:var(--r-sm)}
-  .ocontrols .seg button{border:0;background:none;color:#fff;padding:8px 12px;border-radius:3px;box-shadow:none}
-  .ocontrols .seg button span{color:rgba(255,248,236,.6)}
-  .ocontrols .seg button[aria-pressed="true"]{background:#fff;color:var(--ink)}
-  .ocontrols .seg button[aria-pressed="true"] span{color:var(--muted)}
-  .ocontrols select{height:58px;border:0}
-  .ocontrols{grid-template-columns:400px minmax(0,440px)}
-  .ocontrols .slots button{background:rgba(255,255,255,.1);border-color:transparent;color:#fff}
-  .ocontrols .slots small{color:rgba(255,248,236,.6)}
-  .ocontrols .slots [aria-checked="true"]{background:#fff;color:var(--ink)}
-  .ocontrols .slots [aria-checked="true"] small{color:var(--muted)}
-  .ocontrols .closedmsg{background:rgba(255,255,255,.12);color:#fff}
   .osec h2{font-size:24px;font-weight:400;margin-bottom:14px}
   .opage .wrap{max-width:1360px}
-  .obar{padding:150px 0 36px}
   .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
   .ogrid .row{grid-template-columns:minmax(0,1fr) 104px;gap:14px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);transition:border-color .15s,box-shadow .15s}
   .ogrid .row:hover{border-color:var(--line-2);box-shadow:0 4px 14px rgba(34,26,20,.08)}
@@ -363,15 +343,6 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
   .ogrid .row.noph{min-height:104px}
   .ogrid .row .txt{align-self:stretch;display:flex;flex-direction:column}
   .ogrid .row .p{margin-top:auto;padding-top:6px}
-}
-@media (min-width:1000px){.olayout{grid-template-columns:minmax(0,1fr) 340px;gap:24px}}
-@media (min-width:900px) and (max-width:1199px){.opage .cart{top:calc(var(--hh) + 74px);max-height:calc(100vh - var(--hh) - 90px)}}
-@media (min-width:1200px){
-  .opage .chips{display:none}
-  .olayout{grid-template-columns:190px minmax(0,1fr) 340px}
-  .oside{display:flex;flex-direction:column;position:sticky;top:calc(var(--hh) + 16px);align-self:start}
-  .oside a{padding:9px 0 9px 14px;border-left:2px solid var(--line);color:var(--muted);font-weight:500}
-  .oside a[aria-current]{color:var(--ink);border-color:var(--ink)}
 }
 
 /* cart: sidebar on desktop, bottom sheet on phones */
@@ -418,12 +389,12 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .done .tick{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:24px}
 .done h3{font-size:22px;font-weight:400;margin-bottom:6px}
 .back{padding:12px 0;border:0;background:none;color:var(--accent);font-weight:500;cursor:pointer}
-@media (min-width:1000px){
-  .cart{position:sticky;top:calc(var(--hh) + 16px);margin-top:16px;align-self:start;max-height:calc(100vh - var(--hh) - 32px);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 3px rgba(34,26,20,.06)}
-  .cart .x{display:none}
-  .cartbar{display:none!important}
+@media (min-width:900px){
+  .cart{position:fixed;top:0;right:0;bottom:0;z-index:60;width:420px;max-width:100%;box-shadow:-10px 0 34px rgba(34,26,20,.16);
+    transform:translateX(105%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility .26s}
+  .cart.open{transform:none;visibility:visible}
 }
-@media (max-width:999px){
+@media (max-width:899px){
   .cart{position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:88vh;border-radius:var(--r) var(--r) 0 0;padding-bottom:var(--safe-b);
     transform:translateY(105%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility .26s}
   .cart.open{transform:none;visibility:visible}
@@ -509,7 +480,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .mapinfo{background:#fff}
 .ltabs{background:#fff}
 .ltabs .loc-tab[aria-selected="true"]{background:var(--ink);color:#fff}
-@media (min-width:900px){.oside{background:#fff;border-radius:var(--r);padding:16px;margin-top:16px}}
+
 
 /* rewards page */
 .rwrap{display:grid;gap:16px}
@@ -676,6 +647,66 @@ body .osec h2{margin-bottom:4px}
   .home .split img{aspect-ratio:5/4}
   .home .intro h2{font-size:64px}
 }
+/* order page, photo grid layout (option A, 2026-12-04): title bar, pill tabs, square photo cards, floating bag */
+.obar{padding:22px 0 10px;background:none;color:var(--ink)}
+.obar .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 24px}
+.obar h1{color:var(--ink)}
+.obar .tag{display:none}
+.obar .demo{font-size:13px;color:var(--muted);margin-top:2px}
+.obar .psum,.psum{width:auto;max-width:100%;margin:0;padding:9px 16px 9px 14px;gap:10px;border:1px solid var(--line-2);border-radius:14px;background:var(--surface);color:var(--ink)}
+.psum svg{width:18px;height:18px}
+.psum b{font-size:15px}
+.psum span span{font-size:13px}
+.psum em{margin-left:8px}
+.psum:hover{border-color:var(--ink)}
+@media (min-width:900px){
+  .obar{padding:40px 0 14px}
+  .obar .psum{margin:0 0 10px auto}
+  .ocontrols{left:50%;right:auto;bottom:auto;top:50%;width:min(560px,calc(100vw - 48px));padding:26px;border-radius:12px;box-shadow:0 20px 60px rgba(34,26,20,.25);
+    transform:translate(-50%,-46%);opacity:0;transition:transform .2s,opacity .2s,visibility .2s}
+  .ocontrols.open{transform:translate(-50%,-50%);opacity:1}
+  .ocontrols .seg{grid-template-columns:1fr 1fr}
+}
+.opage .chips{display:block;background:rgba(246,242,230,.94)}
+.chips .wrap{gap:8px;padding-block:10px}
+.chips a{height:38px;padding:0 16px;border:1px solid var(--line-2);border-radius:999px;font-size:14px;color:var(--muted);transition:background .2s,color .2s,border-color .2s}
+.chips a:hover{color:var(--ink);border-color:var(--ink)}
+.chips a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:500}
+.opage .oside{display:none}
+.olayout{display:block;padding-bottom:48px}
+.opage .osec{background:none;box-shadow:none;border-radius:0;padding:26px 0 0;margin:0;scroll-margin-top:calc(var(--hh) + 70px)}
+body .opage .osec h2{margin-bottom:14px}
+body .opage .osec h2::after{display:none}
+.ogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ocard{position:relative;display:flex;flex-direction:column;width:100%;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.ocard .ph{position:relative;display:block;aspect-ratio:1;background:#fff}
+.ocard .ph img{display:block;width:100%;height:100%;object-fit:cover}
+.ocard.noph .ph{background:var(--soft)}
+.ocard.noph .ph::before{content:"";position:absolute;inset:0;background:url(assets/img/art/wordmark.png) center/44% auto no-repeat;opacity:.22}
+.ocard .txt{display:flex;flex-direction:column;flex:1;padding:10px 12px 12px}
+.ocard .n{font-size:15px;font-weight:500;line-height:1.25}
+.ocard small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:13px;line-height:1.35;color:var(--muted)}
+.ocard .p{margin-top:auto;padding-top:6px;font-size:14px;color:var(--muted)}
+.ocard .add{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px;line-height:1;
+  background:var(--surface);border:1px solid var(--line-2);color:var(--accent);box-shadow:0 2px 6px rgba(34,26,20,.08);transition:background .15s,color .15s,border-color .15s}
+.ocard .qtyb{position:absolute;top:10px;left:10px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center}
+.ocard .qtyb[hidden]{display:none}
+.ocard:hover{border-color:var(--line-2);box-shadow:0 6px 18px rgba(34,26,20,.08)}
+.ocard:hover .add{background:var(--accent);border-color:var(--accent);color:#fff}
+.ocard:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.cartbar{height:54px;padding:0 8px 0 10px;border-radius:999px;background:var(--night)}
+.cartbar .ct{min-width:28px;height:28px;padding:0 8px;display:grid;place-items:center;border-radius:999px;background:#fff;color:var(--night);font-weight:600}
+.cartbar #cb-total{padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.14)}
+@media (min-width:900px){
+  .ogrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  .ocard .n{font-size:16px}
+  .opage .osec{padding-top:38px}
+  .cartbar{left:auto;right:32px;bottom:28px;width:340px}
+  .has-cartbar{padding-bottom:0}
+  .toast{bottom:96px}
+}
+@media (min-width:1200px){.ogrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 """
 
 JS = r"""
@@ -778,13 +809,13 @@ function carry(){const all=[...ITEMS.values()],kept=[],lost=[];let moved=false;
 // keep the bag through reloads and visits to other pages (this tab only)
 const BAG='misree-bag';try{const b=JSON.parse(sessionStorage.getItem(BAG)||'null');if(b&&Array.isArray(b.cart))state.cart=b.cart}catch{}
 const saveBag=()=>{try{sessionStorage.setItem(BAG,JSON.stringify({cart:state.view==='done'?[]:state.cart}))}catch{}};
-const row=it=>`<button class="row${it.sm?'':' noph'}" type="button" data-add="${it.id}" aria-label="${esc(it.name)}, ${money(it.price)}"><span class="txt"><span class="n">${esc(it.name)}</span>${it.desc?`<small>${esc(it.desc)}</small>`:''}<span class="p">${money(it.price)}</span></span>`+
-  `<span class="ph">${it.sm?`<img src="${it.sm}" alt="" loading="lazy" width="84" height="84">`:''}<span class="add" aria-hidden="true">+</span><span class="qtyb" hidden></span></span></button>`;
+const row=it=>`<button class="ocard${it.sm?'':' noph'}" type="button" data-add="${it.id}" aria-label="${esc(it.name)}, ${money(it.price)}"><span class="ph">${it.sm?`<img src="${it.sm}" alt="" loading="lazy" width="320" height="320">`:''}</span>`+
+  `<span class="add" aria-hidden="true">+</span><span class="qtyb" hidden></span><span class="txt"><span class="n">${esc(it.name)}</span>${it.desc?`<small>${esc(it.desc)}</small>`:''}<span class="p">${money(it.price)}</span></span></button>`;
 // Clover has no item photos, so match each item to our photo set by name: exact, then all words of a photo name, then a general keyword.
 const PHOTO_KEYS=[[/kunaf.*shake|shake.*kunaf/,'dubai-kunafa-milkshake'],[/kunaf/,'dubai-kunafa-crepe'],[/marshm/,'marshmallow-crunch-crepe'],[/osmania/,'osmania-biscuits'],[/hot choc/,'hot-chocolate'],[/mojito/,'virgin-mojito'],[/irani/,'irani-chai'],[/kulfi/,'mango-kulfi'],[/falooda/,'falooda-kulfi'],[/taro/,'taro-milk-tea'],[/fruit tea|refresher|lemonade/,'peach-fruit-tea'],[/milk ?tea|boba|bubble/,'classic-milk-tea'],
   [/chai|karak/,'masala-chai'],[/coff?ee?\b|latte|cappuccino|espresso|mocha/,'coffee'],[/crepe/,'nutella-crepe'],[/bowl|acai/,'protein-bowl'],
   [/croissant|crossiant/,'butter-croissant'],[/bun|maska|toast/,'bun-maska']];
-function photoFor(name){const s=slug(name);if(D.photos.includes(s))return s;const w=new Set(s.split('-'));
+function photoFor(name){name=name.replace(/crossiant/gi,'croissant');const s=slug(name);if(D.photos.includes(s))return s;const w=new Set(s.split('-'));
   const hit=D.photos.filter(p=>p.split('-').every(x=>w.has(x))).sort((a,b)=>b.length-a.length)[0];if(hit)return hit;
   const n=name.toLowerCase();const k=PHOTO_KEYS.find(([re])=>re.test(n));return k&&D.photos.includes(k[1])?k[1]:null}
 function showMenu(m){
@@ -824,7 +855,7 @@ function buildSlots(){const h=hoursOf(),n=nyNow();let list=[];state.closed=null;
     slotsEl.innerHTML=list.map((s,i)=>`<button type="button" role="radio" data-i="${i}">${s.min==null?'<b>ASAP</b><small>~15 min</small>':`<b>${clock(s.min).slice(0,-3)}</b><small>${clock(s.min).slice(-2)}</small>`}</button>`).join('');slotsEl.scrollLeft=x}
   slotsEl.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-checked',!!same(slotList[b.dataset.i],slot)));
   $('#pt-l').textContent=state.closed&&list.length?'Order ahead for '+list[0].word.toLowerCase().replace(/^(mon|tue|wed|thu|fri|sat|sun)$/,m=>DAYN.find(d=>d.toLowerCase().startsWith(m))):'Pickup time';
-  slotsEl.hidden=!list.length;closedEl.hidden=!state.closed;closedEl.textContent=state.closed?(list.length?state.closed+' Pick a time below to order ahead.':state.closed):''}
+  slotsEl.hidden=!list.length;closedEl.hidden=!state.closed;closedEl.textContent=state.closed?(list.length?state.closed+' Pick a time above to order ahead.':state.closed):''}
 slotsEl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;slot=slotList[b.dataset.i];state.askAhead=false;render()});
 setInterval(render,60000);
 const pickText=()=>slot&&slot.sched?slot.label:state.closed?'Closed now':!slot||slot.min==null?'ASAP (~15 min)':slot.label;
@@ -953,7 +984,7 @@ function render(){saveBag();
   const g=$('#c-go');
   if(state.closed&&slot&&slot.sched)g.insertAdjacentHTML('beforebegin',`<p class="schednote">Scheduled for pickup ${esc(readyText())}. <button type="button" class="linkbtn" data-ahead>Change</button></p>`);
   else if(state.closed&&state.askAhead)g.outerHTML=`<div class="closedbox" role="alert"><p>${esc(state.closed)}</p>${slotList.length?`<button class="btn block" type="button" data-ahead>Schedule ahead</button>`:''}</div>`;
-  foot.querySelectorAll('[data-ahead]').forEach(b=>b.onclick=()=>{if(matchMedia('(max-width:899px)').matches){if(cartOpen())closeCart();pick.dataset.o=1;openPick()}else{scrollTo({top:0,behavior:'smooth'});slotsEl.classList.add('flash');setTimeout(()=>slotsEl.classList.remove('flash'),1600)}});
+  foot.querySelectorAll('[data-ahead]').forEach(b=>b.onclick=()=>{if(cartOpen())closeCart();pick.dataset.o=1;openPick()});
   if(!$('#c-go'))return;
   $('#c-go').onclick=()=>{if(state.closed&&!(slot&&slot.sched)){state.askAhead=true;return render()}if(state.cart.some(l=>l.needs))return toast('Choose options for the marked item first');state.view='checkout';render()};
 }
@@ -1055,10 +1086,10 @@ def build_index():
 MENU_BANNERS = {"drinks": "milk-tea-pour", "crepes": "ferrero-crepe", "bowls": "nutella-acai-bowl", "bakery": "bun-maska-banner"}
 
 def item_row(n, p, im, d, attrs, add=False):
+    pic = f'<img src="{sm(im)}" alt="" loading="lazy" width="320" height="320">' if im else ""
     extra = '<span class="add" aria-hidden="true">+</span><span class="qtyb" hidden></span>' if add else ""
-    pic = f'<img src="{sm(im)}" alt="" loading="lazy" width="84" height="84">' if im else ""
-    return (f'<button class="row{"" if im else " noph"}" type="button" {attrs}><span class="txt"><span class="n">{n}</span>{f"<small>{d}</small>" if d else ""}<span class="p">${p}</span></span>'
-            f'<span class="ph">{pic}{extra}</span></button>')
+    return (f'<button class="ocard{"" if im else " noph"}" type="button" {attrs}><span class="ph">{pic}</span>{extra}'
+            f'<span class="txt"><span class="n">{n}</span>{f"<small>{d}</small>" if d else ""}<span class="p">${p}</span></span></button>')
 
 GROUP_FIRST = {g: f"o-{slugs[0]}" for g, _, slugs in GROUPS}
 
@@ -1088,7 +1119,7 @@ def build_order():
     chips = "".join(f'<a href="#o-{c["slug"]}">{c["name"]}</a>' for c in CATS)
     body = f'''{header("order")}<main class="opage">
 <section class="obar"><div class="wrap"><div><h1>Menu</h1><p class="tag">Chai, milk tea, crepes and bowls, made fresh for pickup.</p><p class="demo">Demo preview. Orders aren't sent to the cafe and no card is charged.</p>
-<button class="psum" id="psum" type="button" aria-haspopup="dialog">{PIN}<span><b id="ps-store"></b><span id="ps-meta"></span></span><em>Change</em></button></div>
+</div><button class="psum" id="psum" type="button" aria-haspopup="dialog">{PIN}<span><b id="ps-store"></b><span id="ps-meta"></span></span><em>Change</em></button>
 <div class="ocontrols" id="pick" role="dialog" aria-label="Pickup details"><h3 class="phd">Pickup details</h3>
 <div><span class="lbl">Pick up from</span><div class="seg" role="group" aria-label="Pickup location">{seg}</div></div>
 <div class="pt"><span class="lbl" id="pt-l">Pickup time</span><div class="slots" id="slots" role="radiogroup" aria-labelledby="pt-l"></div><p class="closedmsg" id="closedmsg" hidden></p></div>
