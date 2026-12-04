@@ -707,6 +707,48 @@ body .opage .osec h2::after{display:none}
   .toast{bottom:96px}
 }
 @media (min-width:1200px){.ogrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* phones: Starbucks-style menu. Category list with round photos, one category per screen, store + bag bar at the bottom */
+.ocats,.ocat-head,.sbar{display:none}
+@media (max-width:899px){
+  .opage .chips,.cartbar,.obar .psum{display:none!important}
+  .ocats{display:block;padding:4px var(--gut) 24px}
+  .ocat{display:flex;align-items:center;gap:16px;width:100%;padding:10px 0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .ocat .ci{flex:none;width:72px;height:72px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+  .ocat .ci img{width:100%;height:100%;object-fit:cover}
+  .ocat b{display:block;font-size:18px;font-weight:500}
+  .ocat small{display:block;font-size:13px;color:var(--muted)}
+  .opage .omenu .osec{display:none}
+  body[data-cat] .obar,body[data-cat] .ocats{display:none}
+  body[data-cat] .opage .omenu .osec.on{display:block;padding-top:8px}
+  body[data-cat] .osec.on h2{display:none}
+  body[data-cat] .ocat-head{display:flex;align-items:center;gap:12px;position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px));z-index:20;
+    padding:10px var(--gut);background:rgba(246,242,230,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .ocat-head button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);font-size:18px;cursor:pointer;color:var(--ink)}
+  .ocat-head b{font-size:22px;font-weight:600}
+  .ogrid{column-gap:16px;row-gap:22px}
+  .ocard{background:none;border:0;border-radius:0;overflow:visible;align-items:center;text-align:center}
+  .ocard:hover{box-shadow:none}
+  .ocard .ph{width:100%;max-width:150px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+  .ocard{container-type:inline-size}
+  .ocard .add{top:calc(min(100cqw,150px) - 40px);right:calc(50% - min(50cqw,75px) + 2px)}
+  .ocard .qtyb{top:6px;left:calc(50% - min(50cqw,75px) + 2px)}
+  .ocard .txt{padding:10px 4px 0;align-items:center}
+  .ocard .n{font-size:15px}
+  .ocard .p{padding-top:2px}
+  .sbar{display:flex;align-items:center;gap:10px;position:fixed;left:0;right:0;bottom:calc(var(--tab) + var(--safe-b));z-index:35;height:60px;padding:0 var(--gut);
+    background:var(--night);color:#fff}
+  .sbar button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+  .sbar .st{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,auto) 18px;column-gap:6px;justify-content:start;align-items:center;text-align:left}
+  .sbar .st small{grid-column:1/-1;font-size:12px;color:rgba(255,248,236,.7)}
+  .sbar .st b{font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .sbar .bag{position:relative;width:46px;height:46px;display:grid;place-items:center}
+  .sbar .bag svg{width:26px;height:26px;stroke-width:1.6}
+  .sbar .bc{position:absolute;top:4px;right:2px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#fff;color:var(--night);font-size:12px;font-weight:700;display:grid;place-items:center}
+  .sbar .bc[hidden]{display:none}
+  .opage{padding-bottom:70px}
+  .toast{bottom:calc(var(--tab) + var(--safe-b) + 72px)}
+}
 """
 
 JS = r"""
@@ -1001,6 +1043,24 @@ const rad=x=>x*Math.PI/180,dist=(a,b,c,d)=>Math.sin(rad(c-a)/2)**2+Math.cos(rad(
 if(!want&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{const {latitude:a,longitude:b}=p.coords;
   const n=[...D.stores].sort((x,y)=>dist(a,b,x.lat,x.lng)-dist(a,b,y.lat,y.lng))[0];
   segs.forEach(x=>x.classList.toggle('is-near',x.dataset.store===n.id));if(n.id!==state.store)setStore(n.id)},()=>{},{timeout:10000,maximumAge:600000});
+// phones: a list of categories with round photos; tap one to see its items; store + bag bar at the bottom
+{const PH=matchMedia('(max-width:899px)'),menu=$('.omenu'),cats=$('#ocats'),head=$('#ocat-head'),sbar=$('#sbar');
+ const secs=()=>[...menu.querySelectorAll('.osec')];
+ function list(){cats.innerHTML=secs().map(s=>{const im=s.querySelector('.ocard img'),n=s.querySelectorAll('.ocard').length;
+   return `<button type="button" class="ocat" data-cat="${s.id}"><span class="ci">${im?`<img src="${im.getAttribute('src')}" alt="" loading="lazy">`:''}</span><span><b>${esc(s.querySelector('h2').textContent)}</b><small>${n} item${n==1?'':'s'}</small></span></button>`}).join('');
+   const cur=document.body.dataset.cat;if(cur&&!document.getElementById(cur))close(true)}
+ function open(id,push){const s=document.getElementById(id);if(!s)return;document.body.dataset.cat=id;secs().forEach(x=>x.classList.toggle('on',x===s));
+   head.querySelector('b').textContent=s.querySelector('h2').textContent;if(push)history.pushState({cat:id},'','#'+id);scrollTo(0,0)}
+ function close(quiet){delete document.body.dataset.cat;secs().forEach(x=>x.classList.remove('on'));if(!quiet)scrollTo(0,0)}
+ cats.addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b)open(b.dataset.cat,true)});
+ head.querySelector('button').addEventListener('click',()=>history.state&&history.state.cat?history.back():(history.replaceState(null,'',location.pathname+location.search),close()));
+ addEventListener('popstate',()=>{const id=location.hash.slice(1);id&&PH.matches&&document.getElementById(id)?open(id):close()});
+ new MutationObserver(list).observe(menu,{childList:true});list();
+ if(PH.matches&&location.hash.length>1)open(location.hash.slice(1));
+ // keep the bottom bar's store name and bag count in step with the page
+ const sync=()=>{sbar.querySelector('b').textContent=store().name;sbar.querySelector('small').textContent='Pickup · '+pickText();const t=$('#cb-count').textContent.match(/\d+/);const c=sbar.querySelector('.bc');c.textContent=t?t[0]:'';c.hidden=!t||$('#cartbar').hidden};
+ new MutationObserver(sync).observe($('#psum'),{childList:true,characterData:true,subtree:true});new MutationObserver(sync).observe($('#cartbar'),{attributes:true,childList:true,subtree:true,characterData:true});sync();
+ sbar.querySelector('.st').addEventListener('click',()=>$('#psum').click());sbar.querySelector('.bag').addEventListener('click',()=>$('#cartbar').click())}
 """
 
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Tulpen+One&display=swap">'
@@ -1124,6 +1184,7 @@ def build_order():
 <div><span class="lbl">Pick up from</span><div class="seg" role="group" aria-label="Pickup location">{seg}</div></div>
 <div class="pt"><span class="lbl" id="pt-l">Pickup time</span><div class="slots" id="slots" role="radiogroup" aria-labelledby="pt-l"></div><p class="closedmsg" id="closedmsg" hidden></p></div>
 <button class="btn block" id="pdone" type="button">Done</button></div></div></section>
+<div class="ocats" id="ocats"></div><div class="ocat-head" id="ocat-head"><button type="button" aria-label="Back to all categories">&larr;</button><b></b></div>
 <nav class="chips" aria-label="Order sections"><div class="wrap">{chips}</div></nav>
 <div class="wrap olayout"><nav class="oside" aria-label="Menu sections">{chips}</nav><div class="omenu">{secs}</div>
 <aside class="cart" id="cart" aria-label="Your order"><header><h2 id="c-title">Your order</h2><button class="x" type="button" aria-label="Close order">✕</button></header>
@@ -1136,6 +1197,7 @@ def build_order():
 <div class="bar"><div class="step"><button type="button" id="s-minus" aria-label="Fewer">−</button><span id="s-qty">1</span><button type="button" id="s-plus" aria-label="More">+</button></div>
 <button class="btn" type="button" id="s-add">Add to order</button></div></div></div>
 <div id="toast" class="toast" hidden role="status"></div>
+<div class="sbar" id="sbar"><button type="button" class="st"><small>Pickup store</small><b></b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button type="button" class="bag" aria-label="Your order"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 016 0v2"/></svg><span class="bc" hidden></span></button></div>
 <script type="application/json" id="menu-data">{data}</script>
 {footer()}'''
     return page("Menu · Misree Chai", "The Misree Chai menu: chai, milk tea, refreshers, shakes, crepes, bowls and bakery. Order online for pickup in Jersey City or Jackson Heights.", body, extra_js=ORDER_JS)
