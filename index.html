@@ -603,47 +603,20 @@ body .opage .osec h2::after{display:none}
   .toast{bottom:96px}
 }
 @media (min-width:1200px){.ogrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
-/* phones: Starbucks-style menu. Category list with round photos, one category per screen, store + bag bar at the bottom */
-.ocats,.ocat-head,.sbar{display:none}
+/* phones: clean list. One item per row, name and price left, photo right */
 @media (max-width:899px){
-  .opage .chips,.cartbar,.obar .psum{display:none!important}
-  .ocats{display:block;padding:4px var(--gut) 24px}
-  .ocat{display:flex;align-items:center;gap:16px;width:100%;padding:10px 0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
-  .ocat .ci{flex:none;width:72px;height:72px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
-  .ocat .ci img{width:100%;height:100%;object-fit:cover}
-  .ocat b{display:block;font-size:18px;font-weight:500}
-  .ocat small{display:block;font-size:13px;color:var(--muted)}
-  .opage .omenu .osec{display:none}
-  body[data-cat] .obar,body[data-cat] .ocats{display:none}
-  body[data-cat] .opage .omenu .osec.on{display:block;padding-top:8px}
-  body[data-cat] .osec.on h2{display:none}
-  body[data-cat] .ocat-head{display:flex;align-items:center;gap:12px;position:sticky;top:calc(var(--hh) + env(safe-area-inset-top,0px));z-index:20;
-    padding:10px var(--gut);background:rgba(246,242,230,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-  .ocat-head button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);font-size:18px;cursor:pointer;color:var(--ink)}
-  .ocat-head b{font-size:22px;font-weight:600}
-  .ogrid{column-gap:16px;row-gap:22px}
-  .ocard{background:none;border:0;border-radius:0;overflow:visible;align-items:center;text-align:center}
+  .ogrid{grid-template-columns:minmax(0,1fr);gap:0}
+  .ocard{flex-direction:row-reverse;align-items:center;gap:14px;padding:14px 0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;overflow:visible}
+  .ogrid>.ocard:last-child{border-bottom:0}
   .ocard:hover{box-shadow:none}
-  .ocard .ph{width:100%;max-width:150px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
-  .ocard{container-type:inline-size}
-  .ocard .add{top:calc(min(100cqw,150px) - 40px);right:calc(50% - min(50cqw,75px) + 2px)}
-  .ocard .qtyb{top:6px;left:calc(50% - min(50cqw,75px) + 2px)}
-  .ocard .txt{padding:10px 4px 0;align-items:center}
-  .ocard .n{font-size:15px}
-  .ocard .p{padding-top:2px}
-  .sbar{display:flex;align-items:center;gap:10px;position:fixed;left:0;right:0;bottom:calc(var(--tab) + var(--safe-b));z-index:35;height:60px;padding:0 var(--gut);
-    background:var(--night);color:#fff}
-  .sbar button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
-  .sbar .st{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,auto) 18px;column-gap:6px;justify-content:start;align-items:center;text-align:left}
-  .sbar .st small{grid-column:1/-1;font-size:12px;color:rgba(255,248,236,.7)}
-  .sbar .st b{font-weight:500;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .sbar .bag{position:relative;width:46px;height:46px;display:grid;place-items:center}
-  .sbar .bag svg{width:26px;height:26px;stroke-width:1.6}
-  .sbar .bc{position:absolute;top:4px;right:2px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#fff;color:var(--night);font-size:12px;font-weight:700;display:grid;place-items:center}
-  .sbar .bc[hidden]{display:none}
-  .opage{padding-bottom:70px}
-  .toast{bottom:calc(var(--tab) + var(--safe-b) + 72px)}
+  .ocard .ph{flex:none;width:96px;height:96px;aspect-ratio:auto;border-radius:10px;overflow:hidden;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+  .ocard .add{top:auto;bottom:6px;right:-6px;width:32px;height:32px}
+  .ocard .qtyb{top:6px;left:auto;right:76px}
+  .ocard .txt{padding:0;min-height:96px;justify-content:center}
+  .ocard .n{font-size:16px}
+  .ocard .p{margin-top:6px;padding-top:0;color:var(--ink);font-size:15px}
+  .opage .osec{padding-top:22px}
+  body .opage .osec h2{margin-bottom:2px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 }
 </style><script>if('IntersectionObserver'in window&&matchMedia('(prefers-reduced-motion: no-preference)').matches)document.documentElement.classList.add('motion')</script></head><body><header class="top over"><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark.png" alt="Misree Chai" width="404" height="219"></a><nav class="nav" aria-label="Main"><a href="index.html" aria-current="page">Home</a><a href="order.html">Menu</a><a href="rewards.html">Join our Rewards Program</a><a href="visit.html">Visit</a></nav><a class="btn" href="order.html">Order Online</a></div></header><nav class="tabbar" aria-label="Main"><a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</a><a href="order.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/></svg>Menu</a><a href="rewards.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>Rewards</a><a href="visit.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Visit</a></nav>
 <main class="home">
