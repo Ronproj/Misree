@@ -40,6 +40,6 @@ Set these in Vercel under Project → Settings → Environment Variables, then r
 | `CLOVER_JH_…` | The same four for Jackson Heights (merchant ID `T7P8GJV5QCR61` in production) |
 | `CLOVER_ORDER_TYPE_ID` | Optional. A Clover order type such as "Online pickup" to tag web orders |
 
-Only one cafe needs keys to go live. A cafe without keys keeps showing the demo menu.
+Only one cafe needs keys to go live. A cafe without keys keeps showing the demo menu. If a cafe has keys but its menu can't be loaded, the page says to call the cafe instead.
 
 Photos are matched to live menu items by name: "Masala Chai" uses `assets/img/masala-chai.jpg`. Items without a matching photo show the logo.

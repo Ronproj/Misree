@@ -374,6 +374,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
   .oside a[aria-current]{color:var(--ink);border-color:var(--ink)}
 }
 
+.omenu.busy{opacity:.45;pointer-events:none}
 /* cart: sidebar on desktop, bottom sheet on phones */
 .cart{background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
 .cart header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
@@ -749,16 +750,21 @@ const store=()=>D.stores.find(s=>s.id===state.store);
 // Live menus come from each cafe's Clover through /api/menu. Until a cafe's keys are set (or on a plain static host),
 // the request fails or answers live:false and the built-in demo menu stays.
 const LIVE={};let live=null;
-const DEMO={menu:$('.omenu').innerHTML,chips:$('.oside').innerHTML,items:ITEMS,note:$('.obar .demo').textContent};
+const DEMO={menu:$('.omenu').innerHTML,chips:$('.oside').innerHTML,items:ITEMS,note:"Demo preview. Orders aren't sent to the cafe and no card is charged."};
+// 'loading' until the cafe's menu answers, then 'live', 'demo' (keys not set) or 'down' (the menu request failed).
+let mode='loading';const setMode=m=>{mode=m;$('.omenu').classList.toggle('busy',m==='loading')};setMode('loading');
 const segs=document.querySelectorAll('.seg button');
-const setStore=id=>{state.store=id;segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.store===id));render();return loadLive(id)};
+const setStore=id=>{state.store=id;if(!LIVE[id]){setMode('loading');$('.obar .demo').hidden=false;$('.obar .demo').textContent="Loading today's menu…"}segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.store===id));render();return loadLive(id)};
 segs.forEach(b=>b.addEventListener('click',()=>setStore(b.dataset.store)));
 async function loadLive(id){
-  let m=LIVE[id];
-  if(m===undefined){try{const r=await fetch('/api/menu?store='+encodeURIComponent(id));m=r.ok?await r.json():null}catch{m=null}
-    LIVE[id]=m&&m.live?m:null;m=LIVE[id]}
+  let m=LIVE[id],down=false;
+  if(!m){try{const r=await fetch('/api/menu?store='+encodeURIComponent(id));if(r.ok)m=await r.json();else down=true}catch{down=true}
+    if(m&&m.live)LIVE[id]=m;else m=null}
   if(id!==state.store)return;
-  if(m!==live){live=m;m?showMenu(m):showDemo()}
+  // A failed request must never fall back to the demo menu: its checkout looks real but sends nothing.
+  if(down){live=null;setMode('down');showDown();return render()}
+  setMode(m?'live':'demo');
+  if(m!==live||!m){live=m;m?showMenu(m):showDemo()}
   if(state.cart.length)carry();render()}
 // The bag survives a cafe switch (each cafe's Clover menu has its own item ids): every line is matched to the
 // new menu by item and option names. Only items this cafe doesn't sell drop out, and the toast names them.
@@ -795,6 +801,9 @@ function showMenu(m){
         opts:i.opts.map(g=>({...g,mods:g.mods.map(x=>({...x,price:x.price/100}))}))};ITEMS.set(it.id,it);return row(it)}).join('')}</div></section>`});
   $('.omenu').innerHTML=secs;document.querySelectorAll('.chips .wrap, .oside').forEach(n=>n.innerHTML=chips);
   const note=$('.obar .demo');note.hidden=m.env==='production';note.textContent='Test mode. Orders go to a Clover test store and no real card is charged.';armSpy()}
+function showDown(){ITEMS=new Map();document.querySelectorAll('.chips .wrap, .oside').forEach(n=>n.innerHTML='');
+  $('.omenu').innerHTML=`<p class="empty">Online ordering is not available right now. Please call ${esc(store().name)} at ${esc(store().phone)} to order.</p>`;
+  $('.obar .demo').hidden=true}
 function showDemo(){ITEMS=DEMO.items;$('.omenu').innerHTML=DEMO.menu;document.querySelectorAll('.chips .wrap, .oside').forEach(n=>n.innerHTML=DEMO.chips);
   const note=$('.obar .demo');note.hidden=false;note.textContent=DEMO.note;armSpy()}
 // Pickup times: only while the cafe is open, on the cafe's own clock (New York) whatever the visitor's timezone.
@@ -923,6 +932,7 @@ function render(){saveBag();
     foot.innerHTML='<button class="btn block" type="button" id="c-new">Start a new order</button>';
     $('#c-new').onclick=()=>{state.cart=[];state.view='cart';state.real=false;state.qk=null;render();if(cartOpen())closeCart()};return}
   if(!state.cart.length){body.innerHTML='<p class="empty">Your bag is empty.<br>Tap any item to add it.</p>';foot.innerHTML='';state.view='cart';return}
+  if(state.view==='checkout'&&(mode==='loading'||mode==='down'))state.view='cart';
   if(state.view==='checkout'){
     const pay=live&&live.pay;
     const box=pay?`<div class="payc"><div class="hd">Payment</div>
@@ -934,7 +944,7 @@ function render(){saveBag();
     body.innerHTML=`<button class="back" type="button" id="c-back">← Back to order</button>
     <p class="muted small" style="margin-bottom:14px">Pickup at <b style="color:var(--ink);font-weight:500">${s.name}</b>, ${s.line1} · ${esc(pickText())}</p>
     <form class="form" id="c-form" novalidate><label class="field">Name<input name="name" autocomplete="given-name" required placeholder="Your name"></label>
-    <label class="field">Phone, for a text when it's ready<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123"></label>${box}</form>`;
+    <label class="field">Phone, in case the cafe needs to reach you<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123"></label>${box}</form>`;
     foot.innerHTML=sumHtml(t.sub,t.tax,t.total,'Est. tax')+`<button class="btn block" type="submit" form="c-form" id="c-place"${live&&!pay?' disabled':''}>Place order · ${money(t.total)}</button>`;
     $('#c-back').onclick=()=>{state.view='cart';render()};
     if(pay)mountCard(pay);if(live){state.qk=null;quote()}
@@ -943,9 +953,9 @@ function render(){saveBag();
       state.name=n.value.trim();state.no=1000+Math.floor(Math.random()*9000);state.time=readyText();state.view='done';render();
       cart.scrollIntoView({block:'nearest'})});return}
   body.innerHTML=state.cart.map((l,i)=>{const it=ITEMS.get(l.id);const extra=[...l.names.map(esc),l.note&&('“'+esc(l.note)+'”')].filter(Boolean).join(' · ');
-    return `<div class="cline"><b>${esc(it.name)}</b><span>${money(l.unit*l.qty)}</span>${extra?`<small>${extra}</small>`:''}${l.needs?`<button class="redo" type="button" data-redo="${i}">Choose options for this cafe</button>`:''}
+    return `<div class="cline"><b>${esc(l.name||(it&&it.name)||'Item')}</b><span>${money(l.unit*l.qty)}</span>${extra?`<small>${extra}</small>`:''}${l.needs?`<button class="redo" type="button" data-redo="${i}">Choose options for this cafe</button>`:''}
     <div class="step" style="grid-column:1"><button type="button" aria-label="Remove one" data-dec="${i}">${l.qty>1?'−':'×'}</button><span>${l.qty}</span><button type="button" aria-label="Add one" data-inc="${i}">+</button></div></div>`}).join('');
-  foot.innerHTML=sumHtml(t.sub,t.tax,t.total,'Est. tax')+`<button class="btn block" type="button" id="c-go">Checkout</button>`;
+  foot.innerHTML=sumHtml(t.sub,t.tax,t.total,'Est. tax')+`<button class="btn block" type="button" id="c-go"${mode==='loading'||mode==='down'?' disabled':''}>${mode==='down'?'Online ordering is unavailable':'Checkout'}</button>`;
   body.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{state.cart[b.dataset.inc].qty++;render()});
   body.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const l=state.cart[b.dataset.dec];if(--l.qty<1)state.cart.splice(b.dataset.dec,1);render();if(!state.cart.length&&cartOpen())closeCart()});
   body.querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const l=state.cart[b.dataset.redo];state.cart.splice(b.dataset.redo,1);render();if(cartOpen())closeCart();openItem(l.id);qty=l.qty;$('#s-note').value=l.note||'';
@@ -960,9 +970,12 @@ function render(){saveBag();
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 let tt;function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1600)}
 // order.html?item=<name> (from the Menu page) opens that item's options once the menu is in
-function openWanted(){const q=new URLSearchParams(location.search),w=q.get('item');if(!w)return;q.delete('item');
+const ALIAS={'mango-kulfi-milk-tea':'mango-kulfi','falooda-kulfi-milk-tea':'falooda-kulfi','pista-kulfi-milk-tea':'pista-kulfi','dubai-kunafa-crepe':'dubai-kunafe-crepe'};
+const SECTION={'o-chai':'o-tea-and-coffee','o-bowls':'o-acai-bowls'};
+function openSection(){const h=location.hash.slice(1);if(!h||mode!=='live')return;const el=document.getElementById(h)||document.getElementById(SECTION[h]);el&&el.scrollIntoView()}
+function openWanted(){openSection();const q=new URLSearchParams(location.search),w=q.get('item');if(!w)return;q.delete('item');
   history.replaceState(null,'',location.pathname+(q.size?'?'+q:''));const s=slug(w),all=[...ITEMS.values()];
-  const it=all.find(i=>slug(i.name)===s)||all.find(i=>{const iw=new Set(slug(i.name).split('-'));return s.split('-').every(x=>iw.has(x))});if(!it)return;
+  const it=all.find(i=>slug(i.name)===s)||all.find(i=>slug(i.name)===ALIAS[s])||all.find(i=>{const iw=new Set(slug(i.name).split('-'));return s.split('-').every(x=>iw.has(x))});if(!it)return;
   const b=document.querySelector(`[data-add="${CSS.escape(it.id)}"]`);b&&b.scrollIntoView({block:'center'});openItem(it.id,b)}
 setStore(state.store).then(openWanted,openWanted);
 // preselect the closest cafe, unless the link already chose one
@@ -1081,13 +1094,13 @@ def build_order():
                               opts=[dict(id=None, name=g, min=mn, max=mx, mods=[dict(id=None, name=o, price=pr) for o, pr in ch]) for g, mn, mx, ch in OPTIONS[ok]]))
             rows += item_row(n, p, im, d, f'data-add="{iid}" aria-label="{esc(n)}, ${p}"', add=True)
         secs += f'<section class="osec" id="o-{c["slug"]}" data-sec><h2>{c["name"]}</h2><div class="ogrid">{rows}</div></section>'
-    stores = [dict(id=L["id"], name=L["name"], line1=L["line1"], tax=L["tax"], lat=L["lat"], lng=L["lng"], hours=HOURS.get(L["id"])) for L in LOCATIONS]
+    stores = [dict(id=L["id"], name=L["name"], line1=L["line1"], tax=L["tax"], lat=L["lat"], lng=L["lng"], phone=L["phone"], hours=HOURS.get(L["id"])) for L in LOCATIONS]
     photos = sorted({t[2] for c in CATS for t in items_of(c) if t[2]})
     data = json.dumps(dict(items=items, stores=stores, photos=photos)).replace("</", "<\\/")
     seg = "".join(f'<button type="button" data-store="{L["id"]}" aria-pressed="false"><b>{L["name"]}</b><span>{L["line1"]}</span></button>' for L in LOCATIONS)
     chips = "".join(f'<a href="#o-{c["slug"]}">{c["name"]}</a>' for c in CATS)
     body = f'''{header("order")}<main class="opage">
-<section class="obar"><div class="wrap"><div><h1>Menu</h1><p class="tag">Chai, milk tea, crepes and bowls, made fresh for pickup.</p><p class="demo">Demo preview. Orders aren't sent to the cafe and no card is charged.</p>
+<section class="obar"><div class="wrap"><div><h1>Menu</h1><p class="tag">Chai, milk tea, crepes and bowls, made fresh for pickup.</p><p class="demo">Loading today's menu…</p>
 <button class="psum" id="psum" type="button" aria-haspopup="dialog">{PIN}<span><b id="ps-store"></b><span id="ps-meta"></span></span><em>Change</em></button></div>
 <div class="ocontrols" id="pick" role="dialog" aria-label="Pickup details"><h3 class="phd">Pickup details</h3>
 <div><span class="lbl">Pick up from</span><div class="seg" role="group" aria-label="Pickup location">{seg}</div></div>

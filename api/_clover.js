@@ -64,13 +64,15 @@ async function loadMenu(s) {
 
 function normalizeMenu(cats, items, groups) {
   const G = new Map(groups.map(g => [g.id, g]));
-  const sellable = items.filter(i => !i.hidden && i.available !== false && i.priceType !== 'VARIABLE');
-  const opts = i => ((i.modifierGroups && i.modifierGroups.elements) || []).map(r => G.get(r.id)).filter(Boolean)
+    const opts = i => ((i.modifierGroups && i.modifierGroups.elements) || []).map(r => G.get(r.id)).filter(Boolean)
     .map(g => ({
       id: g.id, name: g.name,
       min: g.minRequired || 0, max: g.maxAllowed || 0, // 0 means no limit
       mods: ((g.modifiers && g.modifiers.elements) || []).filter(m => m.available !== false).map(m => ({ id: m.id, name: m.name, price: m.price || 0 })),
     })).filter(g => g.mods.length);
+  // Register-only buttons (such as "FIRE ENTREE") have no price; never sell them online.
+  const priced = i => i.price > 0 || opts(i).some(g => g.mods.some(m => m.price > 0));
+  const sellable = items.filter(i => !i.hidden && i.available !== false && i.priceType !== 'VARIABLE' && priced(i));
   const shape = i => ({ id: i.id, name: i.name, price: i.price || 0, desc: i.alternateName || '', opts: opts(i) });
   const sorted = [...cats].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
   const out = sorted.map(c => ({
@@ -176,6 +178,18 @@ const payOrder = (s, orderId, token, ip, email) => call(`${HOSTS.ecom}/v1/orders
   body: JSON.stringify({ source: token, ecomind: 'ecom', ...(email && { email }) }),
 }, 'payment');
 
+// Whether a payment is already on the order; used when the charge request failed without a clear answer.
+async function isPaid(s, id) {
+  const o = await rest(s, `/orders/${id}?expand=payments`);
+  return ((o.payments && o.payments.elements) || []).some(p => p.result === 'SUCCESS');
+}
+// Ids of items that sold out (or were hidden) after the customer opened the menu; [] when all are fine.
+async function soldOut(s, lines) {
+  const menu = await loadMenu(s);
+  const ids = new Set(menu.categories.flatMap(c => c.items.map(i => i.id)));
+  return lines.filter(l => !ids.has(l.itemId)).map(l => l.itemId);
+}
+
 function send(res, status, data, cache) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json');
@@ -194,4 +208,4 @@ function fail(res, err, msg) {
   send(res, err instanceof CloverError ? 502 : 400, { error: err instanceof CloverError ? msg : (err && err.message) || msg });
 }
 
-module.exports = { loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, send, readJson, fail };
+module.exports = { loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, isPaid, soldOut, send, readJson, fail };

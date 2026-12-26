@@ -18,6 +18,11 @@ module.exports = async (req, res) => {
   const late = C.pickupProblem(await C.loadHours(s), body.pickupMin, body.pickupDay);
   if (late) return C.send(res, 409, { error: late });
 
+  // The menu can be a few minutes old in the browser, so check stock again before charging.
+  try {
+    if ((await C.soldOut(s, body.lines)).length) return C.send(res, 409, { error: 'Something in your bag just sold out. Please refresh the page to see what is available. You have not been charged.' });
+  } catch (e) { return C.fail(res, e, "We couldn't reach the cafe. You have not been charged. Please try again."); }
+
   let order;
   try { order = await C.createOrder(s, cart.orderCart); }
   catch (e) { return C.fail(res, e, "We couldn't send your order to the cafe. You have not been charged. Please try again."); }
@@ -26,11 +31,21 @@ module.exports = async (req, res) => {
   let charge;
   try { charge = await C.payOrder(s, order.id, body.token, ip); }
   catch (e) {
+    // Only a 4xx answer from Clover is a clear "no". On a timeout or a server error the card may have been charged.
+    if (!(e instanceof C.CloverError) || e.status >= 500) {
+      const paid = await C.isPaid(s, order.id).catch(() => false);
+      if (!paid) {
+        console.error('ALERT payment not confirmed, order kept', s.id, order.id, e.message);
+        return C.send(res, 502, { error: "We couldn't confirm your payment. Please call the cafe before trying again, so you aren't charged twice." });
+      }
+      charge = {};
+    } else {
     // Remove the unpaid order so staff don't make it.
     try { await C.deleteOrder(s, order.id); } catch (d) { console.error('ALERT unpaid order left in Clover', s.id, order.id, d.message); }
     const declined = e.body && e.body.error && (e.body.error.message || e.body.error.code);
     console.error('payment failed', s.id, order.id, JSON.stringify(e.body || {}).slice(0, 2000));
     return C.send(res, 402, { error: declined ? `Your card didn't go through: ${declined}. You have not been charged.` : "Your card didn't go through. You have not been charged." });
+    }
   }
 
   // Print the kitchen ticket. A failed print doesn't undo a paid order; it's logged so we can check the printer.
