@@ -241,6 +241,7 @@ footer .wrap{display:grid;gap:16px}
 footer .brand{color:#fff}
 footer nav{display:flex;flex-wrap:wrap;gap:2px 20px}
 footer nav a{color:#fff8ec;padding:6px 0}
+footer .by a{color:#fff8ec;display:inline-block;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
 
 /* page heads and sticky section tabs */
 .phead{padding-block:120px 24px;background:linear-gradient(180deg,rgba(28,25,10,.3),rgba(28,25,10,.86)),var(--ph,none) center 45%/cover no-repeat,var(--night);color:#fff}
@@ -1022,7 +1023,8 @@ def footer():
     return (f'<footer><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark-light.png" alt="Misree Chai" width="404" height="219" loading="lazy"></a>'
             f'<nav aria-label="More"><a href="order.html">Menu &amp; order</a><a href="rewards.html">Rewards</a><a href="visit.html">Visit</a>'
             f'<a href="{INSTA}" target="_blank" rel="noopener">Instagram</a><a href="{DOORDASH}" target="_blank" rel="noopener">DoorDash</a><a href="{UBER}" target="_blank" rel="noopener">Uber Eats</a></nav>'
-            f'<p>Jersey City &amp; Jackson Heights. Prices are from the cafe\'s in-store menu and may change. Photos are styled representations.</p></div></footer>')
+            f'<p>Jersey City &amp; Jackson Heights. Prices are from the cafe\'s in-store menu and may change. Photos are styled representations.</p>'
+            f'<p class="by">Website by <a href="https://webrsites.net" target="_blank" rel="noopener">Webr Sites</a></p></div></footer>')
 
 def loc_plain():
     def one(L):
