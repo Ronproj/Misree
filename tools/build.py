@@ -307,14 +307,16 @@ footer .by a{color:#fff8ec;display:inline-block;padding:6px 0;text-decoration:un
 }
 
 /* order page */
-.obar{padding:72px 0 20px;background:linear-gradient(180deg,rgba(28,25,10,.3),rgba(28,25,10,.88)),url(assets/img/cafe-counter.jpg) center 45%/cover no-repeat,var(--night);color:#fff}
-.obar .tag{color:rgba(255,248,236,.86);font-size:16px;line-height:1.45;margin:2px 0 10px;max-width:30ch}
-.obar .demo,.obar .cnote{font-size:14px;color:rgba(255,248,236,.8);margin-top:4px}
+/* the cafe's botanical print: whole flowers at every width, and it repeats without a seam on very wide screens */
+.obar{position:relative;padding:34px 0 20px;background:linear-gradient(90deg,rgba(255,255,255,.72),rgba(255,255,255,.3) 60%,rgba(255,255,255,0)),url(assets/img/art/menu-banner-sm.webp) 22% 40%/1100px auto repeat-x,#fff;border-bottom:1px solid var(--line);color:var(--ink)}
+.mlogo{position:absolute;right:var(--gut);top:26px;width:min(30vw,150px);height:auto}
+.obar .tag{color:#57522f;font-size:16px;line-height:1.45;margin:2px 0 10px;max-width:30ch}
+.obar .demo,.obar .cnote{font-size:14px;color:#57522f;margin-top:4px}
 /* the one pickup choice up here: which cafe, since each has its own menu and prices. The time is picked at checkout. */
-.psum{display:flex;align-items:center;gap:8px;max-width:100%;min-height:40px;padding:0;border:0;background:none;color:#fff;font-size:15px;text-align:left;cursor:pointer}
+.psum{display:flex;align-items:center;gap:8px;max-width:100%;min-height:40px;padding:0;border:0;background:none;color:var(--ink);font-size:15px;text-align:left;cursor:pointer}
 .psum svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .psum b{font-weight:500}
-.psum span span{color:rgba(255,248,236,.8)}
+.psum span span{color:#57522f}
 .psum em{font-style:normal;font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .lbl{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
 .seg{display:grid;gap:8px}
@@ -335,7 +337,9 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .osec{padding-top:24px;scroll-margin-top:calc(var(--hh) + 60px)}
 .osec h2{font-size:20px;font-weight:500;margin-bottom:2px}
 @media (min-width:900px){
-  .obar{position:relative;z-index:20;padding:44px 0 32px;background:linear-gradient(90deg,var(--night) 38%,rgba(70,65,29,.25) 78%),url(assets/img/cafe-counter.jpg) right 42%/min(68%,1100px) auto no-repeat,var(--night)}
+  .obar{z-index:20;padding:44px 0 32px;background:linear-gradient(90deg,rgba(255,255,255,.72),rgba(255,255,255,.4) 34%,rgba(255,255,255,0) 58%),url(assets/img/art/menu-banner.webp) center 42%/max(100%,1440px) auto repeat-x,#fff}
+  .obar .wrap{position:relative}
+  .mlogo{top:50%;translate:0 -50%;width:300px}
   .obar .tag{font-size:18px;max-width:none}
   .psum{font-size:16px}
   .pwrap{position:relative;width:max-content}
@@ -518,6 +522,15 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .hero h1{font-size:56px}
 .hero .lede{margin:12px auto 24px}
 .hero .ctas{width:100%}
+/* two lines take turns in the same spot, so nothing below moves; without motion the first one stays */
+.hero .swap{display:grid;align-items:center;text-shadow:0 1px 14px rgba(20,12,6,.6);max-width:min(38ch,100%);text-wrap:balance}
+.swap span{grid-area:1/1}
+.swap span+span{opacity:0}
+.motion .swap span{animation:swap 12s ease-in-out infinite}
+.motion .swap span+span{animation-delay:-6s}
+.motion .swap:hover span{animation-play-state:paused}
+@keyframes swap{0%,44%{opacity:1}50%,94%{opacity:0}100%{opacity:1}}
+@media (min-width:900px){.hero .swap{max-width:none}}
 .eyebrow{font-size:15px;font-weight:500;color:var(--accent);margin-bottom:6px}
 .intro{text-align:center}
 .intro h2{max-width:22ch;margin:0 auto}
@@ -1055,12 +1068,12 @@ def build_index():
 <main class="home">
 <section class="hero"><img src="{img("cafe-spread")}" alt="Crepes, kulfi milk tea, sparklers and a Ferrero shake on a wooden table at Misree Chai" width="1400" height="1052" fetchpriority="high">
 <div class="wrap"><h1><img class="hwm" src="assets/img/art/wordmark-light.png" alt="Misree Chai" width="404" height="219"></h1>
-<p class="lede">Chai house and crepe bar in Jersey City and Jackson Heights.</p>
+<p class="lede swap"><span>Asian-inspired cafe, for every craving.</span> <span>South Asian cafe celebrating rich flavors, drinks, and savories.</span></p>
 <div class="ctas"><a class="btn" href="order.html">Order pickup</a><a class="btn ghost" href="visit.html">Find a cafe</a></div></div></section>
 <section class="sec-pad"><div class="wrap"><div class="panel"><div class="shead"><h2>Most popular</h2><a href="order.html">Full menu</a></div>
 <div class="rail pops">{pops}</div></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel intro"><p class="eyebrow">Welcome</p>
-<h2>Spiced chai, kulfi milk teas, warm crepes and acai bowls</h2>
+<h2>Sip. Snack. Stay.</h2>
 <p>Made fresh at both cafes, for here or to go.</p>
 <div class="tiles">{tiles}</div></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="promo"><div><h2>Skip the line</h2>
@@ -1104,7 +1117,7 @@ def build_order():
     seg = "".join(f'<button type="button" data-store="{L["id"]}" aria-pressed="false"><b>{L["name"]}</b><span>{L["line1"]}</span></button>' for L in LOCATIONS)
     chips = "".join(f'<a href="#o-{c["slug"]}">{c["name"]}</a>' for c in CATS)
     body = f'''{header("order")}<main class="opage">
-<section class="obar"><div class="wrap"><div><h1>Menu</h1><p class="tag">Chai, milk tea, crepes and bowls, made fresh for pickup.</p><p class="demo">Loading today's menu…</p>
+<section class="obar"><div class="wrap"><img class="mlogo" src="assets/img/art/menu-logo.webp" alt="" width="900" height="509"><div><h1>Menu</h1><p class="tag">Chai, milk tea, crepes and bowls, made fresh for pickup.</p><p class="demo">Loading today's menu…</p>
 <div class="pwrap"><button class="psum" id="psum" type="button" aria-haspopup="dialog">{PIN}<span><b id="ps-store"></b> <span id="ps-meta"></span></span><em>Change</em></button>
 <div class="ocontrols" id="pick" role="dialog" aria-label="Choose a cafe"><h3 class="phd">Pick up from</h3>
 <div class="seg" role="group" aria-label="Pickup location">{seg}</div></div></div>
