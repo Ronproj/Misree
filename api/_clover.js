@@ -2,6 +2,8 @@
 // Each cafe is its own Clover merchant, so every call names a store and uses that store's keys.
 // Keys live in Vercel environment variables, never in the page. See README "Online ordering".
 
+const { randomInt } = require('crypto');
+
 const ENV = process.env.CLOVER_ENV === 'production' ? 'production' : 'sandbox';
 const HOSTS = {
   sandbox: { api: 'https://apisandbox.dev.clover.com', ecom: 'https://scl-sandbox.dev.clover.com', sdk: 'https://checkout.sandbox.dev.clover.com/sdk.js' },
@@ -140,7 +142,9 @@ function pickupProblem(hours, pickupMin, pickupDay) {
 
 // Cart lines from the browser -> an atomic order cart. Prices and tax always come from Clover, never the browser.
 // Quantity is sent as repeated line items, which keeps each line's modifiers and note on the kitchen ticket.
-function buildCart(body) {
+// number is the order number the customer sees. It leads both the title and the note, because Clover prints the
+// note only when "Show order notes" is on, and may leave the title off when order numbers are set to None.
+function buildCart(body, number) {
   const lines = Array.isArray(body.lines) ? body.lines : [];
   if (!lines.length || lines.length > 40) throw new Error('Your order needs between 1 and 40 lines.');
   const lineItems = [];
@@ -157,14 +161,20 @@ function buildCart(body) {
   const name = String(body.name || '').trim().slice(0, 60);
   const phone = String(body.phone || '').trim().slice(0, 30);
   const pickup = String(body.pickup || 'ASAP').trim().slice(0, 40);
+  const tag = number ? `#${number} ` : '';
   const orderCart = {
     lineItems,
-    title: `ONLINE PICKUP${pickup === 'ASAP' ? '' : ' ' + pickup}: ${name}`.slice(0, 127),
-    note: `Online order for pickup ${pickup}. ${name}${phone ? ', ' + phone : ''}`.slice(0, 255),
+    title: `${tag}ONLINE PICKUP${pickup === 'ASAP' ? '' : ' ' + pickup}: ${name}`.slice(0, 127),
+    note: `${tag}Online order for pickup ${pickup}. ${name}${phone ? ', ' + phone : ''}`.slice(0, 255),
   };
   if (process.env.CLOVER_ORDER_TYPE_ID) orderCart.orderType = { id: process.env.CLOVER_ORDER_TYPE_ID };
   return { orderCart, name, phone, pickup };
 }
+
+// Short order number, made before the order so it can be on the ticket. No vowels or look-alike characters
+// (0/O, 1/I/L, 5/S), so staff and customers can read it out.
+const ORDER_CHARS = '2346789BCDFGHJKMNPQRTVWXYZ';
+const orderNumber = () => Array.from({ length: 4 }, () => ORDER_CHARS[randomInt(ORDER_CHARS.length)]).join('');
 
 const quote = (s, orderCart) => rest(s, '/atomic_order/checkouts', { method: 'POST', body: JSON.stringify({ orderCart }) });
 const createOrder = (s, orderCart) => rest(s, '/atomic_order/orders', { method: 'POST', body: JSON.stringify({ orderCart }) });
@@ -208,4 +218,4 @@ function fail(res, err, msg) {
   send(res, err instanceof CloverError ? 502 : 400, { error: err instanceof CloverError ? msg : (err && err.message) || msg });
 }
 
-module.exports = { loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, isPaid, soldOut, send, readJson, fail };
+module.exports = { orderNumber, loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, isPaid, soldOut, send, readJson, fail };

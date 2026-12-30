@@ -6,11 +6,12 @@ const C = require('./_clover');
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return C.send(res, 405, { error: 'Use POST.' });
   let body, s, cart;
+  const number = C.orderNumber(); // on the Clover ticket and on the customer's "Order placed" screen
   try {
     body = await C.readJson(req);
     s = C.storeConfig(body.store);
     if (!C.canPay(s)) return C.send(res, 503, { error: "Online ordering isn't switched on for this cafe yet." });
-    cart = C.buildCart(body);
+    cart = C.buildCart(body, number);
     if (!cart.name) throw new Error('Please add your name for the order.');
     if (typeof body.token !== 'string' || !/^clv_/.test(body.token)) throw new Error('Please enter your card details.');
   } catch (e) { return C.fail(res, e, 'Something in your order is not valid.'); }
@@ -51,5 +52,5 @@ module.exports = async (req, res) => {
   // Print the kitchen ticket. A failed print doesn't undo a paid order; it's logged so we can check the printer.
   try { await C.printOrder(s, order.id); } catch (e) { console.error('ALERT paid order did not print', s.id, order.id, e.message); }
 
-  C.send(res, 200, { ok: true, orderId: order.id, number: order.id.slice(-4).toUpperCase(), total: order.total ?? charge.amount ?? null, pickup: cart.pickup });
+  C.send(res, 200, { ok: true, orderId: order.id, number, total: order.total ?? charge.amount ?? null, pickup: cart.pickup });
 };
