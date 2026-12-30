@@ -316,6 +316,7 @@ footer .by a{color:#fff8ec;display:inline-block;padding:6px 0;text-decoration:un
 .psum>span{min-width:0;flex:1}
 .psum span span{display:block;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .psum em{margin-left:auto;font-style:normal;font-size:14px;font-weight:500;color:var(--accent)}
+.snav{display:none}
 .lbl{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
 .seg{display:grid;gap:8px}
 .seg button{display:block;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);text-align:left;cursor:pointer}
@@ -335,28 +336,42 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .osec{padding-top:24px;scroll-margin-top:calc(var(--hh) + 60px)}
 .osec h2{font-size:20px;font-weight:500;margin-bottom:2px}
 @media (min-width:900px){
-  .obar{background:linear-gradient(180deg,rgba(28,25,10,.35),rgba(28,25,10,.85)),url(assets/img/cafe-counter.jpg) center 45%/cover no-repeat,var(--night);color:#fff;padding:140px 0 36px}
-  .obar .tag{font-size:18px}
-  .obar .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:32px}
-  .obar .demo{color:rgba(255,248,236,.66)}
+  /* title on plain olive with a food photo fading in from the right; store and time share one card below it */
+  body:has(.opage) .top .wrap{max-width:1360px}
+  .obar{position:relative;background:var(--night);color:#fff;padding:40px 0 28px}
+  .obar::before{content:"";position:absolute;top:0;right:0;bottom:0;width:min(62%,900px);background:linear-gradient(180deg,transparent 50%,var(--night) 80%),url(assets/img/cafe-spread.jpg) 50% 12%/cover no-repeat;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%)}
+  .obar .wrap{position:relative;display:grid;gap:32px}
+  .obar .wrap>div:first-child{position:relative}
+  .obar .tag{font-size:18px;max-width:none;margin:4px 0 0}
+  .obar .demo{position:absolute;top:100%;margin-top:2px}
   .psum,.ocontrols .phd,#pdone{display:none}
-  .ocontrols{position:static;transform:none;visibility:visible;transition:none;background:none;padding:0;border-radius:0;grid-template-columns:400px 200px;gap:12px;align-items:end}
-  .ocontrols .lbl{color:rgba(255,248,236,.66)}
-  .ocontrols .seg{grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:rgba(255,255,255,.1);border-radius:var(--r-sm)}
-  .ocontrols .seg button{border:0;background:none;color:#fff;padding:8px 12px;border-radius:3px;box-shadow:none}
-  .ocontrols .seg button span{color:rgba(255,248,236,.6)}
-  .ocontrols .seg button[aria-pressed="true"]{background:#fff;color:var(--ink)}
-  .ocontrols .seg button[aria-pressed="true"] span{color:var(--muted)}
-  .ocontrols select{height:58px;border:0}
-  .ocontrols{grid-template-columns:400px minmax(0,440px)}
-  .ocontrols .slots button{background:rgba(255,255,255,.1);border-color:transparent;color:#fff}
-  .ocontrols .slots small{color:rgba(255,248,236,.6)}
-  .ocontrols .slots [aria-checked="true"]{background:#fff;color:var(--ink)}
-  .ocontrols .slots [aria-checked="true"] small{color:var(--muted)}
-  .ocontrols .closedmsg{background:rgba(255,255,255,.12);color:#fff}
+  .ocontrols{position:static;transform:none;visibility:visible;transition:none;padding:18px 20px 20px;border-radius:10px;
+    grid-template-columns:minmax(360px,5fr) minmax(0,9fr);gap:0;align-items:start;box-shadow:0 8px 28px rgba(20,14,8,.18)}
+  .ocontrols>.pt{margin-left:20px;padding-left:20px;border-left:1px solid var(--line)}
+  .ocontrols .lbl{display:flex;align-items:center;height:28px;margin-bottom:8px;font-size:15px;font-weight:500;color:var(--ink)}
+  .ocontrols .seg{grid-template-columns:1fr 1fr}
+  .ocontrols .seg button{height:60px;padding:0 14px;line-height:1.35}
+  .ocontrols .seg button span{white-space:nowrap}
+  .ocontrols .slots button{height:60px;border-color:var(--line);border-radius:var(--r-sm)}
+  .ocontrols .seg button:hover,.ocontrols .slots button:hover{border-color:var(--ink)}
+  /* whole times only, as many as fit; the arrows move a page at a time */
+  .ocontrols>.pt{container-type:inline-size}
+  .ocontrols .slots{--n:4;-webkit-mask-image:none;mask-image:none}
+  .ocontrols .slots button{flex:0 0 calc((100% - 8px*(var(--n) - 1))/var(--n));min-width:0;padding:0}
+  @container (min-width:406px){.ocontrols .slots{--n:5}}
+  @container (min-width:488px){.ocontrols .slots{--n:6}}
+  @container (min-width:570px){.ocontrols .slots{--n:7}}
+  @container (min-width:652px){.ocontrols .slots{--n:8}}
+  @container (min-width:734px){.ocontrols .slots{--n:9}}
+  @container (min-width:816px){.ocontrols .slots{--n:10}}
+  .ptop{display:flex;justify-content:space-between}
+  .snav{display:flex;gap:6px}
+  .snav button{width:28px;height:28px;padding:0;border:1px solid var(--line-2);border-radius:50%;background:var(--surface);font-size:18px;line-height:1;cursor:pointer}
+  .snav button:hover:not(:disabled){border-color:var(--ink)}
+  .snav button:disabled{opacity:.35;cursor:default}
   .osec h2{font-size:24px;font-weight:400;margin-bottom:14px}
   .opage .wrap{max-width:1360px}
-  .obar{padding:150px 0 36px}
   .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
   .ogrid .row{grid-template-columns:minmax(0,1fr) 104px;gap:14px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);transition:border-color .15s,box-shadow .15s}
   .ogrid .row:hover{border-color:var(--line-2);box-shadow:0 4px 14px rgba(34,26,20,.08)}
@@ -834,8 +849,13 @@ function buildSlots(){const h=hoursOf(),n=nyNow();let list=[];state.closed=null;
     slotsEl.innerHTML=list.map((s,i)=>`<button type="button" role="radio" data-i="${i}">${s.min==null?'<b>ASAP</b><small>~15 min</small>':`<b>${clock(s.min).slice(0,-3)}</b><small>${clock(s.min).slice(-2)}</small>`}</button>`).join('');slotsEl.scrollLeft=x}
   slotsEl.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-checked',!!same(slotList[b.dataset.i],slot)));
   $('#pt-l').textContent=state.closed&&list.length?'Order ahead for '+list[0].word.toLowerCase().replace(/^(mon|tue|wed|thu|fri|sat|sun)$/,m=>DAYN.find(d=>d.toLowerCase().startsWith(m))):'Pickup time';
-  slotsEl.hidden=!list.length;closedEl.hidden=!state.closed;closedEl.textContent=state.closed?(list.length?state.closed+' Pick a time below to order ahead.':state.closed):''}
+  slotsEl.hidden=!list.length;closedEl.hidden=!state.closed;closedEl.textContent=state.closed?(list.length?state.closed+' Pick a time below to order ahead.':state.closed):'';slotEnds()}
 slotsEl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;slot=slotList[b.dataset.i];state.askAhead=false;render()});
+// arrows for mouse users; phones swipe the row instead
+const snav=$('#snav'),[sPrev,sNext]=snav.children;
+const slotEnds=()=>{const max=slotsEl.scrollWidth-slotsEl.clientWidth,x=slotsEl.scrollLeft;snav.hidden=max<8;sPrev.disabled=x<8;sNext.disabled=x>max-8};
+sPrev.onclick=()=>slotsEl.scrollBy({left:-slotsEl.clientWidth-4,behavior:'smooth'});sNext.onclick=()=>slotsEl.scrollBy({left:slotsEl.clientWidth+4,behavior:'smooth'});
+slotsEl.addEventListener('scroll',slotEnds,{passive:true});addEventListener('resize',slotEnds);
 setInterval(render,60000);
 const pickText=()=>slot&&slot.sched?slot.label:state.closed?'Closed now':!slot||slot.min==null?'ASAP (~15 min)':slot.label;
 const readyText=()=>!slot||slot.min==null?'in about 15 minutes':slot.sched?(slot.k<2?slot.word.toLowerCase():slot.word)+' at '+clock(slot.min):'at '+slot.label;
@@ -1106,7 +1126,7 @@ def build_order():
 <button class="psum" id="psum" type="button" aria-haspopup="dialog">{PIN}<span><b id="ps-store"></b><span id="ps-meta"></span></span><em>Change</em></button></div>
 <div class="ocontrols" id="pick" role="dialog" aria-label="Pickup details"><h3 class="phd">Pickup details</h3>
 <div><span class="lbl">Pick up from</span><div class="seg" role="group" aria-label="Pickup location">{seg}</div></div>
-<div class="pt"><span class="lbl" id="pt-l">Pickup time</span><div class="slots" id="slots" role="radiogroup" aria-labelledby="pt-l"></div><p class="closedmsg" id="closedmsg" hidden></p></div>
+<div class="pt"><div class="ptop"><span class="lbl" id="pt-l">Pickup time</span><span class="snav" id="snav"><button type="button" aria-label="Earlier times">‹</button><button type="button" aria-label="Later times">›</button></span></div><div class="slots" id="slots" role="radiogroup" aria-labelledby="pt-l"></div><p class="closedmsg" id="closedmsg" hidden></p></div>
 <button class="btn block" id="pdone" type="button">Done</button></div></div></section>
 <nav class="chips" aria-label="Order sections"><div class="wrap">{chips}</div></nav>
 <div class="wrap olayout"><nav class="oside" aria-label="Menu sections">{chips}</nav><div class="omenu">{secs}</div>
