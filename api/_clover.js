@@ -194,10 +194,23 @@ async function isPaid(s, id) {
   return ((o.payments && o.payments.elements) || []).some(p => p.result === 'SUCCESS');
 }
 // Ids of items that sold out (or were hidden) after the customer opened the menu; [] when all are fine.
-async function soldOut(s, lines) {
-  const menu = await loadMenu(s);
+function soldOut(menu, lines) {
   const ids = new Set(menu.categories.flatMap(c => c.items.map(i => i.id)));
   return lines.filter(l => !ids.has(l.itemId)).map(l => l.itemId);
+}
+// Clover prices a cart whose options carry only an id, but refuses to create the order ("data validation error").
+// Each option also needs its name and price, taken here from the cafe's own menu, never from the browser.
+// Returns the ids of options that are no longer on that item; [] when all are fine.
+function nameOptions(menu, orderCart) {
+  const items = new Map(menu.categories.flatMap(c => c.items.map(i => [i.id, i])));
+  const gone = [];
+  for (const line of orderCart.lineItems) for (const m of line.modifications || []) {
+    const opt = ((items.get(line.item.id) || {}).opts || []).flatMap(g => g.mods).find(o => o.id === m.modifier.id);
+    if (!opt) { gone.push(m.modifier.id); continue; }
+    m.name = opt.name;
+    m.amount = opt.price;
+  }
+  return gone;
 }
 
 function send(res, status, data, cache) {
@@ -218,4 +231,4 @@ function fail(res, err, msg) {
   send(res, err instanceof CloverError ? 502 : 400, { error: err instanceof CloverError ? msg : (err && err.message) || msg });
 }
 
-module.exports = { orderNumber, loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, isPaid, soldOut, send, readJson, fail };
+module.exports = { orderNumber, loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, isPaid, soldOut, nameOptions, send, readJson, fail };

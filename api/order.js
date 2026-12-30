@@ -21,7 +21,8 @@ module.exports = async (req, res) => {
 
   // The menu can be a few minutes old in the browser, so check stock again before charging.
   try {
-    if ((await C.soldOut(s, body.lines)).length) return C.send(res, 409, { error: 'Something in your bag just sold out. Please refresh the page to see what is available. You have not been charged.' });
+    const menu = await C.loadMenu(s);
+    if (C.soldOut(menu, body.lines).length || C.nameOptions(menu, cart.orderCart).length) return C.send(res, 409, { error: 'Something in your bag just sold out. Please refresh the page to see what is available. You have not been charged.' });
   } catch (e) { return C.fail(res, e, "We couldn't reach the cafe. You have not been charged. Please try again."); }
 
   let order;
