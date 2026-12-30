@@ -157,8 +157,10 @@ h3{font-size:18px;font-weight:500}
 .nav a{padding:8px 12px;border-radius:var(--r-sm);font-size:15px;color:var(--muted)}
 .nav a:hover{color:var(--ink)}
 .nav a[aria-current]{color:var(--ink);background:var(--soft)}
-.top .btn{display:none;height:40px;font-size:14px}
-@media (min-width:900px){.nav{display:flex}.top .btn{display:inline-flex}}
+/* same size and place on every page: "Order online", or the bag on the Menu page */
+.top .btn{height:38px;min-width:116px;padding:0 14px;margin-left:auto;font-size:14px}
+.top .btn i{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:rgba(255,255,255,.2);font-size:12px;line-height:20px}
+@media (min-width:900px){.nav{display:flex}.top .btn{height:40px;min-width:132px;margin-left:0}}
 .top.over{position:fixed;left:0;right:0;transition:background .25s,border-color .25s,color .25s}
 .top.over:not(.solid){background:transparent;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;color:#fff}
 .top.over:not(.solid) .brand img{border-color:transparent}
@@ -305,17 +307,15 @@ footer .by a{color:#fff8ec;display:inline-block;padding:6px 0;text-decoration:un
 }
 
 /* order page */
-.obar{padding:110px 0 22px;background:linear-gradient(180deg,rgba(28,25,10,.3),rgba(28,25,10,.88)),url(assets/img/cafe-counter.jpg) center 45%/cover no-repeat,var(--night);color:#fff}
-.obar .tag{color:rgba(255,248,236,.86);font-size:16px;line-height:1.45;margin:2px 0 14px;max-width:30ch}
-.obar .demo{font-size:13px;color:rgba(255,248,236,.72);margin-top:4px}
-.obar .psum{border-color:transparent;color:var(--ink)}
-.psum{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);
-  border-radius:var(--r);text-align:left;cursor:pointer}
-.psum svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.psum b{display:block;font-weight:500}
-.psum>span{min-width:0;flex:1}
-.psum span span{display:block;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.psum em{margin-left:auto;font-style:normal;font-size:14px;font-weight:500;color:var(--accent)}
+.obar{padding:72px 0 20px;background:linear-gradient(180deg,rgba(28,25,10,.3),rgba(28,25,10,.88)),url(assets/img/cafe-counter.jpg) center 45%/cover no-repeat,var(--night);color:#fff}
+.obar .tag{color:rgba(255,248,236,.86);font-size:16px;line-height:1.45;margin:2px 0 10px;max-width:30ch}
+.obar .demo,.obar .cnote{font-size:14px;color:rgba(255,248,236,.8);margin-top:4px}
+/* the one pickup choice up here: which cafe, since each has its own menu and prices. The time is picked at checkout. */
+.psum{display:flex;align-items:center;gap:8px;max-width:100%;min-height:40px;padding:0;border:0;background:none;color:#fff;font-size:15px;text-align:left;cursor:pointer}
+.psum svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.psum b{font-weight:500}
+.psum span span{color:rgba(255,248,236,.8)}
+.psum em{font-style:normal;font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .lbl{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
 .seg{display:grid;gap:8px}
 .seg button{display:block;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);text-align:left;cursor:pointer}
@@ -335,28 +335,15 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .osec{padding-top:24px;scroll-margin-top:calc(var(--hh) + 60px)}
 .osec h2{font-size:20px;font-weight:500;margin-bottom:2px}
 @media (min-width:900px){
-  .obar{background:linear-gradient(180deg,rgba(28,25,10,.35),rgba(28,25,10,.85)),url(assets/img/cafe-counter.jpg) center 45%/cover no-repeat,var(--night);color:#fff;padding:140px 0 36px}
-  .obar .tag{font-size:18px}
-  .obar .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:32px}
-  .obar .demo{color:rgba(255,248,236,.66)}
-  .psum,.ocontrols .phd,#pdone{display:none}
-  .ocontrols{position:static;transform:none;visibility:visible;transition:none;background:none;padding:0;border-radius:0;grid-template-columns:400px 200px;gap:12px;align-items:end}
-  .ocontrols .lbl{color:rgba(255,248,236,.66)}
-  .ocontrols .seg{grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:rgba(255,255,255,.1);border-radius:var(--r-sm)}
-  .ocontrols .seg button{border:0;background:none;color:#fff;padding:8px 12px;border-radius:3px;box-shadow:none}
-  .ocontrols .seg button span{color:rgba(255,248,236,.6)}
-  .ocontrols .seg button[aria-pressed="true"]{background:#fff;color:var(--ink)}
-  .ocontrols .seg button[aria-pressed="true"] span{color:var(--muted)}
-  .ocontrols select{height:58px;border:0}
-  .ocontrols{grid-template-columns:400px minmax(0,440px)}
-  .ocontrols .slots button{background:rgba(255,255,255,.1);border-color:transparent;color:#fff}
-  .ocontrols .slots small{color:rgba(255,248,236,.6)}
-  .ocontrols .slots [aria-checked="true"]{background:#fff;color:var(--ink)}
-  .ocontrols .slots [aria-checked="true"] small{color:var(--muted)}
-  .ocontrols .closedmsg{background:rgba(255,255,255,.12);color:#fff}
+  .obar{position:relative;z-index:20;padding:44px 0 32px;background:linear-gradient(90deg,var(--night) 38%,rgba(70,65,29,.25) 78%),url(assets/img/cafe-counter.jpg) right 42%/min(68%,1100px) auto no-repeat,var(--night)}
+  .obar .tag{font-size:18px;max-width:none}
+  .psum{font-size:16px}
+  .pwrap{position:relative;width:max-content}
+  .ocontrols{position:absolute;left:0;right:auto;top:calc(100% + 6px);bottom:auto;width:340px;padding:16px;gap:0;border-radius:var(--r);box-shadow:0 12px 36px rgba(20,14,8,.28);transform:translateY(-6px);opacity:0;transition:transform .16s,opacity .16s,visibility .16s}
+  .ocontrols.open{opacity:1}
+  .ocontrols .phd{display:none}
   .osec h2{font-size:24px;font-weight:400;margin-bottom:14px}
   .opage .wrap{max-width:1360px}
-  .obar{padding:150px 0 36px}
   .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
   .ogrid .row{grid-template-columns:minmax(0,1fr) 104px;gap:14px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);transition:border-color .15s,box-shadow .15s}
   .ogrid .row:hover{border-color:var(--line-2);box-shadow:0 4px 14px rgba(34,26,20,.08)}
@@ -435,7 +422,7 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .cartbar .ct{padding:2px 10px;border-radius:var(--r-sm);background:rgba(255,255,255,.16);font-size:14px}
 .has-cartbar{padding-bottom:calc(var(--tab) + var(--safe-b) + 80px)}
 .scrim{position:fixed;inset:0;z-index:55;background:rgba(20,14,8,.42)}
-.toast{position:fixed;left:50%;bottom:calc(var(--tab) + var(--safe-b) + 78px);transform:translateX(-50%);z-index:80;white-space:nowrap;
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + var(--safe-b) + 78px);transform:translateX(-50%);z-index:80;width:max-content;max-width:calc(100vw - 32px);text-align:center;
   padding:10px 16px;border-radius:var(--r-sm);background:var(--ink);color:#fff;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 @media (min-width:1000px){.toast{bottom:28px}}
 
@@ -616,23 +603,20 @@ footer .brand .wm{height:44px}
 .motion .hero .wrap>:nth-child(3){animation-delay:.55s}
 .motion .phead .wrap>:nth-child(2){animation-delay:.12s}
 .motion .hero .wrap{will-change:opacity,translate}
-.pt{min-width:0}
-.slots{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:2px;margin:-2px;
-  -webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
-.slots::-webkit-scrollbar{display:none}
-.slots button{flex:none;scroll-snap-align:start;min-width:74px;height:58px;padding:0 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
-.slots b{font-size:17px;font-weight:600;line-height:1.1}
-.slots small{font-size:11px;font-weight:500;letter-spacing:.06em;color:var(--muted)}
-.slots [aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.slots [aria-checked="true"] small{color:rgba(255,255,255,.72)}
-.closedmsg{margin:0 0 12px;padding:10px 12px;border-radius:var(--r-sm);background:#fbe3de;color:#8a2a18;font-size:14px;line-height:1.4}
+/* pickup time, at checkout: ASAP or a list of times */
+.pt{display:grid;gap:8px;min-width:0;margin-bottom:18px;font-size:14px;color:var(--muted)}
+.when{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.when button{padding:10px 14px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--surface);color:var(--muted);text-align:left;cursor:pointer}
+.when button b{display:block;font-size:16px;font-weight:500;color:var(--ink)}
+.when button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.when button:disabled{opacity:.45;cursor:not-allowed}
+.pt select.bad{border-color:#b3261e}
+.closedmsg{margin:0;padding:10px 12px;border-radius:var(--r-sm);background:#fbe3de;color:#8a2a18;font-size:14px;line-height:1.4}
 #c-go:disabled{opacity:.45;cursor:not-allowed}
 .closedbox{padding:14px;border-radius:var(--r-sm);background:#fbe3de;color:#8a2a18}
 .closedbox p{margin:0 0 12px;font-size:15px;line-height:1.45}
 .schednote{margin:0 0 12px;font-size:14px;color:var(--muted)}
-.linkbtn{padding:0;border:0;background:none;color:var(--accent);font:500 14px var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.slots.flash button{animation:flash 1.4s ease}
+.cart.flash{animation:flash 1.2s ease}
 @keyframes flash{30%{box-shadow:0 0 0 3px #e1c37d}}
 .cline .redo{grid-column:1/-1;justify-self:start;margin-top:4px;padding:0;border:0;background:none;color:#a3301c;font:500 14px/1.3 var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 
@@ -746,7 +730,7 @@ const $=s=>document.querySelector(s);
 const money=n=>'$'+n.toFixed(2);
 const slug=s=>s.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const state={store:D.stores[0].id,cart:[],view:'cart'};
-const want=new URLSearchParams(location.search).get('store');if(D.stores.some(s=>s.id===want))state.store=want;
+const want=new URLSearchParams(location.search).get('store');if(D.stores.some(s=>s.id===want)){state.store=want;state.kept=true}
 const store=()=>D.stores.find(s=>s.id===state.store);
 // Live menus come from each cafe's Clover through /api/menu. Until a cafe's keys are set (or on a plain static host),
 // the request fails or answers live:false and the built-in demo menu stays.
@@ -756,7 +740,7 @@ const DEMO={menu:$('.omenu').innerHTML,chips:$('.oside').innerHTML,items:ITEMS,n
 let mode='loading';const setMode=m=>{mode=m;$('.omenu').classList.toggle('busy',m==='loading')};setMode('loading');
 const segs=document.querySelectorAll('.seg button');
 const setStore=id=>{state.store=id;if(!LIVE[id]){setMode('loading');$('.obar .demo').hidden=false;$('.obar .demo').textContent="Loading today's menu…"}segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.store===id));render();return loadLive(id)};
-segs.forEach(b=>b.addEventListener('click',()=>setStore(b.dataset.store)));
+segs.forEach(b=>b.addEventListener('click',()=>{state.kept=true;setStore(b.dataset.store)}));
 async function loadLive(id){
   let m=LIVE[id],down=false;
   if(!m){try{const r=await fetch('/api/menu?store='+encodeURIComponent(id));if(r.ok)m=await r.json();else down=true}catch{down=true}
@@ -781,10 +765,10 @@ function carry(){const all=[...ITEMS.values()],kept=[],lost=[];let moved=false;
     const nl={...l,want,key,id:it.id,name:it.name,mods,names:mods.map(m=>m.name).filter(v=>!/^Regular/.test(v)),unit:it.price+mods.reduce((a,m)=>a+m.price,0),needs};
     const hit=kept.find(k=>k.key===key);if(hit)hit.qty+=l.qty;else kept.push(nl)}
   state.cart=kept;if(moved&&state.view==='checkout')state.view='cart';
-  if(lost.length)toast(lost.length===1?`${lost[0]} isn't on this cafe's menu, so it was taken out`:`${lost.length} items aren't on this cafe's menu, so they were taken out`)}
+  if(lost.length)toast(lost.length===1?`${lost[0]} isn't on this cafe's menu, so it was taken out`:`${lost.length} items aren't on this cafe's menu, so they were taken out`,5000)}
 // keep the bag through reloads and visits to other pages (this tab only)
-const BAG='misree-bag';try{const b=JSON.parse(sessionStorage.getItem(BAG)||'null');if(b&&Array.isArray(b.cart))state.cart=b.cart}catch{}
-const saveBag=()=>{try{sessionStorage.setItem(BAG,JSON.stringify({cart:state.view==='done'?[]:state.cart}))}catch{}};
+const BAG='misree-bag';try{const b=JSON.parse(sessionStorage.getItem(BAG)||'null');if(b&&Array.isArray(b.cart)){state.cart=b.cart;if(!D.stores.some(s=>s.id===want)&&D.stores.some(s=>s.id===b.store)){state.store=b.store;state.kept=true}}}catch{}
+const saveBag=()=>{try{sessionStorage.setItem(BAG,JSON.stringify({store:state.kept?state.store:null,cart:state.view==='done'?[]:state.cart}))}catch{}};
 const row=it=>`<button class="row${it.sm?'':' noph'}" type="button" data-add="${it.id}" aria-label="${esc(it.name)}, ${money(it.price)}"><span class="txt"><span class="n">${esc(it.name)}</span>${it.desc?`<small>${esc(it.desc)}</small>`:''}<span class="p">${money(it.price)}</span></span>`+
   `<span class="ph">${it.sm?`<img src="${it.sm}" alt="" loading="lazy" width="84" height="84">`:''}<span class="add" aria-hidden="true">+</span><span class="qtyb" hidden></span></span></button>`;
 // Clover has no item photos, so match each item to our photo set by name: exact, then all words of a photo name, then a general keyword.
@@ -817,7 +801,7 @@ const hoursOf=()=>(live&&live.hours)||store().hours||null;
 // today's open windows, including the tail of last night if it ran past midnight
 const todayWins=(h,d)=>{const w=h[d].map(x=>[...x]);for(const [a,b] of h[(d+6)%7])if(b>1440)w.push([0,b-1440]);return w.sort((x,y)=>x[0]-y[0])};
 function nextOpen(h,n){for(let k=0;k<8;k++){const d=(n.day+k)%7;for(const [a] of h[d]){if(k===0&&a<=n.min)continue;return (k===0?'today':k===1?'tomorrow':DAYN[d])+' at '+clock(a)}}return null}
-const slotsEl=$('#slots'),closedEl=$('#closedmsg');let slot=null,slotList=[];
+const ptEl=$('#pt'),ptL=$('#pt-l'),ptErr=$('#pt-err'),whenEl=$('#when'),slotsEl=$('#slots'),closedEl=$('#closedmsg');let slot=null,slotList=[];
 // Closed: offer the next opening day's times to order ahead (k = days from today), from 15 minutes after opening.
 function aheadSlots(h,n){for(let k=0;k<8;k++){const d=(n.day+k)%7,word=k===0?'Today':k===1?'Tomorrow':DAYN[d].slice(0,3),out=[];
     for(const [a,b] of h[d])for(let t=Math.ceil((a+LEAD)/15)*15;t<=Math.min(b,1440)-LAST;t+=15)if(k>0||t>=n.min+LEAD)out.push({label:word+' '+clock(t),min:t,k,word,sched:true});
@@ -828,16 +812,22 @@ function buildSlots(){const h=hoursOf(),n=nyNow();let list=[];state.closed=null;
     if(!w.some(([a,b])=>n.min>=a&&n.min+LEAD<=b-LAST)){const nx=nextOpen(h,n);state.closed=nx?`We're closed right now. Online ordering opens ${nx}.`:"Online ordering is closed right now.";list=aheadSlots(h,n)}
     else{list.push({label:'ASAP',min:null});for(const [a,b] of w){for(let t=Math.max(a,Math.ceil((n.min+LEAD+5)/15)*15);t<=b-LAST;t+=15)list.push({label:clock(t),min:t})}}}
   const same=(x,y)=>x&&y&&x.min===y.min&&(x.k||0)===(y.k||0);
-  if(slot&&!list.some(s=>same(s,slot)))slot=null;if(!state.closed)slot=slot||list[0]||null;
-  const key=JSON.stringify(list);
-  if(key!==slotsEl.dataset.k){const x=slotsEl.scrollLeft;slotsEl.dataset.k=key;slotList=list;
-    slotsEl.innerHTML=list.map((s,i)=>`<button type="button" role="radio" data-i="${i}">${s.min==null?'<b>ASAP</b><small>~15 min</small>':`<b>${clock(s.min).slice(0,-3)}</b><small>${clock(s.min).slice(-2)}</small>`}</button>`).join('');slotsEl.scrollLeft=x}
-  slotsEl.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-checked',!!same(slotList[b.dataset.i],slot)));
-  $('#pt-l').textContent=state.closed&&list.length?'Order ahead for '+list[0].word.toLowerCase().replace(/^(mon|tue|wed|thu|fri|sat|sun)$/,m=>DAYN.find(d=>d.toLowerCase().startsWith(m))):'Pickup time';
-  slotsEl.hidden=!list.length;closedEl.hidden=!state.closed;closedEl.textContent=state.closed?(list.length?state.closed+' Pick a time below to order ahead.':state.closed):''}
-slotsEl.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;slot=slotList[b.dataset.i];state.askAhead=false;render()});
+  const had=slot;if(slot&&!list.some(s=>same(s,slot)))slot=null;if(!state.closed)slot=slot||list[0]||null;
+  if(had&&had.min!=null&&!same(had,slot)&&state.view==='checkout')toast(had.label+' is no longer available. Please check your pickup time.',5000);
+  const later=list.filter(s=>s.min!=null),asap=list.some(s=>s.min==null),pickOne=!!state.closed&&!slot,key=JSON.stringify([list,pickOne]);slotList=list;
+  if(key!==slotsEl.dataset.k){slotsEl.dataset.k=key;slotsEl.innerHTML=(pickOne?'<option value="">Choose a time</option>':'')+later.map(s=>`<option value="${list.indexOf(s)}">${s.label}</option>`).join('')}
+  const at=list.findIndex(s=>same(s,slot));if(slot&&slot.min!=null)slotsEl.value=at;else if(pickOne)slotsEl.value='';
+  whenEl.hidden=!asap;whenEl.querySelectorAll('button').forEach(b=>{const l=b.dataset.when==='later';b.setAttribute('aria-pressed',!!slot&&l===(slot.min!=null));b.disabled=l&&!later.length});
+  slotsEl.hidden=!later.length||(asap&&(!slot||slot.min==null));if(slot)noTime(false);
+  ptL.textContent=state.closed&&list.length?'Order ahead for '+aheadDay():'Pickup time';
+  closedEl.hidden=!state.closed;closedEl.textContent=state.closed?(list.length?state.closed+' Pick a time below to order ahead.':state.closed):''}
+const aheadDay=()=>{const w=slotList[0].word.toLowerCase();return DAYN.find(d=>d.toLowerCase().slice(0,3)===w)||w};
+const noTime=on=>{ptErr.hidden=!on;slotsEl.classList.toggle('bad',on);if(on)slotsEl.focus()};
+const needTime=()=>!!state.closed&&!(slot&&slot.sched);
+slotsEl.addEventListener('change',()=>{slot=slotList[slotsEl.value]||null;render()});
+whenEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.when==='later';
+  if(l&&slot&&slot.min!=null)return;slot=slotList.find(s=>l===(s.min!=null))||slot;render();if(l)slotsEl.focus()});
 setInterval(render,60000);
-const pickText=()=>slot&&slot.sched?slot.label:state.closed?'Closed now':!slot||slot.min==null?'ASAP (~15 min)':slot.label;
 const readyText=()=>!slot||slot.min==null?'in about 15 minutes':slot.sched?(slot.k<2?slot.word.toLowerCase():slot.word)+' at '+clock(slot.min):'at '+slot.label;
 // item sheet. Option groups: max 1 shows as one-choice buttons, otherwise as checkboxes; min is how many are required.
 const sheet=$('#sheet');let cur=null,qty=1,lastBtn=null;
@@ -866,19 +856,23 @@ $('#s-add').addEventListener('click',()=>{
   const mods=chosen(),names=mods.map(m=>m.name).filter(v=>!/^Regular/.test(v)),note=$('#s-note').value.trim();
   const key=cur.id+'|'+mods.map(m=>m.id||m.name).join(',')+'|'+note;
   const hit=state.cart.find(l=>l.key===key);if(hit)hit.qty+=qty;else state.cart.push({key,id:cur.id,name:cur.name,qty,mods,names,note,unit:unit()});
-  state.view='cart';closeItem();render();toast(cur.name+' added')});
+  state.view='cart';state.kept=true;closeItem();render();toast(cur.name+' added')});
 // cart
 const cart=$('#cart'),scrim=$('#scrim'),bar=$('#cartbar');
 const cartOpen=()=>cart.classList.contains('open');
 const openCart=()=>{cart.classList.add('open');scrim.hidden=false;document.body.style.overflow='hidden';cart.querySelector('.x').focus()};
-const closeCart=()=>{cart.classList.remove('open');scrim.hidden=true;document.body.style.overflow='';bar.focus()};
-// pickup details: a summary row that opens a bottom sheet on phones
-const pick=$('#pick'),pickOpen=()=>pick.classList.contains('open');
-const openPick=()=>{pick.classList.add('open');scrim.hidden=false;document.body.style.overflow='hidden';pick.querySelector('[aria-pressed=true]')?.focus()};
-const closePick=()=>{pick.classList.remove('open');if(!cartOpen()){scrim.hidden=true;document.body.style.overflow=''}if(pick.dataset.o){delete pick.dataset.o;$('#psum').focus()}};
-$('#psum').addEventListener('click',()=>{pick.dataset.o=1;openPick()});$('#pdone').addEventListener('click',closePick);
+const closeCart=()=>{cart.classList.remove('open');scrim.hidden=true;document.body.style.overflow='';(bar.hidden?$('#topbag'):bar).focus()};
+// which cafe: one line at the top that opens the two choices, as a bottom sheet on phones and a small panel on laptops
+const pick=$('#pick'),psum=$('#psum'),topbag=$('#topbag'),phone=()=>matchMedia('(max-width:899px)').matches,pickOpen=()=>pick.classList.contains('open');
+const openPick=()=>{pick.classList.add('open');psum.setAttribute('aria-expanded','true');if(phone()){scrim.hidden=false;document.body.style.overflow='hidden'}pick.querySelector('[aria-pressed=true]')?.focus()};
+const closePick=()=>{pick.classList.remove('open');psum.setAttribute('aria-expanded','false');if(!cartOpen()){scrim.hidden=true;document.body.style.overflow=''}psum.focus({preventScroll:true})};
+psum.addEventListener('click',()=>pickOpen()?closePick():openPick());segs.forEach(b=>b.addEventListener('click',()=>pickOpen()&&closePick()));
+document.addEventListener('click',e=>{if(pickOpen()&&!phone()&&!e.target.closest('.pwrap'))closePick()});
+// the header's bag: opens the drawer, or points to the order panel where that is always in view
+topbag.addEventListener('click',()=>{if(matchMedia('(max-width:999px)').matches)return openCart();cart.classList.remove('flash');void cart.offsetWidth;cart.classList.add('flash')});
 const pickup=()=>!slot||slot.min==null?'ASAP':slot.label;
-function syncPick(){buildSlots();const s=store();$('#ps-store').textContent='Pickup at '+s.name;$('#ps-meta').textContent=s.line1+' · '+pickText()}
+function syncPick(){buildSlots();const s=store(),c=$('#cnote');$('#ps-store').textContent=s.name;$('#ps-meta').textContent=s.line1;
+  c.hidden=!state.closed||mode==='down';c.textContent=state.closed?(slotList.length?`Closed right now. You can order ahead for ${aheadDay()}.`:state.closed):''}
 bar.addEventListener('click',openCart);scrim.addEventListener('click',()=>pickOpen()?closePick():closeCart());cart.querySelector('.x').addEventListener('click',closeCart);
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!sheet.hidden)closeItem();else if(pickOpen())closePick();else if(cartOpen())closeCart()});
 const totals=()=>{const sub=state.cart.reduce((s,l)=>s+l.unit*l.qty,0);const tax=Math.round(sub*store().tax*100)/100;return{sub,tax,total:sub+tax,count:state.cart.reduce((s,l)=>s+l.qty,0)}};
@@ -912,7 +906,7 @@ function cardHint(ev){const h=$('#cc-hint');if(!h||!ev)return;const bad=Object.v
 const payErr=m=>{const e=$('#cc-err');if(e){e.textContent=m;e.hidden=!m;if(m)e.scrollIntoView({block:'nearest'})}};
 async function placeLive(f,btn){
   const label=btn.textContent;btn.disabled=true;btn.textContent='Placing order…';payErr('');
-  try{buildSlots();if(state.closed&&!(slot&&slot.sched))throw new Error(state.closed);
+  try{buildSlots();if(needTime())throw new Error(slotList.length?'Choose a pickup time first.':state.closed);
     if(!CL)throw new Error("The card form didn't load. Please refresh the page and try again.");
     const t=await CL.c.createToken();const errs=Object.values(t.errors||{}).filter(Boolean);if(errs.length||!t.token)throw new Error(errs[0]||'Please check your card details.');
     const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -926,6 +920,7 @@ function render(){saveBag();
   document.querySelectorAll('[data-add]').forEach(b=>{const n=state.cart.filter(l=>l.id===b.dataset.add).reduce((a,l)=>a+l.qty,0);const q=b.querySelector('.qtyb');q.hidden=!n;q.textContent=n});
   bar.hidden=!t.count||state.view==='done';document.body.classList.toggle('has-cartbar',!bar.hidden);
   $('#cb-count').textContent=t.count+(t.count===1?' item':' items');$('#cb-total').textContent=money(t.total);
+  const tn=$('#tb-n'),n=state.view==='done'?0:t.count;tn.hidden=!n;tn.textContent=n;
   $('#c-title').textContent=state.view==='checkout'?'Checkout':state.view==='done'?'Order placed':'Your order';
   if(state.view==='done'){body.innerHTML=`<div class="done"><div class="tick" aria-hidden="true">✓</div><h3>Thanks, ${esc(state.name)}!</h3>
     <p class="muted">Order #${esc(state.no)} for pickup at Misree Chai ${s.name}, ${s.line1}. Ready ${esc(state.time)}.</p>
@@ -934,8 +929,11 @@ function render(){saveBag();
     $('#c-new').onclick=()=>{state.cart=[];state.view='cart';state.real=false;state.qk=null;render();if(cartOpen())closeCart()};return}
   if(!state.cart.length){body.innerHTML='<p class="empty">Your bag is empty.<br>Tap any item to add it.</p>';foot.innerHTML='';state.view='cart';return}
   if(state.view==='checkout'&&(mode==='loading'||mode==='down'))state.view='cart';
+  if(state.view!=='checkout')state.ck=null;
   if(state.view==='checkout'){
     const pay=live&&live.pay;
+    // render() also runs every minute and on each time choice: leave the open form alone, or the name and card boxes would empty
+    const ck=JSON.stringify([state.store,mode,!!pay,state.cart.map(l=>[l.key,l.qty])]);if(state.ck===ck&&$('#c-form'))return;state.ck=ck;
     const box=pay?`<div class="payc"><div class="hd">Payment</div>
       <label class="field">Card number<div class="ccf" id="cc-num"></div></label>
       <div class="rowx"><label class="field">Expiry<div class="ccf" id="cc-date"></div></label><label class="field">CVV<div class="ccf" id="cc-cvv"></div></label><label class="field">ZIP<div class="ccf" id="cc-zip"></div></label></div>
@@ -943,13 +941,16 @@ function render(){saveBag();
       :live?`<div class="paybox">Online payment for this cafe isn't switched on yet.</div>`
       :`<div class="paybox">Payment (demo, nothing is charged)<input aria-label="Card number" inputmode="numeric" placeholder="Card number" style="margin-top:8px"><div class="rowx"><input aria-label="Expiry" placeholder="MM / YY" inputmode="numeric"><input aria-label="CVC" placeholder="CVC" inputmode="numeric"></div></div>`;
     body.innerHTML=`<button class="back" type="button" id="c-back">← Back to order</button>
-    <p class="muted small" style="margin-bottom:14px">Pickup at <b style="color:var(--ink);font-weight:500">${s.name}</b>, ${s.line1} · ${esc(pickText())}</p>
-    <form class="form" id="c-form" novalidate><label class="field">Name<input name="name" autocomplete="given-name" required placeholder="Your name"></label>
-    <label class="field">Phone, in case the cafe needs to reach you<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123"></label>${box}</form>`;
+    <p class="muted small" style="margin-bottom:14px">Pickup at <b style="color:var(--ink);font-weight:500">${s.name}</b>, ${s.line1}</p><div id="pt-at"></div>
+    <form class="form" id="c-form" novalidate><label class="field">Name<input name="name" autocomplete="given-name" required placeholder="Your name" value="${esc(state.who||'')}"></label>
+    <label class="field">Phone, in case the cafe needs to reach you<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123" value="${esc(state.tel||'')}"></label>${box}</form>`;
     foot.innerHTML=sumHtml(t.sub,t.tax,t.total,'Est. tax')+`<button class="btn block" type="submit" form="c-form" id="c-place"${live&&!pay?' disabled':''}>Place order · ${money(t.total)}</button>`;
+    $('#pt-at').replaceWith(ptEl);noTime(false);
+    $('#c-form').addEventListener('input',e=>{if(e.target.name==='name')state.who=e.target.value;if(e.target.name==='phone')state.tel=e.target.value});
     $('#c-back').onclick=()=>{state.view='cart';render()};
     if(pay)mountCard(pay);if(live){state.qk=null;quote()}
     $('#c-form').addEventListener('submit',e=>{e.preventDefault();const f=e.target,n=f.name;if(!n.value.trim()){n.focus();n.style.borderColor='#b3261e';return}
+      buildSlots();if(needTime()&&slotList.length)return noTime(true);
       if(pay)return placeLive(f,$('#c-place'));
       state.name=n.value.trim();state.no=1000+Math.floor(Math.random()*9000);state.time=readyText();state.view='done';render();
       cart.scrollIntoView({block:'nearest'})});return}
@@ -962,14 +963,13 @@ function render(){saveBag();
   body.querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const l=state.cart[b.dataset.redo];state.cart.splice(b.dataset.redo,1);render();if(cartOpen())closeCart();openItem(l.id);qty=l.qty;$('#s-note').value=l.note||'';
     cur.opts.forEach((g,gi)=>g.mods.forEach((m,mi)=>{if(l.mods.includes(m))sheet.querySelector(`[name=o${gi}][value="${mi}"]`).checked=true}));sync()});
   const g=$('#c-go');
-  if(state.closed&&slot&&slot.sched)g.insertAdjacentHTML('beforebegin',`<p class="schednote">Scheduled for pickup ${esc(readyText())}. <button type="button" class="linkbtn" data-ahead>Change</button></p>`);
-  else if(state.closed&&state.askAhead)g.outerHTML=`<div class="closedbox" role="alert"><p>${esc(state.closed)}</p>${slotList.length?`<button class="btn block" type="button" data-ahead>Schedule ahead</button>`:''}</div>`;
-  foot.querySelectorAll('[data-ahead]').forEach(b=>b.onclick=()=>{if(matchMedia('(max-width:899px)').matches){if(cartOpen())closeCart();pick.dataset.o=1;openPick()}else{scrollTo({top:0,behavior:'smooth'});slotsEl.classList.add('flash');setTimeout(()=>slotsEl.classList.remove('flash'),1600)}});
+  if(state.closed&&mode!=='loading'&&mode!=='down'){if(slotList.length)g.insertAdjacentHTML('beforebegin',`<p class="schednote">Closed right now. Pick a time for ${esc(aheadDay())} at checkout.</p>`);
+    else g.outerHTML=`<div class="closedbox" role="alert"><p>${esc(state.closed)}</p></div>`}
   if(!$('#c-go'))return;
-  $('#c-go').onclick=()=>{if(state.closed&&!(slot&&slot.sched)){state.askAhead=true;return render()}if(state.cart.some(l=>l.needs))return toast('Choose options for the marked item first');state.view='checkout';render()};
+  $('#c-go').onclick=()=>{if(state.cart.some(l=>l.needs))return toast('Choose options for the marked item first');state.view='checkout';render()};
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-let tt;function toast(m){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,1600)}
+let tt;function toast(m,ms=1600){const el=$('#toast');el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,ms)}
 // order.html?item=<name> (from the Menu page) opens that item's options once the menu is in
 const ALIAS={'mango-kulfi-milk-tea':'mango-kulfi','falooda-kulfi-milk-tea':'falooda-kulfi','pista-kulfi-milk-tea':'pista-kulfi','dubai-kunafa-crepe':'dubai-kunafe-crepe'};
 const SECTION={'o-chai':'o-tea-and-coffee','o-bowls':'o-acai-bowls'};
@@ -983,7 +983,7 @@ setStore(state.store).then(openWanted,openWanted);
 const rad=x=>x*Math.PI/180,dist=(a,b,c,d)=>Math.sin(rad(c-a)/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(rad(d-b)/2)**2;
 if(!want&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{const {latitude:a,longitude:b}=p.coords;
   const n=[...D.stores].sort((x,y)=>dist(a,b,x.lat,x.lng)-dist(a,b,y.lat,y.lng))[0];
-  segs.forEach(x=>x.classList.toggle('is-near',x.dataset.store===n.id));if(n.id!==state.store)setStore(n.id)},()=>{},{timeout:10000,maximumAge:600000});
+  segs.forEach(x=>x.classList.toggle('is-near',x.dataset.store===n.id));if(n.id!==state.store&&!state.kept)setStore(n.id)},()=>{},{timeout:10000,maximumAge:600000});
 """
 
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Tulpen+One&display=swap">'
@@ -1015,8 +1015,10 @@ def header(current="home", over=False):
     cur = lambda k: ' aria-current="page"' if k == current else ""
     links = "".join(f'<a href="{h}"{cur(k)}>{"Join our Rewards Program" if k == "rewards" else t}</a>' for k, t, h in NAV)
     tabs = "".join(f'<a href="{h}"{cur(k)}><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS["menu" if k == "order" else k]}</svg>{t}</a>' for k, t, h in NAV)
+    act = ('<button class="btn" id="topbag" type="button">Your bag<i id="tb-n" hidden></i></button>' if current == "order"
+           else '<a class="btn" href="order.html">Order online</a>')
     return (f'<header class="top{" over" if over else ""}"><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark.png" alt="Misree Chai" width="404" height="219"></a>'
-            f'<nav class="nav" aria-label="Main">{links}</nav>{"" if current == "order" else '<a class="btn" href="order.html">Order Online</a>'}</div></header>'
+            f'<nav class="nav" aria-label="Main">{links}</nav>{act}</div></header>'
             f'<nav class="tabbar" aria-label="Main">{tabs}</nav>')
 
 def footer():
@@ -1103,15 +1105,17 @@ def build_order():
     chips = "".join(f'<a href="#o-{c["slug"]}">{c["name"]}</a>' for c in CATS)
     body = f'''{header("order")}<main class="opage">
 <section class="obar"><div class="wrap"><div><h1>Menu</h1><p class="tag">Chai, milk tea, crepes and bowls, made fresh for pickup.</p><p class="demo">Loading today's menu…</p>
-<button class="psum" id="psum" type="button" aria-haspopup="dialog">{PIN}<span><b id="ps-store"></b><span id="ps-meta"></span></span><em>Change</em></button></div>
-<div class="ocontrols" id="pick" role="dialog" aria-label="Pickup details"><h3 class="phd">Pickup details</h3>
-<div><span class="lbl">Pick up from</span><div class="seg" role="group" aria-label="Pickup location">{seg}</div></div>
-<div class="pt"><span class="lbl" id="pt-l">Pickup time</span><div class="slots" id="slots" role="radiogroup" aria-labelledby="pt-l"></div><p class="closedmsg" id="closedmsg" hidden></p></div>
-<button class="btn block" id="pdone" type="button">Done</button></div></div></section>
+<div class="pwrap"><button class="psum" id="psum" type="button" aria-haspopup="dialog">{PIN}<span><b id="ps-store"></b> <span id="ps-meta"></span></span><em>Change</em></button>
+<div class="ocontrols" id="pick" role="dialog" aria-label="Choose a cafe"><h3 class="phd">Pick up from</h3>
+<div class="seg" role="group" aria-label="Pickup location">{seg}</div></div></div>
+<p class="cnote" id="cnote" hidden></p></div></div></section>
 <nav class="chips" aria-label="Order sections"><div class="wrap">{chips}</div></nav>
 <div class="wrap olayout"><nav class="oside" aria-label="Menu sections">{chips}</nav><div class="omenu">{secs}</div>
 <aside class="cart" id="cart" aria-label="Your order"><header><h2 id="c-title">Your order</h2><button class="x" type="button" aria-label="Close order">✕</button></header>
 <div class="body" id="c-body"></div><div class="foot" id="c-foot"></div></aside></div></main>
+<div hidden><div class="pt" id="pt" role="group" aria-labelledby="pt-l"><span id="pt-l">Pickup time</span><p class="closedmsg" id="closedmsg" hidden></p>
+<div class="when" id="when"><button type="button" data-when="asap"><b>ASAP</b>About 15 min</button><button type="button" data-when="later"><b>Later</b>Pick a time</button></div>
+<select id="slots" aria-labelledby="pt-l"></select><p class="err" id="pt-err" hidden role="alert">Choose a pickup time first.</p></div></div>
 <div class="scrim" id="scrim" hidden></div>
 <button class="cartbar" id="cartbar" type="button" hidden><span class="ct" id="cb-count"></span><span>View order</span><span id="cb-total"></span></button>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="s-name"><div class="box"><button class="close" type="button" aria-label="Close">✕</button><img src="" alt="">
