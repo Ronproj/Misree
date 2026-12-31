@@ -13,7 +13,6 @@ module.exports = async (req, res) => {
     if (!C.canPay(s)) return C.send(res, 503, { error: "Online ordering isn't switched on for this cafe yet." });
     cart = C.buildCart(body, number);
     if (!cart.name) throw new Error('Please add your name for the order.');
-    if (!C.usPhone(body.phone)) throw new Error('Please add a 10-digit US phone number, so the cafe can reach you about your order. You have not been charged.');
     if (typeof body.token !== 'string' || !/^clv_/.test(body.token)) throw new Error('Please enter your card details.');
     if (body.wallet === 'apple' && !C.applePay(s.id)) throw new Error("Apple Pay isn't switched on for this cafe yet. Please pay by card.");
   } catch (e) { return C.fail(res, e, 'Something in your order is not valid.'); }
@@ -69,7 +68,5 @@ module.exports = async (req, res) => {
   // Print the kitchen ticket. A failed print doesn't undo a paid order; it's logged so we can check the printer.
   try { await C.printOrder(s, order.id); } catch (e) { console.error('ALERT paid order did not print', s.id, order.id, e.message); }
 
-  // The receipt link the customer can reopen later (receipt.html); its signature keeps it from being guessed.
-  C.send(res, 200, { ok: true, orderId: order.id, number, total: order.total ?? charge.amount ?? null, pickup: cart.pickup,
-    receiptLink: { store: s.id, id: order.id, k: C.receiptKey(s, order.id) } });
+  C.send(res, 200, { ok: true, orderId: order.id, number, total: order.total ?? charge.amount ?? null, pickup: cart.pickup });
 };

@@ -312,24 +312,6 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .done{text-align:center;padding:20px 0 8px}
 .done .tick{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:24px}
 .done h3{font-size:22px;font-weight:400;margin-bottom:6px}
-.rcpt{text-align:left;margin-top:18px;padding:16px;border:1px dashed var(--line-2);border-radius:var(--r-sm);background:var(--surface,#fff)}
-.rcpt .rh{display:flex;flex-direction:column;gap:2px;padding-bottom:12px;border-bottom:1px dashed var(--line-2);font-size:14px;color:var(--muted)}
-.rcpt .rh b{color:var(--ink);font-weight:500;font-size:16px}
-.rcpt .rh .tp{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.rcpt .rh .no{font-size:20px;font-weight:600;color:var(--ink);letter-spacing:.04em}
-.rcpt ul{list-style:none;margin:0;padding:0}
-.rcpt li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.rcpt li small{grid-column:1;font-size:13px;color:var(--muted)}
-.rcpt .sum{margin:12px 0 0}
-.rcpt .paid{margin-top:8px;font-size:13px;color:var(--muted)}
-.rcpt .rf{color:#a3301c}
-.racts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.racts .btn{flex:1 1 160px}
-.rpage{max-width:560px;margin-inline:auto;padding-block:calc(var(--hh, 64px) + 20px) 40px}
-.rpage h1{font-size:28px;font-weight:400;margin-bottom:4px}
-.rpage .recent{margin-top:28px}.rpage .recent h2{font-size:18px;font-weight:500;margin-bottom:8px}
-.rpage .recent a{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
-.rpage .recent a small{color:var(--muted);font-size:13px}
-.rlink{display:block;margin-top:14px;text-align:center;color:var(--accent);font-weight:500}
-@media print{.top,.tabbar,footer,.racts,.recent,.rpage .lead{display:none!important}.rpage{padding:0}.rcpt{border:0}body{background:#fff}}
 .back{padding:12px 0;border:0;background:none;color:var(--accent);font-weight:500;cursor:pointer}
 @media (min-width:1000px){
   .cart{position:sticky;top:calc(var(--hh) + 16px);margin-top:16px;align-self:start;max-height:calc(100vh - var(--hh) - 32px);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 3px rgba(34,26,20,.06)}

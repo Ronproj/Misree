@@ -419,24 +419,6 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .done{text-align:center;padding:20px 0 8px}
 .done .tick{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:24px}
 .done h3{font-size:22px;font-weight:400;margin-bottom:6px}
-.rcpt{text-align:left;margin-top:18px;padding:16px;border:1px dashed var(--line-2);border-radius:var(--r-sm);background:var(--surface,#fff)}
-.rcpt .rh{display:flex;flex-direction:column;gap:2px;padding-bottom:12px;border-bottom:1px dashed var(--line-2);font-size:14px;color:var(--muted)}
-.rcpt .rh b{color:var(--ink);font-weight:500;font-size:16px}
-.rcpt .rh .tp{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.rcpt .rh .no{font-size:20px;font-weight:600;color:var(--ink);letter-spacing:.04em}
-.rcpt ul{list-style:none;margin:0;padding:0}
-.rcpt li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.rcpt li small{grid-column:1;font-size:13px;color:var(--muted)}
-.rcpt .sum{margin:12px 0 0}
-.rcpt .paid{margin-top:8px;font-size:13px;color:var(--muted)}
-.rcpt .rf{color:#a3301c}
-.racts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.racts .btn{flex:1 1 160px}
-.rpage{max-width:560px;margin-inline:auto;padding-block:calc(var(--hh, 64px) + 20px) 40px}
-.rpage h1{font-size:28px;font-weight:400;margin-bottom:4px}
-.rpage .recent{margin-top:28px}.rpage .recent h2{font-size:18px;font-weight:500;margin-bottom:8px}
-.rpage .recent a{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
-.rpage .recent a small{color:var(--muted);font-size:13px}
-.rlink{display:block;margin-top:14px;text-align:center;color:var(--accent);font-weight:500}
-@media print{.top,.tabbar,footer,.racts,.recent,.rpage .lead{display:none!important}.rpage{padding:0}.rcpt{border:0}body{background:#fff}}
 .back{padding:12px 0;border:0;background:none;color:var(--accent);font-weight:500;cursor:pointer}
 @media (min-width:1000px){
   .cart{position:sticky;top:calc(var(--hh) + 16px);margin-top:16px;align-self:start;max-height:calc(100vh - var(--hh) - 32px);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 3px rgba(34,26,20,.06)}
@@ -763,28 +745,7 @@ if(qv){
 """
 
 # Ordering: shows the built-in demo menu until /api/menu answers with a cafe's live Clover menu (see api/ and README).
-RCPT_JS = r"""
-// One receipt layout for the order page (right after paying) and receipt.html (reopened later, or from a rewards
-// account). r is the shape api/_clover.js shapeReceipt returns; money is in dollars.
-const R$=n=>'$'+Number(n||0).toFixed(2);
-const rEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const rWhen=ms=>ms?new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
-function rcptHtml(r,st){const card=r.paidWith?`${rEsc(r.paidWith.brand?r.paidWith.brand.replace(/_/g,' ').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()):'Card')} ending ${rEsc(r.paidWith.last4)}`:'';
-  return `<div class="rcpt"><div class="rh"><div class="tp"><span>Order</span><span class="no">#${rEsc(r.number||'')}</span></div>
-  <b>Misree Chai ${rEsc(r.storeName||'')}</b>${st?`<span>${rEsc(st.line1+(st.line2?', '+st.line2:''))}</span>`:''}
-  <span>${rEsc(r.pickup&&r.pickup!=='ASAP'?'Pickup '+r.pickup:'Pickup ASAP')}${r.placedAt?' · Placed '+rEsc(rWhen(r.placedAt)):''}</span>${r.name?`<span>For ${rEsc(r.name)}</span>`:''}</div>
-  <ul>${(r.lines||[]).map(l=>`<li><span>${l.qty>1?l.qty+' × ':''}${rEsc(l.name)}</span><span>${R$(l.price)}</span>${l.options&&l.options.length||l.note?`<small>${[...(l.options||[]).map(rEsc),l.note&&('“'+rEsc(l.note)+'”')].filter(Boolean).join(' · ')}</small>`:''}</li>`).join('')}</ul>
-  <div class="sum"><span>Subtotal</span><span>${R$(r.subtotal)}</span>${r.discount>0?`<span>Discount</span><span>−${R$(r.discount)}</span>`:''}${r.fee>0?`<span>Card fee${r.feeRate?' ('+Math.round(r.feeRate*100)+'%)':''}</span><span>${R$(r.fee)}</span>`:''}
-  <span>Tax</span><span>${R$(r.tax)}</span>${r.tip>0?`<span>Tip</span><span>${R$(r.tip)}</span>`:''}<b>${r.demo?'Total':'Total paid'}</b><b>${R$(r.total)}</b>${r.refunded>0?`<span class="rf">Refunded</span><span class="rf">−${R$(r.refunded)}</span>`:''}</div>
-  ${card?`<p class="paid">Paid with ${card}</p>`:''}${st&&st.phone?`<p class="paid">Questions about this order? Call the cafe at ${rEsc(st.phone)}.</p>`:''}</div>`}
-// Receipts kept on this device (newest first), so customers can reopen them without an account.
-const RKEY='misree-receipts';
-const rList=()=>{try{const a=JSON.parse(localStorage.getItem(RKEY)||'[]');return Array.isArray(a)?a:[]}catch{return[]}};
-const rSave=e=>{try{const a=rList().filter(x=>x.id!==e.id);a.unshift(e);localStorage.setItem(RKEY,JSON.stringify(a.slice(0,20)))}catch{}};
-const rUrl=e=>`receipt.html?store=${encodeURIComponent(e.store)}&id=${encodeURIComponent(e.id)}&k=${encodeURIComponent(e.k)}`;
-"""
-
-ORDER_JS = RCPT_JS + r"""
+ORDER_JS = r"""
 const D=JSON.parse(document.getElementById('menu-data').textContent);
 let ITEMS=new Map(D.items.map(i=>[i.id,i]));
 const $=s=>document.querySelector(s);
@@ -945,7 +906,7 @@ const wire=()=>state.cart.map(l=>({itemId:l.id,qty:l.qty,modIds:l.mods.map(m=>m.
 // Clover's exact tax and total for the checkout screen
 async function quote(){const k=JSON.stringify([state.store,wire()]);if(state.qk===k)return;state.qk=k;
   try{const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({store:state.store,lines:wire()})});const q=await r.json();
-    if(!r.ok||q.total==null||state.qk!==k)return;state.qt={k,...q};const el=$('#c-foot .sum');if(el)el.outerHTML=sumHtml(q.subtotal/100,(q.fee||0)/100,q.tax/100,q.total/100,'Tax');
+    if(!r.ok||q.total==null||state.qk!==k)return;const el=$('#c-foot .sum');if(el)el.outerHTML=sumHtml(q.subtotal/100,(q.fee||0)/100,q.tax/100,q.total/100,'Tax');
     const b=$('#c-place');if(b)b.textContent='Place order · '+money(q.total/100);apAmount(q.total)}catch{}}
 // Clover's card fields: the card number goes straight from these frames to Clover, never through our server
 let CL=null;
@@ -975,21 +936,15 @@ function mountApple(p,els,cents){CL.ap=false;const w=$('#ap-wrap');if(!w||!p.app
 function apAmount(cents){if(!CL||!CL.ap||!(cents>0)||CL.apc===cents)return;try{CL.c.updateApplePaymentRequest({amount:cents,countryCode:'US',currencyCode:'USD'});CL.apc=cents}catch(e){console.warn(e)}}
 // the Apple Pay sheet opens inside Clover's frame, so we can't check the form on tap; until the name and pickup time
 // are filled in, a clear cover over the button catches the tap and points at what's missing
-// a real 10-digit US number: an optional leading 1, and area code and exchange that don't start with 0 or 1
-const usPhone=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length===11&&d[0]==='1')d=d.slice(1);return /^[2-9]\d{2}[2-9]\d{6}$/.test(d)?d:null};
-const fmtPhone=d=>`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
-// marks the phone box and says what's wrong; returns false when it isn't a valid number
-const phoneOk=f=>{const p=f.phone,e=$('#ph-err'),ok=!!usPhone(p.value);p.style.borderColor=ok?'':'#b3261e';if(e)e.hidden=ok;return ok};
-const ckReady=()=>{const f=$('#c-form');if(!f||!f.name.value.trim()||!usPhone(f.phone.value))return false;buildSlots();return !needTime()};
+const ckReady=()=>{const f=$('#c-form');if(!f||!f.name.value.trim())return false;buildSlots();return !needTime()};
 function apGate(){const b=$('#ap-block');if(b)b.hidden=ckReady()}
 function ckPrompt(){const f=$('#c-form');if(!f)return;const n=f.name;if(!n.value.trim()){n.focus();n.style.borderColor='#b3261e';payErr('Add your name first, then tap Apple Pay.');return}
-  if(!phoneOk(f)){f.phone.focus();payErr('Add your phone number first, then tap Apple Pay.');return}
   buildSlots();if(needTime()){if(slotList.length)noTime(true);else payErr(state.closed)}}
 // Clover sends the Apple Pay token here; the order then goes through the same path as a card, and the sheet is told
 // whether it worked (Apple gives it about 30 seconds)
 addEventListener('paymentMethod',async ev=>{const d=ev.detail||{},t=d.tokenRecieved||d.tokenReceived||{},f=$('#c-form');let ok=false;
   if(f&&t.id&&ckReady())ok=await placeLive(f,$('#c-place'),{token:t.id,email:d.customerEmail});
-  else payErr(t.id?'Add your name, phone number and pickup time, then try Apple Pay again. You have not been charged.':'Apple Pay did not go through. You have not been charged.');
+  else payErr(t.id?'Add your name and pickup time, then try Apple Pay again. You have not been charged.':'Apple Pay did not go through. You have not been charged.');
   try{CL&&CL.c.updateApplePaymentStatus(ok?'success':'failed')}catch{}});
 // one short line under the card boxes for whichever field Clover says is wrong
 function cardHint(ev){const h=$('#cc-hint');if(!h||!ev)return;const bad=Object.values(ev).find(r=>r&&r.touched&&r.error);h.textContent=bad?bad.error:'';h.hidden=!bad}
@@ -1000,18 +955,11 @@ async function placeLive(f,btn,wallet){
     if(!CL||!live||!live.pay||CL.key!==live.pay.key)throw new Error("The card form didn't load. Please refresh the page and try again.");
     const t=wallet||await CL.c.createToken();const errs=Object.values(t.errors||{}).filter(Boolean);if(errs.length||!t.token)throw new Error(errs[0]||'Please check your card details.');
     const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({store:state.store,lines:wire(),name:f.name.value.trim(),phone:fmtPhone(usPhone(f.phone.value)||''),pickup:pickup(),pickupMin:slot?slot.min:null,pickupDay:slot&&slot.sched?slot.k:0,token:t.token,payKey:CL.key,...(wallet&&{wallet:'apple',email:wallet.email})})});
+      body:JSON.stringify({store:state.store,lines:wire(),name:f.name.value.trim(),phone:f.phone.value.trim(),pickup:pickup(),pickupMin:slot?slot.min:null,pickupDay:slot&&slot.sched?slot.k:0,token:t.token,payKey:CL.key,...(wallet&&{wallet:'apple',email:wallet.email})})});
     const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. You have not been charged.');
     state.no=j.number;state.paid=j.total!=null?j.total/100:null;state.real=true;state.name=f.name.value.trim();
-    state.link=j.receiptLink?{...j.receiptLink,number:j.number,at:Date.now(),total:state.paid}:null;if(state.link)rSave(state.link);state.rc=snap();
     state.time=readyText();state.view='done';render();cart.scrollIntoView({block:'nearest'});return true}
   catch(e){payErr(e.message);btn.disabled=false;btn.textContent=label;return false}}
-// The order as just placed, for the receipt on the "Order placed" screen: Clover's own totals when the checkout
-// quote matches this bag, otherwise the page's estimate. The receipt page later shows what Clover recorded.
-function snap(){const t=totals(),q=state.qt&&state.qt.k===JSON.stringify([state.store,wire()])?state.qt:null;
-  const lines=state.cart.map(l=>({name:l.name||(ITEMS.get(l.id)||{}).name||'Item',qty:l.qty,options:l.names||[],note:l.note||'',price:l.unit*l.qty}));
-  return{storeName:store().name,placedAt:Date.now(),pickup:pickup(),lines,subtotal:q?q.subtotal/100:t.sub,fee:q?(q.fee||0)/100:t.fee,feeRate:feeRate(),
-    tax:q?q.tax/100:t.tax,total:state.real&&state.paid!=null?state.paid:q?q.total/100:t.total,demo:!state.real}}
 function render(){saveBag();
   const t=totals(),body=$('#c-body'),foot=$('#c-foot'),s=store();syncPick();
   document.querySelectorAll('[data-add]').forEach(b=>{const n=state.cart.filter(l=>l.id===b.dataset.add).reduce((a,l)=>a+l.qty,0);const q=b.querySelector('.qtyb');q.hidden=!n;q.textContent=n});
@@ -1019,13 +967,12 @@ function render(){saveBag();
   $('#cb-count').textContent=t.count+(t.count===1?' item':' items');$('#cb-total').textContent=money(t.total);
   const tn=$('#tb-n'),n=state.view==='done'?0:t.count;tn.hidden=!n;tn.textContent=n;
   $('#c-title').textContent=state.view==='checkout'?'Checkout':state.view==='done'?'Order placed':'Your order';
-  if(state.view==='done'){const rc=state.rc;body.innerHTML=`<div class="done"><div class="tick" aria-hidden="true">✓</div><h3>Thanks, ${esc(state.name)}!</h3>
+  if(state.view==='done'){body.innerHTML=`<div class="done"><div class="tick" aria-hidden="true">✓</div><h3>Thanks, ${esc(state.name)}!</h3>
     <p class="muted">Order #${esc(state.no)} for pickup at Misree Chai ${s.name}, ${s.line1}. Ready ${esc(state.time)}.</p>
-    <p class="muted small" style="margin-top:12px">${state.real?"It's been sent to the cafe. Show this receipt or say your order number at the counter.":'This is a demo, so no order was sent and no card was charged.'}</p>
-    ${rc?rcptHtml({...rc,number:state.no,name:state.name},s):''}${state.link?`<a class="rlink" href="${rUrl(state.link)}">Open receipt page to save or print</a>`:''}</div>`;
+    <p class="muted small" style="margin-top:12px">${state.real?`It's been sent to the cafe.${state.paid!=null?' Total charged: '+money(state.paid)+'.':''}`:'This is a demo, so no order was sent and no card was charged.'}</p></div>`;
     foot.innerHTML='<button class="btn block" type="button" id="c-new">Start a new order</button>';
     $('#c-new').onclick=()=>{state.cart=[];state.view='cart';state.real=false;state.qk=null;render();if(cartOpen())closeCart()};return}
-  if(!state.cart.length){body.innerHTML='<p class="empty">Your bag is empty.<br>Tap any item to add it.</p>'+(rList().length?'<a class="rlink" href="receipt.html">See your recent orders</a>':'');foot.innerHTML='';state.view='cart';return}
+  if(!state.cart.length){body.innerHTML='<p class="empty">Your bag is empty.<br>Tap any item to add it.</p>';foot.innerHTML='';state.view='cart';return}
   if(state.view==='checkout'&&(mode==='loading'||mode==='down'))state.view='cart';
   if(state.view!=='checkout')state.ck=null;
   if(state.view==='checkout'){
@@ -1043,20 +990,18 @@ function render(){saveBag();
     body.innerHTML=`<button class="back" type="button" id="c-back">← Back to order</button>
     <p class="muted small" style="margin-bottom:14px">Pickup at <b style="color:var(--ink);font-weight:500">${s.name}</b>, ${s.line1}</p><div id="pt-at"></div>
     <form class="form" id="c-form" novalidate><label class="field">Name<input name="name" autocomplete="given-name" required placeholder="Your name" value="${esc(state.who||'')}"></label>
-    <label class="field">Phone number, in case the cafe needs to reach you<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="(555) 555-0123" value="${esc(state.tel||'')}"></label><p class="err" id="ph-err" hidden role="alert">Enter a 10-digit US phone number.</p>${box}</form>`;
+    <label class="field">Phone, in case the cafe needs to reach you<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123" value="${esc(state.tel||'')}"></label>${box}</form>`;
     foot.innerHTML=sumHtml(t.sub,t.fee,t.tax,t.total,'Est. tax')+`<button class="btn block" type="submit" form="c-form" id="c-place"${live&&!pay?' disabled':''}>Place order · ${money(t.total)}</button>`;
     $('#pt-at').replaceWith(ptEl);noTime(false);
-    $('#c-form').addEventListener('input',e=>{if(e.target.name==='name')state.who=e.target.value;if(e.target.name==='phone'){state.tel=e.target.value;if(usPhone(e.target.value))phoneOk(e.target.form)}});
-    $('#c-form').phone.addEventListener('blur',e=>{if(e.target.value.trim())phoneOk(e.target.form)});
+    $('#c-form').addEventListener('input',e=>{if(e.target.name==='name')state.who=e.target.value;if(e.target.name==='phone')state.tel=e.target.value});
     $('#c-back').onclick=()=>{state.view='cart';render()};
     if(pay)mountCard(pay,Math.round(t.total*100));if(live){state.qk=null;quote()}
     $('#ap-block')&&$('#ap-block').addEventListener('click',ckPrompt);
     if(!body.dataset.apg){body.dataset.apg=1;['input','change','click'].forEach(k=>body.addEventListener(k,()=>setTimeout(apGate)))}
     $('#c-form').addEventListener('submit',e=>{e.preventDefault();const f=e.target,n=f.name;if(!n.value.trim()){n.focus();n.style.borderColor='#b3261e';return}
-      if(!phoneOk(f))return f.phone.focus();
       buildSlots();if(needTime()&&slotList.length)return noTime(true);
       if(pay)return placeLive(f,$('#c-place'));
-      state.name=n.value.trim();state.no=1000+Math.floor(Math.random()*9000);state.link=null;state.rc=snap();state.time=readyText();state.view='done';render();
+      state.name=n.value.trim();state.no=1000+Math.floor(Math.random()*9000);state.time=readyText();state.view='done';render();
       cart.scrollIntoView({block:'nearest'})});return}
   body.innerHTML=state.cart.map((l,i)=>{const it=ITEMS.get(l.id);const extra=[...l.names.map(esc),l.note&&('“'+esc(l.note)+'”')].filter(Boolean).join(' · ');
     return `<div class="cline"><b>${esc(l.name||(it&&it.name)||'Item')}</b><span>${money(l.unit*l.qty)}</span>${extra?`<small>${extra}</small>`:''}${l.needs?`<button class="redo" type="button" data-redo="${i}">Choose options for this cafe</button>`:''}
@@ -1204,7 +1149,7 @@ def build_order():
                               opts=[dict(id=None, name=g, min=mn, max=mx, mods=[dict(id=None, name=o, price=pr) for o, pr in ch]) for g, mn, mx, ch in OPTIONS[ok]]))
             rows += item_row(n, p, im, d, f'data-add="{iid}" aria-label="{esc(n)}, ${p}"', add=True)
         secs += f'<section class="osec" id="o-{c["slug"]}" data-sec><h2>{c["name"]}</h2><div class="ogrid">{rows}</div></section>'
-    stores = [dict(id=L["id"], name=L["name"], line1=L["line1"], line2=L["line2"], tax=L["tax"], lat=L["lat"], lng=L["lng"], phone=L["phone"], hours=HOURS.get(L["id"])) for L in LOCATIONS]
+    stores = [dict(id=L["id"], name=L["name"], line1=L["line1"], tax=L["tax"], lat=L["lat"], lng=L["lng"], phone=L["phone"], hours=HOURS.get(L["id"])) for L in LOCATIONS]
     photos = sorted({t[2] for c in CATS for t in items_of(c) if t[2]})
     data = json.dumps(dict(items=items, stores=stores, photos=photos)).replace("</", "<\\/")
     seg = "".join(f'<button type="button" data-store="{L["id"]}" aria-pressed="false"><b>{L["name"]}</b><span>{L["line1"]}</span></button>' for L in LOCATIONS)
@@ -1233,35 +1178,6 @@ def build_order():
 <script type="application/json" id="menu-data">{data}</script>
 {footer()}'''
     return page("Menu · Misree Chai", "The Misree Chai menu: chai, milk tea, refreshers, shakes, crepes, bowls and bakery. Order online for pickup in Jersey City or Jackson Heights.", body, extra_js=ORDER_JS)
-
-RECEIPT_JS = RCPT_JS + r"""
-const S=JSON.parse(document.getElementById('stores').textContent),q=new URLSearchParams(location.search),box=document.getElementById('rc'),rec=document.getElementById('recent');
-const want={store:q.get('store'),id:q.get('id'),k:q.get('k')};
-function recent(){const a=rList().filter(e=>e.id!==want.id);rec.hidden=!a.length;if(!a.length)return;
-  rec.innerHTML='<h2>'+(want.id?'Your other recent orders':'Your recent orders')+'</h2>'+a.map(e=>{const st=S.find(x=>x.id===e.store)||{};
-    return `<a href="${rUrl(e)}"><span>#${rEsc(e.number||'')} · ${rEsc(st.name||'')}</span><span>${e.total!=null?R$(e.total):''}</span><small>${rEsc(rWhen(e.at))}</small></a>`}).join('')}
-async function show(){
-  if(!want.id){box.innerHTML=rList().length?'':'<p class="muted">Receipts for orders you place on this phone or computer show up here. <a href="order.html">Start an order</a>.</p>';return}
-  box.innerHTML='<p class="muted">Loading your receipt…</p>';
-  try{const r=await fetch('/api/receipt?'+new URLSearchParams(want));const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||"We couldn't load your receipt right now.");
-    const st=S.find(x=>x.id===j.store);document.getElementById('lead').textContent='Order #'+(j.number||'')+(j.refunded>0&&j.refunded>=j.total?' was refunded.':' is paid. Show this at the counter if you need to.');
-    box.innerHTML=rcptHtml(j,st)+`<div class="racts"><button class="btn sec" type="button" id="pr">Save or print</button><a class="btn" href="order.html?store=${encodeURIComponent(j.store)}">Order again</a></div>`;
-    document.getElementById('pr').onclick=()=>print();
-    rSave({...want,number:j.number,at:j.placedAt,total:j.total})}
-  catch(e){box.innerHTML=`<p class="muted">${rEsc(e.message)}</p>`}
-  recent()}
-show();recent();
-"""
-
-def build_receipt():
-    stores = json.dumps([dict(id=L["id"], name=L["name"], line1=L["line1"], line2=L["line2"], phone=L["phone"]) for L in LOCATIONS]).replace("</", "<\\/")
-    body = f'''{header("receipt")}<main><div class="wrap rpage"><h1>Your receipt</h1><p class="muted lead" id="lead">Your order details from Misree Chai.</p>
-<div id="rc"></div><div class="recent" id="recent" hidden></div></div></main>
-<script type="application/json" id="stores">{stores}</script>{footer()}'''
-    html_ = page("Receipt · Misree Chai", "Your Misree Chai order receipt.", body, extra_js=RECEIPT_JS)
-    # receipts are private: keep them out of search results
-    return html_.replace("<head>", '<head><meta name="robots" content="noindex">', 1)
-
 
 def build_visit():
     strip = "".join(f'<img src="{sm(n)}" alt="" loading="lazy" width="520" height="650">' for n in ["cafe-counter", "store-jersey-city", "ferrero-crepe", "loaded-pancakes", "store-jackson-heights"])
@@ -1354,7 +1270,7 @@ def write_ornaments(out):
 
 os.makedirs(OUT, exist_ok=True)
 write_ornaments(OUT)
-for name, fn in [("index.html", build_index), ("menu.html", build_menu_redirect), ("order.html", build_order), ("visit.html", build_visit), ("rewards.html", build_rewards), ("receipt.html", build_receipt)]:
+for name, fn in [("index.html", build_index), ("menu.html", build_menu_redirect), ("order.html", build_order), ("visit.html", build_visit), ("rewards.html", build_rewards)]:
     with open(os.path.join(OUT, name), "w") as fh:
         fh.write(fn())
 print("built", OUT)
