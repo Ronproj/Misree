@@ -5,7 +5,7 @@ Static site for Misree Chai, 789 Newark Ave, Jersey City.
 - `index.html`: home page (hero, most popular, categories, visit)
 - `order.html`: the menu, which you can order from for pickup (live Clover menu when keys are set)
 - `menu.html`: redirects to `order.html` (keeps old links working)
-- `rewards.html`, `visit.html`: rewards program and locations
+- `rewards.html`, `visit.html`: rewards program and locations. Rewards is hidden for now (`SHOW_REWARDS = False` in `tools/build.py`, and `rewards.html` forwards home); set it to `True` and rebuild to bring it back
 - `assets/`: photos and simple photo layout
 
 There is no build step. Deploy the repo root as a static site (Vercel: Framework Preset "Other", no build command, output directory `.`).
