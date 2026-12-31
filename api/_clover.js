@@ -240,8 +240,8 @@ const cardFee = id => CARD_FEE[id] || 0;
 // customers never get an Apple Pay sheet that fails. Card payment is unaffected either way, and the button only
 // shows in Safari on Apple devices with a card in Wallet.
 const APPLE_PAY = {
-  'jersey-city': ['misreee.vercel.app'],
-  'jackson-heights': ['misreee.vercel.app'],
+  'jersey-city': ['misreee.vercel.app', 'misreechai.com'],
+  'jackson-heights': ['misreee.vercel.app', 'misreechai.com'],
 };
 const reqHost = req => String((req && req.headers && (req.headers['x-forwarded-host'] || req.headers.host)) || '')
   .split(',')[0].trim().toLowerCase().replace(/:\d+$/, '');
