@@ -1,0 +1,8 @@
+{
+  "name": "misree-chai-site",
+  "private": true,
+  "description": "Misree Chai website. Static pages plus Vercel functions in api/.",
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}
