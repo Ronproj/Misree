@@ -26,7 +26,8 @@ The `api/` folder holds the server side as Vercel functions, so no secret key ev
 
 - `api/menu.js` (`GET /api/menu?store=jersey-city`): the live menu, including categories, items, and option groups with prices. It answers `{live:false}` until keys are set.
 - `api/quote.js` (`POST /api/quote`): Clover's exact tax and total for a cart.
-- `api/order.js` (`POST /api/order`): creates the order in Clover, charges the card against it, then prints the ticket. If the card is declined, the order is deleted, so staff never see an unpaid order.
+- `api/order.js` (`POST /api/order`): creates the order in Clover, charges the card against it, then prints the ticket. If the card is declined, the order is deleted, so staff never see an unpaid order. The answer includes `receiptLink: {store, id, k}`.
+- `api/receipt.js` (`GET /api/receipt?store=&id=&k=`): one paid order's receipt, read back from Clover. `k` is a signature (HMAC of the store and order id, keyed by `RECEIPT_SECRET` or else the store's API token), so receipts can't be opened by guessing order ids. `receipt.html` shows it, and the browser keeps the customer's last 20 receipt links so they can reopen them from the page (no account needed). A rewards account can store the same links.
 
 Set these in Vercel under Project → Settings → Environment Variables, then redeploy:
 
@@ -38,6 +39,7 @@ Set these in Vercel under Project → Settings → Environment Variables, then r
 | `CLOVER_JC_ECOM_PUBLIC_KEY` | Jersey City Ecommerce public key (card fields) |
 | `CLOVER_JC_ECOM_PRIVATE_KEY` | Jersey City Ecommerce private key (charges) |
 | `CLOVER_JH_…` | The same four for Jackson Heights (merchant ID `T7P8GJV5QCR61` in production) |
+| `RECEIPT_SECRET` | Optional. Signs receipt links; without it the store's API token is used (rotating the token retires old receipt links) |
 | `CLOVER_ORDER_TYPE_ID` | Optional. A Clover order type such as "Online pickup" to tag web orders |
 
 Only one cafe needs keys to go live. A cafe without keys keeps showing the demo menu. If a cafe has keys but its menu can't be loaded, the page says to call the cafe instead.
