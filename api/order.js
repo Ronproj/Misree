@@ -23,6 +23,7 @@ module.exports = async (req, res) => {
   try {
     const menu = await C.loadMenu(s);
     if (C.soldOut(menu, body.lines).length || C.nameOptions(menu, cart.orderCart).length) return C.send(res, 409, { error: 'Something in your bag just sold out. Please refresh the page to see what is available. You have not been charged.' });
+    C.evenCart(menu, cart.orderCart, s.id);
   } catch (e) { return C.fail(res, e, "We couldn't reach the cafe. You have not been charged. Please try again."); }
 
   let order;
