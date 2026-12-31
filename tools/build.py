@@ -25,6 +25,9 @@ for L in LOCATIONS:
     L["dir"] = f"https://www.google.com/maps/dir/?api=1&destination={quote_plus(L['query'])}"
 DOORDASH = "https://www.doordash.com/store/misree-chai-jersey-city-33169529/"
 UBER = "https://www.ubereats.com/store/misree-chai/WD4OQXx5XaaWosChalkFYA"
+# Rewards is hidden until the phone-number sign-up launches (planned end of January 2027).
+# Set this to True and rebuild to bring back the nav tab, phone tab, footer link, home page line and rewards.html.
+SHOW_REWARDS = False
 INSTA = "https://www.instagram.com/misreechai/"
 # Set these to the Misree Chai app's store links once known.
 APP_STORE = None
@@ -1025,6 +1028,8 @@ ICONS = {
 PIN = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS["visit"] + '</svg>'
 NAV = [("home", "Home", "index.html"), ("order", "Menu", "order.html"),
        ("rewards", "Rewards", "rewards.html"), ("visit", "Visit", "visit.html")]
+if not SHOW_REWARDS:
+    NAV = [n for n in NAV if n[0] != "rewards"]
 
 def header(current="home", over=False):
     cur = lambda k: ' aria-current="page"' if k == current else ""
@@ -1038,7 +1043,7 @@ def header(current="home", over=False):
 
 def footer():
     return (f'<footer><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark-light.png" alt="Misree Chai" width="404" height="219" loading="lazy"></a>'
-            f'<nav aria-label="More"><a href="order.html">Menu &amp; order</a><a href="rewards.html">Rewards</a><a href="visit.html">Visit</a>'
+            f'<nav aria-label="More"><a href="order.html">Menu &amp; order</a>{'<a href="rewards.html">Rewards</a>' if SHOW_REWARDS else ''}<a href="visit.html">Visit</a>'
             f'<a href="{INSTA}" target="_blank" rel="noopener">Instagram</a><a href="{DOORDASH}" target="_blank" rel="noopener">DoorDash</a><a href="{UBER}" target="_blank" rel="noopener">Uber Eats</a></nav>'
             f'<p>Jersey City &amp; Jackson Heights. Prices are from the cafe\'s in-store menu and may change. Photos are styled representations.</p>'
             f'<p class="by">Website by <a href="https://webrsites.net" target="_blank" rel="noopener">Webr Sites</a></p></div></footer>')
@@ -1079,7 +1084,7 @@ def build_index():
 <p>Made fresh at both cafes, for here or to go.</p>
 <div class="tiles">{tiles}</div></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="promo"><div><h2>Skip the line</h2>
-<p>Order ahead for pickup, or join our <a href="rewards.html">Rewards Program</a> to earn on every visit.</p></div><a class="btn" href="order.html">Start an order</a></div></div></section>
+<p>{'Order ahead for pickup, or join our <a href="rewards.html">Rewards Program</a> to earn on every visit.' if SHOW_REWARDS else 'Order ahead online and pick it up at either cafe.'}</p></div><a class="btn" href="order.html">Start an order</a></div></div></section>
 <section class="sec-pad" style="padding-top:0"><div class="wrap"><div class="panel"><div class="shead"><h2>Visit us</h2><a href="visit.html">Map</a></div>{loc_plain()}</div></div></section>
 </main>{footer()}'''
     return page("Misree Chai", "Misree Chai: chai, kulfi milk tea, crepes and bowls in Jersey City and Jackson Heights. Order online for pickup.", body, True)
@@ -1161,6 +1166,10 @@ def build_visit():
 
 
 def build_rewards():
+    if not SHOW_REWARDS:
+        return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Misree Chai</title><meta name="robots" content="noindex">'
+                '<meta http-equiv="refresh" content="0;url=index.html"><script>location.replace("index.html")</script></head>'
+                '<body><a href="index.html">Misree Chai home</a></body></html>')
     steps = [("1", "Get the app", "Download the Misree Chai app and create your free account."),
              ("2", "Order or check in", "Order ahead in the app, or show it at the counter when you pay."),
              ("3", "Earn rewards", "Every visit counts toward rewards you can use at either cafe.")]
