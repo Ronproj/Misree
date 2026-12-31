@@ -990,7 +990,7 @@ function render(){saveBag();
     body.innerHTML=`<button class="back" type="button" id="c-back">← Back to order</button>
     <p class="muted small" style="margin-bottom:14px">Pickup at <b style="color:var(--ink);font-weight:500">${s.name}</b>, ${s.line1}</p><div id="pt-at"></div>
     <form class="form" id="c-form" novalidate><label class="field">Name<input name="name" autocomplete="given-name" required placeholder="Your name" value="${esc(state.who||'')}"></label>
-    <label class="field">Phone, in case the cafe needs to reach you<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123" value="${esc(state.tel||'')}"></label>${box}</form>`;
+    <label class="field">Phone, to earn Misree Rewards points and in case the cafe needs to reach you<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123" value="${esc(state.tel||'')}"></label>${box}</form>`;
     foot.innerHTML=sumHtml(t.sub,t.fee,t.tax,t.total,'Est. tax')+`<button class="btn block" type="submit" form="c-form" id="c-place"${live&&!pay?' disabled':''}>Place order · ${money(t.total)}</button>`;
     $('#pt-at').replaceWith(ptEl);noTime(false);
     $('#c-form').addEventListener('input',e=>{if(e.target.name==='name')state.who=e.target.value;if(e.target.name==='phone')state.tel=e.target.value});
@@ -1261,6 +1261,13 @@ RW_CSS = """
 .rhist .x{text-decoration:line-through;opacity:.6}
 .rnote{background:var(--soft);border-radius:var(--r-sm);padding:12px 14px;font-size:14px;margin-top:12px}
 .bday{display:flex;gap:8px;margin-top:10px}.bday select{flex:1}
+.rcpt{border-top:1px solid var(--line);padding:4px 0}
+.rcpt:first-child{border-top:0}
+.rcpt summary{display:flex;justify-content:space-between;gap:12px;padding:10px 0;cursor:pointer;font-size:15px;list-style:none}
+.rcpt summary::-webkit-details-marker{display:none}
+.rcpt ul{list-style:none;margin:0 0 8px;padding:0}
+.rcpt li,.rrow{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0}
+.rrow.tot{font-weight:500;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
 /* register page */
 .st{max-width:760px}
 .st .srow{display:flex;gap:8px;flex-wrap:wrap}.st .srow>*{flex:1;min-width:140px}
@@ -1325,10 +1332,22 @@ function draw(m){
     <div class="panel"><h2>Your rewards</h2>${rewards(m.rewards,m.points)}<p class="rnote">To use a reward, ask the cashier when you order. It works at both cafes.</p></div>
     <div class="panel"><h2>Your level</h2><p class="lead">${m.next?`Earn ${m.next.need} more points by this time next year to reach ${rwEsc(m.next.name)}.`:'You are at our top level. Thank you!'}${m.expiresOn?` Your points expire on ${rwDate(m.expiresOn+'T12:00')} unless you visit before then.`:''}</p>${levels(m)}
     ${b.set?'':`<form class="bday" id="bd"><select name="m" aria-label="Birthday month"><option value="">Month</option>${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((x,i)=>`<option value="${String(i+1).padStart(2,'0')}">${x}</option>`).join('')}</select><select name="d" aria-label="Birthday day"><option value="">Day</option>${Array.from({length:31},(_,i)=>`<option>${String(i+1).padStart(2,'0')}</option>`).join('')}</select><button class="btn sec">Save birthday</button></form><p class="fine">Add your birthday for a free treat. You can set it once.</p><p class="err"></p>`}</div>
-    <div class="panel"><h2>History</h2>${rwHistory(m.history)}<p style="margin-top:12px"><button class="link" id="out">Sign out</button></p></div>`;
+    <div class="panel"><h2>Your orders</h2><div id="ords"><p class="muted small">Loading…</p></div></div>
+    <div class="panel"><h2>Points history</h2>${rwHistory(m.history)}<p style="margin-top:12px"><button class="link" id="out">Sign out</button></p></div>`;
+    loadOrders();
     const bd=rw$('#bd');if(bd)bd.onsubmit=async e=>{e.preventDefault();if(!bd.m.value||!bd.d.value)return err('Pick the month and day.');try{draw(await rwApi('profile',{birthday:bd.m.value+'-'+bd.d.value}))}catch(x){err(x.message)}};
     rw$('#out').onclick=async()=>{await rwApi('logout',{}).catch(()=>{});st={step:'phone',phone:''};draw()}}
 }
+const $m=n=>'$'+Number(n||0).toFixed(2);
+function receipt(o){const row=(l,v)=>v?`<div class="rrow"><span>${l}</span><span>${v<0?'-':''}${$m(Math.abs(v))}</span></div>`:'';
+  return `<details class="rcpt"><summary><span><b>${rwEsc(o.storeName)}</b> · ${o.channel==='in-store'?'In store':'Online pickup'}${o.number?' #'+rwEsc(o.number):''}<br><span class="muted">${new Date(o.placedAt).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}</span></span><span>${$m(o.total)}</span></summary>
+  <ul>${o.lines.map(l=>`<li><span>${l.qty>1?l.qty+' × ':''}${rwEsc(l.name)}${l.options.length?`<br><span class="muted">${rwEsc(l.options.join(', '))}</span>`:''}</span><span>${$m(l.price)}</span></li>`).join('')}</ul>
+  ${row('Subtotal',o.subtotal)}${row('Discount',-o.discount)}${row('Card fee',o.fee)}${row('Tax',o.tax)}${row('Tip',o.tip)}<div class="rrow tot"><span>Total</span><span>${$m(o.total)}</span></div>
+  ${o.paidWith&&o.paidWith.last4?`<p class="muted small">Paid with ${rwEsc(o.paidWith.brand||'card')} ending ${rwEsc(o.paidWith.last4)}</p>`:''}${o.link&&/^receipt\.html\?/.test(o.link)?`<p><a class="link" href="${rwEsc(o.link)}">Open full receipt</a></p>`:''}</details>`}
+let before=0;
+async function loadOrders(more){const el=rw$('#ords');if(!el)return;try{const r=await rwApi('orders',{before});const h=r.orders.map(receipt).join('');
+  if(!more)el.innerHTML=h||'<p class="muted small">Online orders show up here, with in-store visits the cashier adds to your account.</p>';else{el.querySelector('#more')?.remove();el.insertAdjacentHTML('beforeend',h)}
+  if(r.more){before=r.orders[r.orders.length-1].id;el.insertAdjacentHTML('beforeend','<button class="link" id="more">Show older orders</button>');rw$('#more').onclick=()=>loadOrders(1)}}catch(x){el.innerHTML='<p class="muted small">Your orders couldn\'t be loaded.</p>'}}
 Promise.all([rwApi('config').catch(()=>null),rwApi('me').catch(e=>e)]).then(([p,m])=>{prog=p;
   if(m instanceof Error){if(m.status!==401&&!p){box.innerHTML='<div class="panel"><h2>Rewards are coming soon</h2><p class="lead">Ask at the counter to find out more.</p></div>';return}draw()}else{st.step='in';draw(m)}})})();
 """

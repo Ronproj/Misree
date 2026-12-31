@@ -63,6 +63,10 @@ create table if not exists rw_ledger (
   created_at timestamptz not null default now());
 create index if not exists rw_ledger_customer on rw_ledger(customer_id, created_at desc);
 create index if not exists rw_ledger_time on rw_ledger(created_at desc);
+create table if not exists rw_receipts (
+  id bigserial primary key, customer_id bigint references rw_customers(id) on delete set null, store text not null,
+  order_id text not null, receipt jsonb not null, created_at timestamptz not null default now(), unique (store, order_id));
+create index if not exists rw_receipts_customer on rw_receipts(customer_id, created_at desc);
 create table if not exists rw_limits (key text not null, at timestamptz not null default now());
 create index if not exists rw_limits_key on rw_limits(key, at);`;
 

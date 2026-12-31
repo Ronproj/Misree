@@ -37,6 +37,14 @@ const customer = {
 
   async me({ p, c }) { return mine(p, needMember(c)); },
 
+  // Past orders (online, and in-store sales staff added), newest first.
+  async orders({ p, c, body }) {
+    needMember(c);
+    const before = Number(body.before) || 0;
+    const { rows } = await p.query(`select id, receipt from rw_receipts where customer_id=$1 and ($2 = 0 or id < $2) order by id desc limit 20`, [c.id, before]);
+    return { orders: rows.map(r => ({ id: Number(r.id), ...r.receipt })), more: rows.length === 20 };
+  },
+
   // Name any time; birthday once (month and day), so the birthday treat can't be moved around.
   async profile({ body, p, c }) {
     needMember(c);
@@ -89,7 +97,10 @@ const staff = {
     if (Date.now() - o.createdTime > R.PROGRAM.saleWindowHours * 3600e3) throw R.httpError(409, `Sales can only be added within ${R.PROGRAM.saleWindowHours} hours.`);
     const dollars = spend(o);
     if (dollars > R.PROGRAM.maxSaleDollars && s.role !== 'owner') throw R.httpError(409, `Sales over $${R.PROGRAM.maxSaleDollars} need the owner.`);
-    return addPoints(p, c, { store, dollars, ref: `clover:${store}:${id}`, s, note: `Visit at ${STORE_NAMES[store]}` });
+    const r = await addPoints(p, c, { store, dollars, ref: `clover:${store}:${id}`, s, note: `Visit at ${STORE_NAMES[store]}` });
+    const rc = await snapshot(store, id);
+    if (rc) await saveReceipt(p, c.id, store, id, { ...rc, channel: 'in-store' });
+    return r;
   },
 
   // Use points (or the birthday treat). Staff then add the matching discount in Clover.
@@ -235,7 +246,7 @@ module.exports = async (req, res) => {
   const a = String((req.query && req.query.a) || new URL(req.url, 'http://x').searchParams.get('a') || '');
   try {
     if (a === 'config') return C.send(res, 200, publicProgram(), 'public, max-age=300');
-    if (req.method !== 'POST' && a !== 'me') return C.send(res, 405, { error: 'Use POST.' });
+    if (req.method !== 'POST' && a !== 'me' && a !== 'orders') return C.send(res, 405, { error: 'Use POST.' });
     const body = req.method === 'POST' ? await C.readJson(req) : {};
     const p = await R.db(), ip = ipOf(req);
     const ctx = { req, res, body, p, ip };
@@ -255,16 +266,43 @@ module.exports = async (req, res) => {
   }
 };
 module.exports.addPoints = addPoints;
-// Online orders: give a signed-in member their points once the card is charged. Never throws.
-module.exports.earnOnline = async (req, store, orderId) => {
+// ---- Receipts: the receipt thread's builder in api/_clover.js (C.loadReceipt / C.receiptKey) makes them, in one format
+// for the confirmation page and the member's order history. We keep a copy per member, so history loads without Clover.
+async function snapshot(store, orderId) {
+  if (typeof C.loadReceipt !== 'function') return null;
+  const s = C.storeConfig(store);
+  const r = await C.loadReceipt(s, orderId).catch(e => { console.error('receipt load failed', store, orderId, e.message); return null; });
+  if (r && typeof C.receiptKey === 'function') r.link = `receipt.html?store=${encodeURIComponent(store)}&id=${encodeURIComponent(orderId)}&k=${C.receiptKey(s, orderId)}`;
+  return r;
+}
+async function saveReceipt(p, customerId, store, orderId, receipt) {
+  await p.query(`insert into rw_receipts(customer_id, store, order_id, receipt) values ($1,$2,$3,$4)
+    on conflict (store, order_id) do update set customer_id = coalesce(rw_receipts.customer_id, excluded.customer_id)`, [customerId, store, orderId, receipt]);
+}
+
+// After an online order is paid: give the points to the member for the phone number at checkout (or the signed-in
+// member), and keep the receipt in their order history. A number we haven't seen becomes a new account with the order's
+// name. Signing in to see points and receipts still needs the texted code. Never throws: the order is already paid.
+module.exports.afterOrder = async (req, store, orderId, { name, phone, channel = 'online' } = {}) => {
   try {
-    if (!(process.env.DATABASE_URL || process.env.POSTGRES_URL) || !R.tokenOf(req)) return null;
+    if (!(process.env.DATABASE_URL || process.env.POSTGRES_URL)) return null;
     const p = await R.db();
-    const c = await R.customerOf(p, req);
+    let c = await R.customerOf(p, req), isNew = false;
+    if (!c && phone) {
+      let e164; try { e164 = R.phoneE164(phone); } catch { e164 = null; }
+      if (e164) {
+        const ins = await p.query(`insert into rw_customers(phone, name) values ($1,$2) on conflict (phone) do nothing returning *`, [e164, cleanName(name)]);
+        c = ins.rows[0] || (await p.query('select * from rw_customers where phone=$1', [e164])).rows[0];
+        isNew = !!ins.rows[0];
+        if (isNew && R.PROGRAM.welcomePoints > 0) await p.query(`insert into rw_ledger(customer_id, points, kind, note) values ($1,$2,'bonus','Welcome bonus')`, [c.id, R.PROGRAM.welcomePoints]);
+        if (!isNew && !c.name && cleanName(name)) await p.query('update rw_customers set name=$1 where id=$2', [cleanName(name), c.id]);
+      }
+    }
     if (!c) return null;
     const o = await C.rest(C.storeConfig(store), `/orders/${orderId}?expand=payments`);
     const r = await addPoints(p, c, { store, dollars: spend(o), ref: `clover:${store}:${orderId}`, note: `Online order, ${STORE_NAMES[store]}` });
-    return { points: r.points, balance: r.member.points };
-  } catch (e) { console.error('ALERT rewards points not added for online order', store, orderId, e.message); return null; }
+    const rc = await snapshot(store, orderId);
+    if (rc) await saveReceipt(p, c.id, store, orderId, { ...rc, channel });
+    return { points: r.points, balance: r.member.points, isNew, phone: R.pretty(c.phone) };
+  } catch (e) { console.error('ALERT rewards not saved for online order', store, orderId, e.message); return null; }
 };
-module.exports.STORE_NAMES = STORE_NAMES;
