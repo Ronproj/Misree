@@ -213,6 +213,35 @@ function nameOptions(menu, orderCart) {
   return gone;
 }
 
+// The cafes' Clover prices carry a 4% card markup (a $3.00 chai is stored as $3.12). Online, show and charge the
+// menu-board price instead: take the 4% off and round to the nearest 25 cents. A price that is already a whole
+// quarter (such as $13.00) was entered without the markup and stays as it is.
+const MARKUP = 1.04;
+function evenCents(p) {
+  if (!(p > 0) || p % 25 === 0) return p || 0;
+  return Math.max(25, Math.round(p / MARKUP / 25) * 25);
+}
+// The menu as the customer sees it, with even prices. loadMenu keeps Clover's own prices for building orders.
+function evenMenu(menu) {
+  return { categories: menu.categories.map(c => ({ ...c, items: c.items.map(i => ({
+    ...i, price: evenCents(i.price), opts: i.opts.map(g => ({ ...g, mods: g.mods.map(m => ({ ...m, price: evenCents(m.price) })) })),
+  })) })) };
+}
+// Give each line a discount that brings Clover's price down to the even price shown on the page, so the bag,
+// the checkout total, the card charge and the Clover ticket all agree.
+function evenCart(menu, orderCart) {
+  const items = new Map(menu.categories.flatMap(c => c.items.map(i => [i.id, i])));
+  for (const line of orderCart.lineItems) {
+    const it = items.get(line.item.id);
+    if (!it) continue;
+    const mods = (line.modifications || []).map(m => it.opts.flatMap(g => g.mods).find(o => o.id === m.modifier.id)).filter(Boolean);
+    const raw = it.price + mods.reduce((a, m) => a + m.price, 0);
+    const even = evenCents(it.price) + mods.reduce((a, m) => a + evenCents(m.price), 0);
+    if (even < raw) line.discounts = [{ name: 'Online menu price', amount: even - raw }];
+  }
+  return orderCart;
+}
+
 function send(res, status, data, cache) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json');
@@ -231,4 +260,4 @@ function fail(res, err, msg) {
   send(res, err instanceof CloverError ? 502 : 400, { error: err instanceof CloverError ? msg : (err && err.message) || msg });
 }
 
-module.exports = { orderNumber, loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, isPaid, soldOut, nameOptions, send, readJson, fail };
+module.exports = { orderNumber, loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, isPaid, soldOut, nameOptions, evenCents, evenMenu, evenCart, send, readJson, fail };
