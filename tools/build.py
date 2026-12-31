@@ -397,6 +397,12 @@ select:focus,input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 .ccf.bad{border-color:#b3261e}
 .ccf iframe{display:block;width:100%!important;height:46px!important;border:0}
 .payc .hint{margin-top:-6px;font-size:13px;color:#b3261e}
+.apw{position:relative;height:48px}
+.apw .apb{height:48px}
+.apw .apb iframe{width:100%!important;height:48px!important}
+.apw .apblock{position:absolute;inset:0;width:100%;background:transparent;border:0;cursor:pointer}
+.payor{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.payor:before,.payor:after{content:"";flex:1;border-top:1px solid var(--line)}
 .payc .clover-footer{display:flex!important;align-items:center;justify-content:space-between;gap:8px;padding:0!important;background:none!important;border-radius:0!important;text-align:left!important}
 .payc .clover-footer *{font-family:inherit!important;font-size:12px!important;font-weight:400!important;color:var(--muted)!important}
 .payc .clover-secure-payments{display:inline-flex!important;align-items:center;gap:4px;line-height:1!important}
@@ -898,11 +904,11 @@ const wire=()=>state.cart.map(l=>({itemId:l.id,qty:l.qty,modIds:l.mods.map(m=>m.
 async function quote(){const k=JSON.stringify([state.store,wire()]);if(state.qk===k)return;state.qk=k;
   try{const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({store:state.store,lines:wire()})});const q=await r.json();
     if(!r.ok||q.total==null||state.qk!==k)return;const el=$('#c-foot .sum');if(el)el.outerHTML=sumHtml(q.subtotal/100,(q.fee||0)/100,q.tax/100,q.total/100,'Tax');
-    const b=$('#c-place');if(b)b.textContent='Place order · '+money(q.total/100)}catch{}}
+    const b=$('#c-place');if(b)b.textContent='Place order · '+money(q.total/100);apAmount(q.total)}catch{}}
 // Clover's card fields: the card number goes straight from these frames to Clover, never through our server
 let CL=null;
 const loadSdk=src=>new Promise((ok,no)=>{if(window.Clover)return ok();const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.append(t)});
-async function mountCard(p){try{await loadSdk(p.sdk);if(!CL||CL.key!==p.key)CL={key:p.key,c:new Clover(p.key,{merchantId:p.merchantId})};
+async function mountCard(p,cents){try{await loadSdk(p.sdk);if(!CL||CL.key!==p.key)CL={key:p.key,c:new Clover(p.key,{merchantId:p.merchantId})};
     const els=CL.c.elements(),F='Jost, -apple-system, "Segoe UI", Roboto, sans-serif';
     // the frames are Clover's; these styles make their inputs sit flush inside our boxes and drop Clover's own labels
     const st={body:{margin:'0',padding:'0',fontFamily:F,fontSize:'16px',color:'#221a14',background:'transparent'},
@@ -914,22 +920,43 @@ async function mountCard(p){try{await loadSdk(p.sdk);if(!CL||CL.key!==p.key)CL={
       el.addEventListener('blur',ev=>{box.classList.remove('focus');const r=ev&&ev[t]||{};box.classList.toggle('bad',!!(r.touched&&r.error));cardHint(ev)});
       el.addEventListener('change',ev=>{const r=ev&&ev[t]||{};if(!r.error)box.classList.remove('bad');cardHint(ev)})})
     // Clover adds its "Secure payments" footer to the end of the page; keep it, but inside the payment box
-    const mv=()=>{const f=document.querySelector('body>.clover-footer'),c=$('.payc');if(f&&c)c.append(f);return !!f};if(!mv())setTimeout(mv,800)}
+    const mv=()=>{const f=document.querySelector('body>.clover-footer'),c=$('.payc');if(f&&c)c.append(f);return !!f};if(!mv())setTimeout(mv,800);
+    mountApple(p,els,cents)}
   catch{payErr("The card form didn't load. Please refresh the page and try again.")}}
+// Apple Pay: Clover's own button, shown only when api/_clover.js APPLE_PAY is on for this cafe (its domain is
+// verified in Clover) and this is Safari on a device with Apple Pay. Card payment below it always stays.
+const canApple=()=>{try{return !!(window.ApplePaySession&&ApplePaySession.canMakePayments())}catch{return false}};
+function mountApple(p,els,cents){CL.ap=false;const w=$('#ap-wrap');if(!w||!p.applePay||!canApple()||!(cents>0))return;
+  try{const req=CL.c.createApplePaymentRequest({amount:cents,countryCode:'US',currencyCode:'USD'});
+    els.create('PAYMENT_REQUEST_BUTTON_APPLE_PAY',{applePaymentRequest:req,sessionIdentifier:p.merchantId}).mount('#ap-btn');
+    CL.ap=true;CL.apc=cents;w.hidden=false;$('#ap-or').hidden=false;apGate()}catch(e){console.warn('Apple Pay unavailable',e)}}
+function apAmount(cents){if(!CL||!CL.ap||!(cents>0)||CL.apc===cents)return;try{CL.c.updateApplePaymentRequest({amount:cents,countryCode:'US',currencyCode:'USD'});CL.apc=cents}catch(e){console.warn(e)}}
+// the Apple Pay sheet opens inside Clover's frame, so we can't check the form on tap; until the name and pickup time
+// are filled in, a clear cover over the button catches the tap and points at what's missing
+const ckReady=()=>{const f=$('#c-form');if(!f||!f.name.value.trim())return false;buildSlots();return !needTime()};
+function apGate(){const b=$('#ap-block');if(b)b.hidden=ckReady()}
+function ckPrompt(){const f=$('#c-form');if(!f)return;const n=f.name;if(!n.value.trim()){n.focus();n.style.borderColor='#b3261e';payErr('Add your name first, then tap Apple Pay.');return}
+  buildSlots();if(needTime()){if(slotList.length)noTime(true);else payErr(state.closed)}}
+// Clover sends the Apple Pay token here; the order then goes through the same path as a card, and the sheet is told
+// whether it worked (Apple gives it about 30 seconds)
+addEventListener('paymentMethod',async ev=>{const d=ev.detail||{},t=d.tokenRecieved||d.tokenReceived||{},f=$('#c-form');let ok=false;
+  if(f&&t.id&&ckReady())ok=await placeLive(f,$('#c-place'),{token:t.id,email:d.customerEmail});
+  else payErr(t.id?'Add your name and pickup time, then try Apple Pay again. You have not been charged.':'Apple Pay did not go through. You have not been charged.');
+  try{CL&&CL.c.updateApplePaymentStatus(ok?'success':'failed')}catch{}});
 // one short line under the card boxes for whichever field Clover says is wrong
 function cardHint(ev){const h=$('#cc-hint');if(!h||!ev)return;const bad=Object.values(ev).find(r=>r&&r.touched&&r.error);h.textContent=bad?bad.error:'';h.hidden=!bad}
 const payErr=m=>{const e=$('#cc-err');if(e){e.textContent=m;e.hidden=!m;if(m)e.scrollIntoView({block:'nearest'})}};
-async function placeLive(f,btn){
+async function placeLive(f,btn,wallet){
   const label=btn.textContent;btn.disabled=true;btn.textContent='Placing order…';payErr('');
   try{buildSlots();if(needTime())throw new Error(slotList.length?'Choose a pickup time first.':state.closed);
     if(!CL||!live||!live.pay||CL.key!==live.pay.key)throw new Error("The card form didn't load. Please refresh the page and try again.");
-    const t=await CL.c.createToken();const errs=Object.values(t.errors||{}).filter(Boolean);if(errs.length||!t.token)throw new Error(errs[0]||'Please check your card details.');
+    const t=wallet||await CL.c.createToken();const errs=Object.values(t.errors||{}).filter(Boolean);if(errs.length||!t.token)throw new Error(errs[0]||'Please check your card details.');
     const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({store:state.store,lines:wire(),name:f.name.value.trim(),phone:f.phone.value.trim(),pickup:pickup(),pickupMin:slot?slot.min:null,pickupDay:slot&&slot.sched?slot.k:0,token:t.token,payKey:CL.key})});
+      body:JSON.stringify({store:state.store,lines:wire(),name:f.name.value.trim(),phone:f.phone.value.trim(),pickup:pickup(),pickupMin:slot?slot.min:null,pickupDay:slot&&slot.sched?slot.k:0,token:t.token,payKey:CL.key,...(wallet&&{wallet:'apple',email:wallet.email})})});
     const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. You have not been charged.');
     state.no=j.number;state.paid=j.total!=null?j.total/100:null;state.real=true;state.name=f.name.value.trim();
-    state.time=readyText();state.view='done';render();cart.scrollIntoView({block:'nearest'})}
-  catch(e){payErr(e.message);btn.disabled=false;btn.textContent=label}}
+    state.time=readyText();state.view='done';render();cart.scrollIntoView({block:'nearest'});return true}
+  catch(e){payErr(e.message);btn.disabled=false;btn.textContent=label;return false}}
 function render(){saveBag();
   const t=totals(),body=$('#c-body'),foot=$('#c-foot'),s=store();syncPick();
   document.querySelectorAll('[data-add]').forEach(b=>{const n=state.cart.filter(l=>l.id===b.dataset.add).reduce((a,l)=>a+l.qty,0);const q=b.querySelector('.qtyb');q.hidden=!n;q.textContent=n});
@@ -950,6 +977,8 @@ function render(){saveBag();
     // render() also runs every minute and on each time choice: leave the open form alone, or the name and card boxes would empty
     const ck=JSON.stringify([state.store,mode,!!pay,state.cart.map(l=>[l.key,l.qty])]);if(state.ck===ck&&$('#c-form'))return;state.ck=ck;
     const box=pay?`<div class="payc"><div class="hd">Payment</div>
+      <div class="apw" id="ap-wrap" hidden><div class="apb" id="ap-btn"></div><button type="button" class="apblock" id="ap-block" aria-label="Pay with Apple Pay"></button></div>
+      <p class="payor" id="ap-or" hidden>or pay with card</p>
       <label class="field">Card number<div class="ccf" id="cc-num"></div></label>
       <div class="rowx"><label class="field">Expiry<div class="ccf" id="cc-date"></div></label><label class="field">CVV<div class="ccf" id="cc-cvv"></div></label><label class="field">ZIP<div class="ccf" id="cc-zip"></div></label></div>
       <p class="hint" id="cc-hint" hidden></p><p class="err" id="cc-err" hidden role="alert"></p></div>`
@@ -963,7 +992,9 @@ function render(){saveBag();
     $('#pt-at').replaceWith(ptEl);noTime(false);
     $('#c-form').addEventListener('input',e=>{if(e.target.name==='name')state.who=e.target.value;if(e.target.name==='phone')state.tel=e.target.value});
     $('#c-back').onclick=()=>{state.view='cart';render()};
-    if(pay)mountCard(pay);if(live){state.qk=null;quote()}
+    if(pay)mountCard(pay,Math.round(t.total*100));if(live){state.qk=null;quote()}
+    $('#ap-block')&&$('#ap-block').addEventListener('click',ckPrompt);
+    if(!body.dataset.apg){body.dataset.apg=1;['input','change','click'].forEach(k=>body.addEventListener(k,()=>setTimeout(apGate)))}
     $('#c-form').addEventListener('submit',e=>{e.preventDefault();const f=e.target,n=f.name;if(!n.value.trim()){n.focus();n.style.borderColor='#b3261e';return}
       buildSlots();if(needTime()&&slotList.length)return noTime(true);
       if(pay)return placeLive(f,$('#c-place'));
