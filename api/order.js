@@ -14,7 +14,7 @@ module.exports = async (req, res) => {
     cart = C.buildCart(body, number);
     if (!cart.name) throw new Error('Please add your name for the order.');
     if (typeof body.token !== 'string' || !/^clv_/.test(body.token)) throw new Error('Please enter your card details.');
-    if (body.wallet === 'apple' && !C.applePay(s.id)) throw new Error("Apple Pay isn't switched on for this cafe yet. Please pay by card.");
+    if (body.wallet === 'apple' && !C.applePay(s.id, req)) throw new Error("Apple Pay isn't switched on for this cafe yet. Please pay by card.");
   } catch (e) { return C.fail(res, e, 'Something in your order is not valid.'); }
   // A card token only works with the keys of the cafe whose card boxes made it. If the page made it with another
   // cafe's (or an old) public key, stop now, before an order is created, instead of failing at the charge.
