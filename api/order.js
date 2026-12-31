@@ -15,6 +15,12 @@ module.exports = async (req, res) => {
     if (!cart.name) throw new Error('Please add your name for the order.');
     if (typeof body.token !== 'string' || !/^clv_/.test(body.token)) throw new Error('Please enter your card details.');
   } catch (e) { return C.fail(res, e, 'Something in your order is not valid.'); }
+  // A card token only works with the keys of the cafe whose card boxes made it. If the page made it with another
+  // cafe's (or an old) public key, stop now, before an order is created, instead of failing at the charge.
+  if (body.payKey && body.payKey !== s.ecomPublic) {
+    console.error('ALERT card form key does not match this store', s.id);
+    return C.send(res, 409, { error: 'The payment form is out of date. Please refresh the page and enter your card again. You have not been charged.' });
+  }
 
   const late = C.pickupProblem(await C.loadHours(s), body.pickupMin, body.pickupDay);
   if (late) return C.send(res, 409, { error: late });
@@ -44,8 +50,13 @@ module.exports = async (req, res) => {
     } else {
     // Remove the unpaid order so staff don't make it.
     try { await C.deleteOrder(s, order.id); } catch (d) { console.error('ALERT unpaid order left in Clover', s.id, order.id, d.message); }
+    console.error('payment failed', s.id, order.id, e.status, JSON.stringify(e.body || {}).slice(0, 2000));
+    // 401/403 means Clover rejected our ecommerce key, not the customer's card. Say so, so nobody keeps retrying cards.
+    if (e.status === 401 || e.status === 403) {
+      console.error('ALERT ecommerce private key rejected; open /api/health?store=' + s.id);
+      return C.send(res, 503, { error: "Online card payment isn't working at this cafe right now. Your card was not charged. Please order at the counter or call the cafe." });
+    }
     const declined = e.body && e.body.error && (e.body.error.message || e.body.error.code);
-    console.error('payment failed', s.id, order.id, JSON.stringify(e.body || {}).slice(0, 2000));
     return C.send(res, 402, { error: declined ? `Your card didn't go through: ${declined}. You have not been charged.` : "Your card didn't go through. You have not been charged." });
     }
   }

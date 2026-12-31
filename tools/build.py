@@ -920,10 +920,10 @@ const payErr=m=>{const e=$('#cc-err');if(e){e.textContent=m;e.hidden=!m;if(m)e.s
 async function placeLive(f,btn){
   const label=btn.textContent;btn.disabled=true;btn.textContent='Placing order…';payErr('');
   try{buildSlots();if(needTime())throw new Error(slotList.length?'Choose a pickup time first.':state.closed);
-    if(!CL)throw new Error("The card form didn't load. Please refresh the page and try again.");
+    if(!CL||!live||!live.pay||CL.key!==live.pay.key)throw new Error("The card form didn't load. Please refresh the page and try again.");
     const t=await CL.c.createToken();const errs=Object.values(t.errors||{}).filter(Boolean);if(errs.length||!t.token)throw new Error(errs[0]||'Please check your card details.');
     const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({store:state.store,lines:wire(),name:f.name.value.trim(),phone:f.phone.value.trim(),pickup:pickup(),pickupMin:slot?slot.min:null,pickupDay:slot&&slot.sched?slot.k:0,token:t.token})});
+      body:JSON.stringify({store:state.store,lines:wire(),name:f.name.value.trim(),phone:f.phone.value.trim(),pickup:pickup(),pickupMin:slot?slot.min:null,pickupDay:slot&&slot.sched?slot.k:0,token:t.token,payKey:CL.key})});
     const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. You have not been charged.');
     state.no=j.number;state.paid=j.total!=null?j.total/100:null;state.real=true;state.name=f.name.value.trim();
     state.time=readyText();state.view='done';render();cart.scrollIntoView({block:'nearest'})}
