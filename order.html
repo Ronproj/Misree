@@ -711,7 +711,7 @@ function showMenu(m){
       const it={id:i.id,name:i.name,price:i.price/100,desc:i.desc,img:ph&&'assets/img/'+ph+'.jpg',sm:ph&&'assets/img/sm/'+ph+'.jpg',
         opts:i.opts.map(g=>({...g,mods:g.mods.map(x=>({...x,price:x.price/100}))}))};ITEMS.set(it.id,it);return row(it)}).join('')}</div></section>`});
   $('.omenu').innerHTML=secs;document.querySelectorAll('.chips .wrap, .oside').forEach(n=>n.innerHTML=chips);
-  const note=$('.obar .demo');note.hidden=m.env==='production';note.textContent='Test mode. Orders go to a Clover test store and no real card is charged.';armSpy()}
+  const note=$('.obar .demo'),fee=m.cardFee?`A ${Math.round(m.cardFee*100)}% card fee is added at checkout.`:'';note.hidden=m.env==='production'&&!fee;note.textContent=m.env==='production'?fee:'Test mode. Orders go to a Clover test store and no real card is charged.'+(fee?' '+fee:'');armSpy()}
 function showDown(){ITEMS=new Map();document.querySelectorAll('.chips .wrap, .oside').forEach(n=>n.innerHTML='');
   $('.omenu').innerHTML=`<p class="empty">Online ordering is not available right now. Please call ${esc(store().name)} at ${esc(store().phone)} to order.</p>`;
   $('.obar .demo').hidden=true}
@@ -801,14 +801,16 @@ function syncPick(){buildSlots();const s=store(),c=$('#cnote');$('#ps-store').te
   c.hidden=!state.closed||mode==='down';c.textContent=state.closed?(slotList.length?`Closed right now. You can order ahead for ${aheadDay()}.`:state.closed):''}
 bar.addEventListener('click',openCart);scrim.addEventListener('click',()=>pickOpen()?closePick():closeCart());cart.querySelector('.x').addEventListener('click',closeCart);
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!sheet.hidden)closeItem();else if(pickOpen())closePick();else if(cartOpen())closeCart()});
-const totals=()=>{const sub=state.cart.reduce((s,l)=>s+l.unit*l.qty,0);const tax=Math.round(sub*store().tax*100)/100;return{sub,tax,total:sub+tax,count:state.cart.reduce((s,l)=>s+l.qty,0)}};
-const sumHtml=(sub,tax,total,label)=>`<div class="sum"><span>Subtotal</span><span>${money(sub)}</span><span>${label}</span><span>${money(tax)}</span><b>Total</b><b>${money(total)}</b></div>`;
+// cardFee: the cafe's online card fee (api/_clover.js CARD_FEE), added after the subtotal and taxed with it
+const feeRate=()=>(mode==='live'&&live&&live.cardFee)||0;
+const totals=()=>{const sub=state.cart.reduce((s,l)=>s+l.unit*l.qty,0);const fee=Math.round(sub*feeRate()*100)/100;const tax=Math.round((sub+fee)*store().tax*100)/100;return{sub,fee,tax,total:sub+fee+tax,count:state.cart.reduce((s,l)=>s+l.qty,0)}};
+const sumHtml=(sub,fee,tax,total,label)=>`<div class="sum"><span>Subtotal</span><span>${money(sub)}</span>${fee?`<span>Card fee (${Math.round(feeRate()*100)}%)</span><span>${money(fee)}</span>`:''}<span>${label}</span><span>${money(tax)}</span><b>Total</b><b>${money(total)}</b></div>`;
 // what the server needs to rebuild the order in Clover; prices are never sent, Clover prices it
 const wire=()=>state.cart.map(l=>({itemId:l.id,qty:l.qty,modIds:l.mods.map(m=>m.id).filter(Boolean),note:l.note}));
 // Clover's exact tax and total for the checkout screen
 async function quote(){const k=JSON.stringify([state.store,wire()]);if(state.qk===k)return;state.qk=k;
   try{const r=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({store:state.store,lines:wire()})});const q=await r.json();
-    if(!r.ok||q.total==null||state.qk!==k)return;const el=$('#c-foot .sum');if(el)el.outerHTML=sumHtml(q.subtotal/100,q.tax/100,q.total/100,'Tax');
+    if(!r.ok||q.total==null||state.qk!==k)return;const el=$('#c-foot .sum');if(el)el.outerHTML=sumHtml(q.subtotal/100,(q.fee||0)/100,q.tax/100,q.total/100,'Tax');
     const b=$('#c-place');if(b)b.textContent='Place order · '+money(q.total/100)}catch{}}
 // Clover's card fields: the card number goes straight from these frames to Clover, never through our server
 let CL=null;
@@ -870,7 +872,7 @@ function render(){saveBag();
     <p class="muted small" style="margin-bottom:14px">Pickup at <b style="color:var(--ink);font-weight:500">${s.name}</b>, ${s.line1}</p><div id="pt-at"></div>
     <form class="form" id="c-form" novalidate><label class="field">Name<input name="name" autocomplete="given-name" required placeholder="Your name" value="${esc(state.who||'')}"></label>
     <label class="field">Phone, in case the cafe needs to reach you<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123" value="${esc(state.tel||'')}"></label>${box}</form>`;
-    foot.innerHTML=sumHtml(t.sub,t.tax,t.total,'Est. tax')+`<button class="btn block" type="submit" form="c-form" id="c-place"${live&&!pay?' disabled':''}>Place order · ${money(t.total)}</button>`;
+    foot.innerHTML=sumHtml(t.sub,t.fee,t.tax,t.total,'Est. tax')+`<button class="btn block" type="submit" form="c-form" id="c-place"${live&&!pay?' disabled':''}>Place order · ${money(t.total)}</button>`;
     $('#pt-at').replaceWith(ptEl);noTime(false);
     $('#c-form').addEventListener('input',e=>{if(e.target.name==='name')state.who=e.target.value;if(e.target.name==='phone')state.tel=e.target.value});
     $('#c-back').onclick=()=>{state.view='cart';render()};
@@ -883,7 +885,7 @@ function render(){saveBag();
   body.innerHTML=state.cart.map((l,i)=>{const it=ITEMS.get(l.id);const extra=[...l.names.map(esc),l.note&&('“'+esc(l.note)+'”')].filter(Boolean).join(' · ');
     return `<div class="cline"><b>${esc(l.name||(it&&it.name)||'Item')}</b><span>${money(l.unit*l.qty)}</span>${extra?`<small>${extra}</small>`:''}${l.needs?`<button class="redo" type="button" data-redo="${i}">Choose options for this cafe</button>`:''}
     <div class="step" style="grid-column:1"><button type="button" aria-label="Remove one" data-dec="${i}">${l.qty>1?'−':'×'}</button><span>${l.qty}</span><button type="button" aria-label="Add one" data-inc="${i}">+</button></div></div>`}).join('');
-  foot.innerHTML=sumHtml(t.sub,t.tax,t.total,'Est. tax')+`<button class="btn block" type="button" id="c-go"${mode==='loading'||mode==='down'?' disabled':''}>${mode==='down'?'Online ordering is unavailable':'Checkout'}</button>`;
+  foot.innerHTML=sumHtml(t.sub,t.fee,t.tax,t.total,'Est. tax')+`<button class="btn block" type="button" id="c-go"${mode==='loading'||mode==='down'?' disabled':''}>${mode==='down'?'Online ordering is unavailable':'Checkout'}</button>`;
   body.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{state.cart[b.dataset.inc].qty++;render()});
   body.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const l=state.cart[b.dataset.dec];if(--l.qty<1)state.cart.splice(b.dataset.dec,1);render();if(!state.cart.length&&cartOpen())closeCart()});
   body.querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>{const l=state.cart[b.dataset.redo];state.cart.splice(b.dataset.redo,1);render();if(cartOpen())closeCart();openItem(l.id);qty=l.qty;$('#s-note').value=l.note||'';

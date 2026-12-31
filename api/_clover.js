@@ -213,6 +213,44 @@ function nameOptions(menu, orderCart) {
   return gone;
 }
 
+// The cafes' Clover prices carry a 4% card markup (a $3.00 chai is stored as $3.12). Online, show and charge the
+// menu-board price instead: take the 4% off and round to the nearest 25 cents. A price that is already a whole
+// quarter (such as $13.00) was entered without the markup and stays as it is.
+const MARKUP = 1.04;
+function evenCents(p) {
+  if (!(p > 0) || p % 25 === 0) return p || 0;
+  return Math.max(25, Math.round(p / MARKUP / 25) * 25);
+}
+// The menu as the customer sees it, with even prices. loadMenu keeps Clover's own prices for building orders.
+function evenMenu(menu) {
+  return { categories: menu.categories.map(c => ({ ...c, items: c.items.map(i => ({
+    ...i, price: evenCents(i.price), opts: i.opts.map(g => ({ ...g, mods: g.mods.map(m => ({ ...m, price: evenCents(m.price) })) })),
+  })) })) };
+}
+// Online card fee, per cafe, as a fraction of the even subtotal. With a fee, Clover charges its own (card) prices
+// and the page shows the difference as a "Card fee" line at checkout. With 0, each line gets a discount down to
+// the even price, so the customer pays the menu-board price. Jackson Heights is 0 because New York (General
+// Business Law 518) doesn't allow a card surcharge added only at checkout; the card price has to be shown up front.
+// New Jersey allows it if the menu and the checkout page say so, which the order page does.
+const CARD_FEE = { 'jersey-city': 0.04, 'jackson-heights': 0 };
+const cardFee = id => CARD_FEE[id] || 0;
+// Returns the cart's totals before tax in cents: raw (Clover's prices) and even (the prices shown on the page).
+function evenCart(menu, orderCart, storeId) {
+  const fee = cardFee(storeId) > 0;
+  let rawSum = 0, evenSum = 0;
+  const items = new Map(menu.categories.flatMap(c => c.items.map(i => [i.id, i])));
+  for (const line of orderCart.lineItems) {
+    const it = items.get(line.item.id);
+    if (!it) continue;
+    const mods = (line.modifications || []).map(m => it.opts.flatMap(g => g.mods).find(o => o.id === m.modifier.id)).filter(Boolean);
+    const raw = it.price + mods.reduce((a, m) => a + m.price, 0);
+    const even = evenCents(it.price) + mods.reduce((a, m) => a + evenCents(m.price), 0);
+    rawSum += raw; evenSum += even;
+    if (!fee && even < raw) line.discounts = [{ name: 'Online menu price', amount: even - raw }];
+  }
+  return { raw: rawSum, even: evenSum };
+}
+
 function send(res, status, data, cache) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json');
@@ -231,4 +269,4 @@ function fail(res, err, msg) {
   send(res, err instanceof CloverError ? 502 : 400, { error: err instanceof CloverError ? msg : (err && err.message) || msg });
 }
 
-module.exports = { orderNumber, loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, isPaid, soldOut, nameOptions, send, readJson, fail };
+module.exports = { orderNumber, loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, isPaid, soldOut, nameOptions, evenCents, evenMenu, evenCart, cardFee, send, readJson, fail };
