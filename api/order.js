@@ -68,5 +68,7 @@ module.exports = async (req, res) => {
   // Print the kitchen ticket. A failed print doesn't undo a paid order; it's logged so we can check the printer.
   try { await C.printOrder(s, order.id); } catch (e) { console.error('ALERT paid order did not print', s.id, order.id, e.message); }
 
-  C.send(res, 200, { ok: true, orderId: order.id, number, total: order.total ?? charge.amount ?? null, pickup: cart.pickup });
+  // The receipt link the customer can reopen later (receipt.html); its signature keeps it from being guessed.
+  C.send(res, 200, { ok: true, orderId: order.id, number, total: order.total ?? charge.amount ?? null, pickup: cart.pickup,
+    receiptLink: { store: s.id, id: order.id, k: C.receiptKey(s, order.id) } });
 };

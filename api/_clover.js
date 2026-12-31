@@ -2,7 +2,7 @@
 // Each cafe is its own Clover merchant, so every call names a store and uses that store's keys.
 // Keys live in Vercel environment variables, never in the page. See README "Online ordering".
 
-const { randomInt } = require('crypto');
+const { randomInt, createHmac, timingSafeEqual } = require('crypto');
 
 const ENV = process.env.CLOVER_ENV === 'production' ? 'production' : 'sandbox';
 const HOSTS = {
@@ -256,6 +256,71 @@ function evenCart(menu, orderCart, storeId) {
   return { raw: rawSum, even: evenSum };
 }
 
+// Receipts. A receipt link names the cafe and the Clover order, plus a signature only our server can make, so
+// nobody can open another customer's receipt by guessing order ids. The signing secret is RECEIPT_SECRET if set,
+// otherwise the cafe's own API token (changing either one retires the old links). A rewards account can keep the
+// same {store, id, k} triples later and list them.
+function receiptKey(s, orderId) {
+  const secret = process.env.RECEIPT_SECRET || s.apiToken || '';
+  return createHmac('sha256', 'misree-receipt|' + secret).update(s.id + '|' + orderId).digest('base64url').slice(0, 22);
+}
+function receiptOk(s, orderId, k) {
+  if (typeof k !== 'string' || typeof orderId !== 'string' || !/^[A-Z0-9]{8,20}$/.test(orderId)) return false;
+  const a = Buffer.from(receiptKey(s, orderId)), b = Buffer.from(k);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+async function loadReceipt(s, orderId) {
+  const [order, lines] = await Promise.all([
+    rest(s, `/orders/${orderId}?expand=payments,refunds,discounts`),
+    all(s, `/orders/${orderId}/line_items?expand=modifications,discounts`),
+  ]);
+  return shapeReceipt(order, lines, s.id);
+}
+const els = x => (x && x.elements) || [];
+const STORE_NAMES = { 'jersey-city': 'Jersey City', 'jackson-heights': 'Jackson Heights' };
+const dollars = c => Math.round(c) / 100;
+// A Clover order -> one receipt, in the same shape the rewards account will list. Money is in dollars. Lines show
+// the even menu prices the order page showed, then any card fee, tax and the amount actually charged. Returns null
+// for an order that was never paid (a declined card), which has no receipt.
+function shapeReceipt(order, lines, storeId) {
+  const paid = els(order.payments).filter(p => p.result === 'SUCCESS');
+  if (!paid.length) return null;
+  const groups = new Map();
+  let discount = els(order.discounts).reduce((a, d) => a - (d.amount || 0), 0);
+  for (const l of lines) {
+    if (l.exchanged) continue;
+    const mods = els(l.modifications).map(m => ({ name: m.name || '', amount: m.amount || 0 }));
+    const each = evenCents(l.price || 0) + mods.reduce((a, m) => a + evenCents(m.amount), 0);
+    // "Online menu price" discounts only bring a line down to the even price, which `each` already is.
+    discount += els(l.discounts).filter(d => d.name !== 'Online menu price').reduce((a, d) => a - (d.amount || 0), 0);
+    const options = mods.map(m => m.name).filter(n => n && !/^Regular/.test(n));
+    const note = l.note || '';
+    const key = JSON.stringify([l.name, options, note, each]);
+    const g = groups.get(key);
+    if (g) { g.qty++; g.cents += each; }
+    else groups.set(key, { name: l.name || 'Item', qty: 1, options, note, cents: each });
+  }
+  const out = [...groups.values()].map(({ cents, ...g }) => ({ ...g, price: dollars(cents) }));
+  const subtotal = [...groups.values()].reduce((a, g) => a + g.cents, 0);
+  const charged = paid.reduce((a, p) => a + (p.amount || 0), 0);
+  const tax = paid.reduce((a, p) => a + (p.taxAmount || 0), 0);
+  const tip = paid.reduce((a, p) => a + (p.tipAmount || 0), 0);
+  const fee = cardFee(storeId) > 0 ? Math.max(0, charged - tax - subtotal + discount) : 0;
+  const refunded = els(order.refunds).reduce((a, r) => a + (r.amount || 0), 0)
+    || paid.reduce((a, p) => a + els(p.refunds).reduce((b, r) => b + (r.amount || 0), 0), 0);
+  const card = paid.map(p => p.cardTransaction).find(c => c && c.last4);
+  // The order page writes "#ABCD ONLINE PICKUP [time]: Name" as the title (see buildCart).
+  const t = String(order.title || '').match(/^(?:#(\w{4}) )?ONLINE PICKUP(?: (.+?))?: (.*)$/);
+  return {
+    number: t ? t[1] || null : null, store: storeId, storeName: STORE_NAMES[storeId] || storeId,
+    placedAt: order.createdTime || paid[0].createdTime || null,
+    pickup: t ? t[2] || 'ASAP' : null, name: t ? t[3] || null : null, channel: t ? 'online' : 'in-store',
+    lines: out, subtotal: dollars(subtotal), discount: dollars(discount), fee: dollars(fee), feeRate: cardFee(storeId),
+    tax: dollars(tax), tip: dollars(tip), total: dollars(charged), refunded: dollars(refunded),
+    paidWith: card ? { brand: card.cardType || null, last4: card.last4 } : null,
+  };
+}
+
 function send(res, status, data, cache) {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json');
@@ -274,4 +339,4 @@ function fail(res, err, msg) {
   send(res, err instanceof CloverError ? 502 : 400, { error: err instanceof CloverError ? msg : (err && err.message) || msg });
 }
 
-module.exports = { orderNumber, loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, isPaid, soldOut, nameOptions, evenCents, evenMenu, evenCart, cardFee, applePay, send, readJson, fail };
+module.exports = { orderNumber, loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, isPaid, soldOut, nameOptions, evenCents, evenMenu, evenCart, cardFee, applePay, receiptKey, receiptOk, loadReceipt, shapeReceipt, send, readJson, fail };
