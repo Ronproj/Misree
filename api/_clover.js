@@ -234,11 +234,18 @@ function evenMenu(menu) {
 // New Jersey allows it if the menu and the checkout page say so, which the order page does.
 const CARD_FEE = { 'jersey-city': 0.04, 'jackson-heights': 0 };
 const cardFee = id => CARD_FEE[id] || 0;
-// Apple Pay, per cafe. Turn a cafe on only after its Clover dashboard (Ecommerce Payments > Apple Pay) shows the
-// site's domain as Verified; the verification file lives at /.well-known/apple-developer-merchantid-domain-association.
-// Card payment is unaffected either way, and the button only shows in Safari on Apple devices with a card in Wallet.
-const APPLE_PAY = { 'jersey-city': true, 'jackson-heights': true };
-const applePay = id => !!APPLE_PAY[id];
+// Apple Pay, per cafe and per web address. Add an address only after that cafe's Clover dashboard (Ecommerce
+// Payments > Apple Pay) shows it as Verified; the verification file lives at
+// /.well-known/apple-developer-merchantid-domain-association. On any other address the button stays hidden, so
+// customers never get an Apple Pay sheet that fails. Card payment is unaffected either way, and the button only
+// shows in Safari on Apple devices with a card in Wallet.
+const APPLE_PAY = {
+  'jersey-city': ['misreee.vercel.app', 'misreechai.com'],
+  'jackson-heights': ['misreee.vercel.app', 'misreechai.com'],
+};
+const reqHost = req => String((req && req.headers && (req.headers['x-forwarded-host'] || req.headers.host)) || '')
+  .split(',')[0].trim().toLowerCase().replace(/:\d+$/, '');
+const applePay = (id, req) => (APPLE_PAY[id] || []).includes(reqHost(req));
 // Returns the cart's totals before tax in cents: raw (Clover's prices) and even (the prices shown on the page).
 function evenCart(menu, orderCart, storeId) {
   const fee = cardFee(storeId) > 0;
