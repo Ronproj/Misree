@@ -13,6 +13,7 @@ module.exports = async (req, res) => {
     if (!C.canPay(s)) return C.send(res, 503, { error: "Online ordering isn't switched on for this cafe yet." });
     cart = C.buildCart(body, number);
     if (!cart.name) throw new Error('Please add your name for the order.');
+    if (!C.usPhone(body.phone)) throw new Error('Please add a 10-digit US phone number, so the cafe can reach you about your order. You have not been charged.');
     if (typeof body.token !== 'string' || !/^clv_/.test(body.token)) throw new Error('Please enter your card details.');
     if (body.wallet === 'apple' && !C.applePay(s.id)) throw new Error("Apple Pay isn't switched on for this cafe yet. Please pay by card.");
   } catch (e) { return C.fail(res, e, 'Something in your order is not valid.'); }

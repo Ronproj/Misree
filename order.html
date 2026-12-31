@@ -883,15 +883,21 @@ function mountApple(p,els,cents){CL.ap=false;const w=$('#ap-wrap');if(!w||!p.app
 function apAmount(cents){if(!CL||!CL.ap||!(cents>0)||CL.apc===cents)return;try{CL.c.updateApplePaymentRequest({amount:cents,countryCode:'US',currencyCode:'USD'});CL.apc=cents}catch(e){console.warn(e)}}
 // the Apple Pay sheet opens inside Clover's frame, so we can't check the form on tap; until the name and pickup time
 // are filled in, a clear cover over the button catches the tap and points at what's missing
-const ckReady=()=>{const f=$('#c-form');if(!f||!f.name.value.trim())return false;buildSlots();return !needTime()};
+// a real 10-digit US number: an optional leading 1, and area code and exchange that don't start with 0 or 1
+const usPhone=v=>{let d=String(v||'').replace(/\D/g,'');if(d.length===11&&d[0]==='1')d=d.slice(1);return /^[2-9]\d{2}[2-9]\d{6}$/.test(d)?d:null};
+const fmtPhone=d=>`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
+// marks the phone box and says what's wrong; returns false when it isn't a valid number
+const phoneOk=f=>{const p=f.phone,e=$('#ph-err'),ok=!!usPhone(p.value);p.style.borderColor=ok?'':'#b3261e';if(e)e.hidden=ok;return ok};
+const ckReady=()=>{const f=$('#c-form');if(!f||!f.name.value.trim()||!usPhone(f.phone.value))return false;buildSlots();return !needTime()};
 function apGate(){const b=$('#ap-block');if(b)b.hidden=ckReady()}
 function ckPrompt(){const f=$('#c-form');if(!f)return;const n=f.name;if(!n.value.trim()){n.focus();n.style.borderColor='#b3261e';payErr('Add your name first, then tap Apple Pay.');return}
+  if(!phoneOk(f)){f.phone.focus();payErr('Add your phone number first, then tap Apple Pay.');return}
   buildSlots();if(needTime()){if(slotList.length)noTime(true);else payErr(state.closed)}}
 // Clover sends the Apple Pay token here; the order then goes through the same path as a card, and the sheet is told
 // whether it worked (Apple gives it about 30 seconds)
 addEventListener('paymentMethod',async ev=>{const d=ev.detail||{},t=d.tokenRecieved||d.tokenReceived||{},f=$('#c-form');let ok=false;
   if(f&&t.id&&ckReady())ok=await placeLive(f,$('#c-place'),{token:t.id,email:d.customerEmail});
-  else payErr(t.id?'Add your name and pickup time, then try Apple Pay again. You have not been charged.':'Apple Pay did not go through. You have not been charged.');
+  else payErr(t.id?'Add your name, phone number and pickup time, then try Apple Pay again. You have not been charged.':'Apple Pay did not go through. You have not been charged.');
   try{CL&&CL.c.updateApplePaymentStatus(ok?'success':'failed')}catch{}});
 // one short line under the card boxes for whichever field Clover says is wrong
 function cardHint(ev){const h=$('#cc-hint');if(!h||!ev)return;const bad=Object.values(ev).find(r=>r&&r.touched&&r.error);h.textContent=bad?bad.error:'';h.hidden=!bad}
@@ -902,7 +908,7 @@ async function placeLive(f,btn,wallet){
     if(!CL||!live||!live.pay||CL.key!==live.pay.key)throw new Error("The card form didn't load. Please refresh the page and try again.");
     const t=wallet||await CL.c.createToken();const errs=Object.values(t.errors||{}).filter(Boolean);if(errs.length||!t.token)throw new Error(errs[0]||'Please check your card details.');
     const r=await fetch('/api/order',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({store:state.store,lines:wire(),name:f.name.value.trim(),phone:f.phone.value.trim(),pickup:pickup(),pickupMin:slot?slot.min:null,pickupDay:slot&&slot.sched?slot.k:0,token:t.token,payKey:CL.key,...(wallet&&{wallet:'apple',email:wallet.email})})});
+      body:JSON.stringify({store:state.store,lines:wire(),name:f.name.value.trim(),phone:fmtPhone(usPhone(f.phone.value)||''),pickup:pickup(),pickupMin:slot?slot.min:null,pickupDay:slot&&slot.sched?slot.k:0,token:t.token,payKey:CL.key,...(wallet&&{wallet:'apple',email:wallet.email})})});
     const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong. You have not been charged.');
     state.no=j.number;state.paid=j.total!=null?j.total/100:null;state.real=true;state.name=f.name.value.trim();
     state.link=j.receiptLink?{...j.receiptLink,number:j.number,at:Date.now(),total:state.paid}:null;if(state.link)rSave(state.link);state.rc=snap();
@@ -945,15 +951,17 @@ function render(){saveBag();
     body.innerHTML=`<button class="back" type="button" id="c-back">← Back to order</button>
     <p class="muted small" style="margin-bottom:14px">Pickup at <b style="color:var(--ink);font-weight:500">${s.name}</b>, ${s.line1}</p><div id="pt-at"></div>
     <form class="form" id="c-form" novalidate><label class="field">Name<input name="name" autocomplete="given-name" required placeholder="Your name" value="${esc(state.who||'')}"></label>
-    <label class="field">Phone, in case the cafe needs to reach you<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123" value="${esc(state.tel||'')}"></label>${box}</form>`;
+    <label class="field">Phone number, in case the cafe needs to reach you<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="(555) 555-0123" value="${esc(state.tel||'')}"></label><p class="err" id="ph-err" hidden role="alert">Enter a 10-digit US phone number.</p>${box}</form>`;
     foot.innerHTML=sumHtml(t.sub,t.fee,t.tax,t.total,'Est. tax')+`<button class="btn block" type="submit" form="c-form" id="c-place"${live&&!pay?' disabled':''}>Place order · ${money(t.total)}</button>`;
     $('#pt-at').replaceWith(ptEl);noTime(false);
-    $('#c-form').addEventListener('input',e=>{if(e.target.name==='name')state.who=e.target.value;if(e.target.name==='phone')state.tel=e.target.value});
+    $('#c-form').addEventListener('input',e=>{if(e.target.name==='name')state.who=e.target.value;if(e.target.name==='phone'){state.tel=e.target.value;if(usPhone(e.target.value))phoneOk(e.target.form)}});
+    $('#c-form').phone.addEventListener('blur',e=>{if(e.target.value.trim())phoneOk(e.target.form)});
     $('#c-back').onclick=()=>{state.view='cart';render()};
     if(pay)mountCard(pay,Math.round(t.total*100));if(live){state.qk=null;quote()}
     $('#ap-block')&&$('#ap-block').addEventListener('click',ckPrompt);
     if(!body.dataset.apg){body.dataset.apg=1;['input','change','click'].forEach(k=>body.addEventListener(k,()=>setTimeout(apGate)))}
     $('#c-form').addEventListener('submit',e=>{e.preventDefault();const f=e.target,n=f.name;if(!n.value.trim()){n.focus();n.style.borderColor='#b3261e';return}
+      if(!phoneOk(f))return f.phone.focus();
       buildSlots();if(needTime()&&slotList.length)return noTime(true);
       if(pay)return placeLive(f,$('#c-place'));
       state.name=n.value.trim();state.no=1000+Math.floor(Math.random()*9000);state.link=null;state.rc=snap();state.time=readyText();state.view='done';render();

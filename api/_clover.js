@@ -159,7 +159,7 @@ function buildCart(body, number) {
   }
   if (lineItems.length > 60) throw new Error('That order is too large to place online. Please call the cafe.');
   const name = String(body.name || '').trim().slice(0, 60);
-  const phone = String(body.phone || '').trim().slice(0, 30);
+  const phone = usPhone(body.phone) || String(body.phone || '').trim().slice(0, 30);
   const pickup = String(body.pickup || 'ASAP').trim().slice(0, 40);
   const tag = number ? `#${number} ` : '';
   const orderCart = {
@@ -169,6 +169,13 @@ function buildCart(body, number) {
   };
   if (process.env.CLOVER_ORDER_TYPE_ID) orderCart.orderType = { id: process.env.CLOVER_ORDER_TYPE_ID };
   return { orderCart, name, phone, pickup };
+}
+
+// A real 10-digit US phone number, as "(201) 555-0123", or null. Same rule as the order page.
+function usPhone(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '1') d = d.slice(1);
+  return /^[2-9]\d{2}[2-9]\d{6}$/.test(d) ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : null;
 }
 
 // Short order number, made before the order so it can be on the ticket. No vowels or look-alike characters
@@ -270,10 +277,13 @@ function receiptOk(s, orderId, k) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 async function loadReceipt(s, orderId) {
-  const [order, lines] = await Promise.all([
-    rest(s, `/orders/${orderId}?expand=payments,refunds,discounts`),
-    all(s, `/orders/${orderId}/line_items?expand=modifications,discounts`),
-  ]);
+  // Payments and refunds need the token's Payments Read permission. Without it, read the order alone: the totals
+  // still come out right from the order itself; only the card's last 4 digits and refunds are left off.
+  const order = await rest(s, `/orders/${orderId}?expand=payments,refunds,discounts`).catch(e => {
+    if (e instanceof CloverError && (e.status === 401 || e.status === 403)) return rest(s, `/orders/${orderId}?expand=discounts`);
+    throw e;
+  });
+  const lines = await all(s, `/orders/${orderId}/line_items?expand=modifications,discounts`);
   return shapeReceipt(order, lines, s.id);
 }
 const els = x => (x && x.elements) || [];
@@ -284,15 +294,19 @@ const dollars = c => Math.round(c) / 100;
 // for an order that was never paid (a declined card), which has no receipt.
 function shapeReceipt(order, lines, storeId) {
   const paid = els(order.payments).filter(p => p.result === 'SUCCESS');
-  if (!paid.length) return null;
+  const state = String(order.paymentState || '');
+  if (!paid.length && !/PAID|REFUNDED/.test(state)) return null;
   const groups = new Map();
   let discount = els(order.discounts).reduce((a, d) => a - (d.amount || 0), 0);
+  let charged = 0; // the order's lines at the price Clover charged, before tax and other discounts
   for (const l of lines) {
     if (l.exchanged) continue;
     const mods = els(l.modifications).map(m => ({ name: m.name || '', amount: m.amount || 0 }));
     const each = evenCents(l.price || 0) + mods.reduce((a, m) => a + evenCents(m.amount), 0);
+    const ds = els(l.discounts);
     // "Online menu price" discounts only bring a line down to the even price, which `each` already is.
-    discount += els(l.discounts).filter(d => d.name !== 'Online menu price').reduce((a, d) => a - (d.amount || 0), 0);
+    charged += (l.price || 0) + mods.reduce((a, m) => a + m.amount, 0) + ds.filter(d => d.name === 'Online menu price').reduce((a, d) => a + (d.amount || 0), 0);
+    discount += ds.filter(d => d.name !== 'Online menu price').reduce((a, d) => a - (d.amount || 0), 0);
     const options = mods.map(m => m.name).filter(n => n && !/^Regular/.test(n));
     const note = l.note || '';
     const key = JSON.stringify([l.name, options, note, each]);
@@ -302,10 +316,11 @@ function shapeReceipt(order, lines, storeId) {
   }
   const out = [...groups.values()].map(({ cents, ...g }) => ({ ...g, price: dollars(cents) }));
   const subtotal = [...groups.values()].reduce((a, g) => a + g.cents, 0);
-  const charged = paid.reduce((a, p) => a + (p.amount || 0), 0);
-  const tax = paid.reduce((a, p) => a + (p.taxAmount || 0), 0);
+  // With a card fee, Clover charged its own (card) prices; the fee is the difference from the even prices.
+  const fee = cardFee(storeId) > 0 ? Math.max(0, charged - subtotal) : 0;
   const tip = paid.reduce((a, p) => a + (p.tipAmount || 0), 0);
-  const fee = cardFee(storeId) > 0 ? Math.max(0, charged - tax - subtotal + discount) : 0;
+  const total = paid.length ? paid.reduce((a, p) => a + (p.amount || 0), 0) : (order.total || 0);
+  const tax = paid.length ? paid.reduce((a, p) => a + (p.taxAmount || 0), 0) : Math.max(0, total - (subtotal + fee - discount));
   const refunded = els(order.refunds).reduce((a, r) => a + (r.amount || 0), 0)
     || paid.reduce((a, p) => a + els(p.refunds).reduce((b, r) => b + (r.amount || 0), 0), 0);
   const card = paid.map(p => p.cardTransaction).find(c => c && c.last4);
@@ -313,10 +328,10 @@ function shapeReceipt(order, lines, storeId) {
   const t = String(order.title || '').match(/^(?:#(\w{4}) )?ONLINE PICKUP(?: (.+?))?: (.*)$/);
   return {
     number: t ? t[1] || null : null, store: storeId, storeName: STORE_NAMES[storeId] || storeId,
-    placedAt: order.createdTime || paid[0].createdTime || null,
+    placedAt: order.createdTime || (paid[0] && paid[0].createdTime) || null,
     pickup: t ? t[2] || 'ASAP' : null, name: t ? t[3] || null : null, channel: t ? 'online' : 'in-store',
     lines: out, subtotal: dollars(subtotal), discount: dollars(discount), fee: dollars(fee), feeRate: cardFee(storeId),
-    tax: dollars(tax), tip: dollars(tip), total: dollars(charged), refunded: dollars(refunded),
+    tax: dollars(tax), tip: dollars(tip), total: dollars(total), refunded: dollars(refunded),
     paidWith: card ? { brand: card.cardType || null, last4: card.last4 } : null,
   };
 }
@@ -339,4 +354,4 @@ function fail(res, err, msg) {
   send(res, err instanceof CloverError ? 502 : 400, { error: err instanceof CloverError ? msg : (err && err.message) || msg });
 }
 
-module.exports = { orderNumber, loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, isPaid, soldOut, nameOptions, evenCents, evenMenu, evenCart, cardFee, applePay, receiptKey, receiptOk, loadReceipt, shapeReceipt, send, readJson, fail };
+module.exports = { usPhone, orderNumber, loadHours, pickupProblem, ENV, HOSTS, STORES, storeConfig, canMenu, canPay, CloverError, loadMenu, normalizeMenu, buildCart, quote, createOrder, deleteOrder, printOrder, payOrder, isPaid, soldOut, nameOptions, evenCents, evenMenu, evenCart, cardFee, applePay, receiptKey, receiptOk, loadReceipt, shapeReceipt, send, readJson, fail };
