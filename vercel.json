@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/:path((?!\\.well-known/).*)",
+      "has": [{ "type": "host", "value": "www.misreechai.com" }],
+      "destination": "https://misreechai.com/:path",
+      "permanent": true
+    }
+  ]
+}
