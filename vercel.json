@@ -1,0 +1,16 @@
+{
+  "redirects": [
+    {
+      "source": "/((?!assets/|coming-soon\\.html).*)",
+      "has": [{ "type": "host", "value": "misreechai.com" }],
+      "destination": "/coming-soon.html",
+      "permanent": false
+    },
+    {
+      "source": "/((?!assets/|coming-soon\\.html).*)",
+      "has": [{ "type": "host", "value": "www.misreechai.com" }],
+      "destination": "/coming-soon.html",
+      "permanent": false
+    }
+  ]
+}
