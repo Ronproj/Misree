@@ -43,3 +43,19 @@ Set these in Vercel under Project → Settings → Environment Variables, then r
 Only one cafe needs keys to go live. A cafe without keys keeps showing the demo menu. If a cafe has keys but its menu can't be loaded, the page says to call the cafe instead.
 
 Photos are matched to live menu items by name: "Masala Chai" uses `assets/img/masala-chai.jpg`. Items without a matching photo show the logo.
+
+## Rewards (in progress, not linked yet)
+
+Points live in our own Postgres database, shared by both cafes. Rules and point values are in `PROGRAM` at the top of `api/_rewards.js`.
+
+- `account.html`: customers join or sign in with their phone number and a texted code, and see points, level, rewards and history.
+- `staff.html`: the register page. Staff sign in with their own PIN, find the customer by phone or member number, pick the paid sale from Clover to add points, and use rewards (then add the same discount in Clover). The owner PIN also adds staff PINs, shows a 7-day report and adjusts points.
+- `api/rewards.js` (`/api/rewards?a=...`): everything above. Online orders by a signed-in member get points automatically after the charge (`api/order.js`).
+
+| Variable | What it is |
+| --- | --- |
+| `DATABASE_URL` | Postgres connection string (Vercel → Storage → Neon adds it). Tables are created on first use. |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SID` | Twilio Verify, for the texted sign-in codes |
+| `REWARDS_OWNER_PIN` | The owner's PIN (4 to 8 digits) |
+| `REWARDS_SECRET` | Any long random text. Set once and never change it, or staff PINs stop working. |
+| `REWARDS_TEST_CODE` | Preview only: a fixed code that works instead of a text. Ignored in production. |

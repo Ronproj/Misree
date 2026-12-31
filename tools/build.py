@@ -990,7 +990,7 @@ function render(){saveBag();
     body.innerHTML=`<button class="back" type="button" id="c-back">← Back to order</button>
     <p class="muted small" style="margin-bottom:14px">Pickup at <b style="color:var(--ink);font-weight:500">${s.name}</b>, ${s.line1}</p><div id="pt-at"></div>
     <form class="form" id="c-form" novalidate><label class="field">Name<input name="name" autocomplete="given-name" required placeholder="Your name" value="${esc(state.who||'')}"></label>
-    <label class="field">Phone, in case the cafe needs to reach you<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123" value="${esc(state.tel||'')}"></label>${box}</form>`;
+    <label class="field">Phone, to earn Misree Rewards points and in case the cafe needs to reach you<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123" value="${esc(state.tel||'')}"></label>${box}</form>`;
     foot.innerHTML=sumHtml(t.sub,t.fee,t.tax,t.total,'Est. tax')+`<button class="btn block" type="submit" form="c-form" id="c-place"${live&&!pay?' disabled':''}>Place order · ${money(t.total)}</button>`;
     $('#pt-at').replaceWith(ptEl);noTime(false);
     $('#c-form').addEventListener('input',e=>{if(e.target.name==='name')state.who=e.target.value;if(e.target.name==='phone')state.tel=e.target.value});
@@ -1220,6 +1220,213 @@ def build_rewards():
     return page("Rewards · Misree Chai", "Join the Misree Chai Rewards Program: get the app, order ahead and earn rewards at both cafes.", body)
 
 
+# ---- Rewards: customer page (account.html) and register page (staff.html) ----
+# Both talk to /api/rewards (see api/rewards.js). Neither is linked from the nav until the program launches.
+RW_CSS = """
+.rw{display:grid;gap:16px;max-width:620px;margin:0 auto}
+.rw .panel h2{font-size:34px}
+.rw .lead{color:var(--muted);margin:8px 0 18px}
+.rw .fine{font-size:13px;color:var(--muted);margin-top:10px}
+.rw .err{color:#9a2f22;font-size:14px;margin-top:10px;min-height:1em}
+.rw .link{background:none;border:0;padding:8px 0;font:inherit;font-size:14px;color:var(--accent);text-decoration:underline;cursor:pointer}
+.rw .form{padding:0}
+.rw .code{letter-spacing:.4em;font-size:24px;text-align:center}
+.rcard{background:var(--night,#2b2712);color:#fff;border-radius:var(--r);padding:22px;display:grid;gap:14px}
+.rcard .rtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;opacity:.9}
+.rcard .lvl{font-size:13px;letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border:1px solid rgba(255,255,255,.4);border-radius:99px}
+.rcard .pts{font-size:52px;line-height:1;font-weight:400}
+.rcard .pts small{font-size:16px;margin-left:6px;opacity:.85}
+.rbar{height:8px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+.rbar i{display:block;height:100%;background:#e1c37d;border-radius:inherit}
+.rcard .sub{font-size:14px;opacity:.85}
+.rcard .num{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid rgba(255,255,255,.2);padding-top:12px;font-size:14px}
+.rcard .num b{font-size:22px;letter-spacing:.12em;font-weight:500}
+.rlist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.rlist li{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:var(--r-sm)}
+.rlist .c{font-weight:500;font-size:18px;text-align:center}
+.rlist .c small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+.rlist h3{font-size:16px;font-weight:500}
+.rlist p{font-size:14px;color:var(--muted)}
+.rlist .ok{font-size:12px;font-weight:500;color:#3d6b2a}
+.rlist li.no{opacity:.6}
+.rlevels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.rlevels div{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;font-size:13px;color:var(--muted)}
+.rlevels b{display:block;font-size:15px;color:var(--ink);font-weight:500}
+.rlevels .on{border-color:var(--ink)}
+.rhist{list-style:none;margin:10px 0 0;padding:0}
+.rhist li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rhist li:last-child{border:0}
+.rhist .p{font-weight:500;white-space:nowrap}
+.rhist .p.neg{color:var(--muted)}
+.rhist .x{text-decoration:line-through;opacity:.6}
+.rnote{background:var(--soft);border-radius:var(--r-sm);padding:12px 14px;font-size:14px;margin-top:12px}
+.bday{display:flex;gap:8px;margin-top:10px}.bday select{flex:1}
+.sline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rcpt{border-top:1px solid var(--line);padding:4px 0}
+.rcpt:first-child{border-top:0}
+.rcpt summary{display:flex;justify-content:space-between;gap:12px;padding:10px 0;cursor:pointer;font-size:15px;list-style:none}
+.rcpt summary::-webkit-details-marker{display:none}
+.rcpt ul{list-style:none;margin:0 0 8px;padding:0}
+.rcpt li,.rrow{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0}
+.rrow.tot{font-weight:500;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+/* register page */
+.st{max-width:760px}
+.st .srow{display:flex;gap:8px;flex-wrap:wrap}.st .srow>*{flex:1;min-width:140px}
+.st .who{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.sales{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.sales button{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;padding:12px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--surface);font:inherit;cursor:pointer;color:var(--ink)}
+.sales button[disabled]{opacity:.45;cursor:default}
+.sales .t{font-size:13px;color:var(--muted)}
+.sales .d{font-weight:500;font-size:17px}
+.sales .i{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rdone{background:#eef4e6;border-radius:var(--r-sm);padding:16px;font-size:17px;margin-top:12px}
+.rdone b{font-size:22px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.tbl td,.tbl th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+"""
+
+RW_JS_COMMON = r"""
+const rw$=s=>document.querySelector(s),rwEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rwApi(a,body){const r=await fetch('/api/rewards?a='+a,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{credentials:'same-origin'});
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok){const e=new Error(j.error||'Something went wrong. Please try again.');e.status=r.status;throw e}return j}
+const rwDate=d=>new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const rwKind={earn:'Visit',redeem:'Reward',bonus:'Bonus',adjust:'Adjustment',expire:'Expired',birthday:'Birthday treat',void:'Undone'};
+function rwHistory(h,undo){if(!h.length)return '<p class="muted small">Nothing yet.</p>';
+  return '<ul class="rhist">'+h.map(e=>`<li><span class="${e.voided?'x':''}">${rwEsc(e.note||rwKind[e.kind]||e.kind)}<br><span class="muted">${rwDate(e.at)}${e.dollars?' · $'+Number(e.dollars).toFixed(2):''}${e.by?' · '+rwEsc(e.by):''}</span></span>
+  <span class="p ${e.points<0?'neg':''}">${e.points>0?'+':''}${e.points}${undo&&!e.voided&&['earn','redeem','birthday','adjust'].includes(e.kind)?`<br><button class="link" data-undo="${e.id}">Undo</button>`:''}</span></li>`).join('')+'</ul>'}
+function rwCard(m){const nr=m.rewards.find(r=>r.cost>m.points)||m.rewards[m.rewards.length-1],pct=Math.min(100,Math.round(m.points/nr.cost*100));
+  return `<div class="rcard"><div class="rtop"><span>${m.member.name?rwEsc(m.member.name):'Misree Rewards'}</span><span class="lvl">${rwEsc(m.level.name)}</span></div>
+  <div class="pts">${m.points}<small>points</small></div>
+  <div class="rbar" role="progressbar" aria-valuemin="0" aria-valuemax="${nr.cost}" aria-valuenow="${Math.min(m.points,nr.cost)}"><i style="width:${pct}%"></i></div>
+  <div class="sub">${m.points>=nr.cost?'You can use your top reward':`${nr.cost-m.points} more for ${rwEsc(nr.title.toLowerCase())}`}${m.double?' · Double points today':''}</div>
+  <div class="num"><span>Member number<br>${rwEsc(m.member.phone)}</span><b>${rwEsc(m.member.number)}</b></div></div>`}
+"""
+
+ACCOUNT_JS = r"""
+(()=>{const box=rw$('#rw');let st={step:'phone',phone:''},prog=null;
+const levels=(m)=>prog?`<div class="rlevels">${prog.levels.map(l=>`<div class="${m&&m.level.id===l.id?'on':''}"><b>${rwEsc(l.name)}</b>${l.from?l.from+' points a year':'When you join'}<br>${l.rate} per $1${l.expiresDays?'':'<br>Points never expire'}</div>`).join('')}</div>`:'';
+const rewards=(list,pts)=>`<ul class="rlist">${list.map(r=>`<li class="${pts!=null&&pts<r.cost?'no':''}"><span class="c">${r.cost}<small>points</small></span><div><h3>${rwEsc(r.title)}</h3><p>${rwEsc(r.detail)}</p></div>${pts!=null&&pts>=r.cost?'<span class="ok">Ready</span>':''}</li>`).join('')}</ul>`;
+function err(m){const e=box.querySelector('.err');if(e)e.textContent=m||''}
+function busy(f,on){f.querySelectorAll('button,input').forEach(x=>x.disabled=on)}
+function draw(m){
+  if(st.step==='phone'){box.innerHTML=`<div class="panel"><h2>Join Misree Rewards</h2><p class="lead">Free to join. Earn points every time you visit either cafe, and use them on drinks, crepes and more.</p>
+    <form class="form" id="f"><label class="field">Your phone number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 555-0123" required value="${rwEsc(st.phone)}"></label>
+    <button class="btn block">Text me a code</button><p class="err" role="alert"></p>
+    <p class="fine">Already a member? Use the same number to sign in. We text a one-time code to check it's your phone. Message and data rates may apply. We never sell your number.</p></form></div>
+    <div class="panel"><h2>How it works</h2><p class="lead">Earn on every purchase before tax. The more you visit, the faster you earn.</p>${levels()}<h3 style="margin-top:20px;font-size:18px">Rewards</h3>${prog?rewards(prog.rewards):''}
+    <p class="rnote">Plus a free ${rwEsc(prog?prog.birthday.detail.toLowerCase().replace('any one ',''):'treat')} on your birthday.</p></div>`;
+    rw$('#f').onsubmit=async e=>{e.preventDefault();const f=e.target;st.phone=f.phone.value;busy(f,1);
+      try{const r=await rwApi('send',{phone:st.phone});st.pretty=r.phone;st.test=r.test;st.step='code';draw()}catch(x){busy(f,0);err(x.message)}}}
+  else if(st.step==='code'){box.innerHTML=`<div class="panel"><h2>Enter your code</h2><p class="lead">We texted a code to ${rwEsc(st.pretty)}.${st.test?' (Test mode: use the test code.)':''}</p>
+    <form class="form" id="f"><label class="field">Code<input class="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+    <label class="field">First name (optional, so we can greet you)<input name="name" autocomplete="given-name"></label>
+    <button class="btn block">Continue</button><p class="err" role="alert"></p>
+    <button type="button" class="link" id="back">Use a different number</button> <button type="button" class="link" id="again">Text me a new code</button></form></div>`;
+    const f=rw$('#f');f.code.focus();
+    f.onsubmit=async e=>{e.preventDefault();busy(f,1);try{const r=await rwApi('verify',{phone:st.phone,code:f.code.value,name:f.name.value});st.step='in';draw(r)}catch(x){busy(f,0);err(x.message)}};
+    rw$('#back').onclick=()=>{st.step='phone';draw()};
+    rw$('#again').onclick=async()=>{try{await rwApi('send',{phone:st.phone});err('A new code is on its way.')}catch(x){err(x.message)}}}
+  else{const b=m.birthday;
+    box.innerHTML=`${rwCard(m)}
+    <p class="small muted" style="text-align:center">At the counter, tell the cashier your phone number or member number.</p>
+    ${b.open?`<div class="panel"><h2>Happy birthday${m.member.name?', '+rwEsc(m.member.name):''}!</h2><p class="lead">${rwEsc(prog.birthday.detail)}. Ask for it at the counter until ${rwDate(b.until+'T12:00')}.</p></div>`:''}
+    <div class="panel"><h2>Your rewards</h2>${rewards(m.rewards,m.points)}<p class="rnote">To use a reward, ask the cashier when you order. It works at both cafes.</p></div>
+    <div class="panel"><h2>Your level</h2><p class="lead">${m.next?`Earn ${m.next.need} more points by this time next year to reach ${rwEsc(m.next.name)}.`:'You are at our top level. Thank you!'}${m.expiresOn?` Your points expire on ${rwDate(m.expiresOn+'T12:00')} unless you visit before then.`:''}</p>${levels(m)}
+</div>
+    <div class="panel"><h2>Your orders</h2><div id="ords"><p class="muted small">Loading…</p></div></div>
+    <div class="panel"><h2>Points history</h2>${rwHistory(m.history)}</div>
+    <div class="panel" id="settings"><h2>Settings</h2>
+    <form class="form" id="pf" style="margin-top:12px"><label class="field">Name<input name="name" autocomplete="given-name" value="${rwEsc(m.member.name)}"></label>
+    <label class="field">Email (optional)<input name="email" type="email" autocomplete="email" value="${rwEsc(m.member.email)}"></label>
+    <div class="field">Birthday${b.set?`<span style="color:var(--ink);font-size:16px">${MON[+m.member.birthday.slice(0,2)-1]} ${+m.member.birthday.slice(3)}</span>`:`<div class="bday" style="margin:0"><select name="m" aria-label="Birthday month"><option value="">Month</option>${MON.map((x,i)=>`<option value="${String(i+1).padStart(2,'0')}">${x}</option>`).join('')}</select><select name="d" aria-label="Birthday day"><option value="">Day</option>${Array.from({length:31},(_,i)=>`<option>${String(i+1).padStart(2,'0')}</option>`).join('')}</select></div><span class="fine" style="margin:0">For a free birthday treat. You can set it once.</span>`}</div>
+    <button class="btn">Save</button><p class="err" id="pe" role="alert"></p></form>
+    <div class="field" style="margin-top:18px">Phone number (how you sign in)<div class="sline"><span style="color:var(--ink);font-size:16px">${rwEsc(m.member.phone)}</span><button class="link" id="chg">Change</button></div></div><div id="ph"></div>
+    <p style="margin-top:18px"><button class="btn sec block" id="out">Sign out</button></p></div>`;
+    loadOrders();
+    const pf=rw$('#pf'),pe=t=>rw$('#pe').textContent=t||'';
+    pf.onsubmit=async e=>{e.preventDefault();const q={name:pf.name.value,email:pf.email.value};
+      if(pf.m&&(pf.m.value||pf.d.value)){if(!pf.m.value||!pf.d.value)return pe('Pick the month and day of your birthday.');q.birthday=pf.m.value+'-'+pf.d.value}
+      try{draw(await rwApi('profile',q));rwOk('Saved.');rw$('#settings').scrollIntoView({block:'center'})}catch(x){pe(x.message)}};
+    rw$('#chg').onclick=()=>{const ph=rw$('#ph');ph.innerHTML=`<form class="form" id="nf" style="margin-top:10px"><label class="field">New phone number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label><button class="btn sec block">Text a code to the new number</button><p class="err" role="alert"></p></form>`;
+      const nf=rw$('#nf'),ne=t=>nf.querySelector('.err').textContent=t||'';let sent=null;
+      nf.onsubmit=async e=>{e.preventDefault();try{if(!sent){const r=await rwApi('phoneSend',{phone:nf.phone.value});sent=nf.phone.value;nf.phone.readOnly=true;
+        nf.querySelector('button').insertAdjacentHTML('beforebegin',`<label class="field">Code sent to ${rwEsc(r.phone)}${r.test?' (test mode)':''}<input class="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>`);nf.querySelector('button').textContent='Confirm new number';nf.code.focus()}
+        else{draw(await rwApi('phoneVerify',{phone:sent,code:nf.code.value}));rwOk('Your phone number is updated.');rw$('#settings').scrollIntoView({block:'center'})}}catch(x){ne(x.message)}}};
+    rw$('#out').onclick=async()=>{await rwApi('logout',{}).catch(()=>{});st={step:'phone',phone:''};draw()}}
+}
+const rwOk=t=>{const x=rw$('#pe');x.textContent=t;x.style.color='#3d6b2a'},$m=n=>'$'+Number(n||0).toFixed(2),MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function receipt(o){const row=(l,v)=>v?`<div class="rrow"><span>${l}</span><span>${v<0?'-':''}${$m(Math.abs(v))}</span></div>`:'';
+  return `<details class="rcpt"><summary><span><b>${rwEsc(o.storeName)}</b> · ${o.channel==='in-store'?'In store':'Online pickup'}${o.number?' #'+rwEsc(o.number):''}<br><span class="muted">${new Date(o.placedAt).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}</span></span><span>${$m(o.total)}</span></summary>
+  <ul>${o.lines.map(l=>`<li><span>${l.qty>1?l.qty+' × ':''}${rwEsc(l.name)}${l.options.length?`<br><span class="muted">${rwEsc(l.options.join(', '))}</span>`:''}</span><span>${$m(l.price)}</span></li>`).join('')}</ul>
+  ${row('Subtotal',o.subtotal)}${row('Discount',-o.discount)}${row('Card fee',o.fee)}${row('Tax',o.tax)}${row('Tip',o.tip)}<div class="rrow tot"><span>Total</span><span>${$m(o.total)}</span></div>
+  ${o.paidWith&&o.paidWith.last4?`<p class="muted small">Paid with ${rwEsc(o.paidWith.brand||'card')} ending ${rwEsc(o.paidWith.last4)}</p>`:''}${o.link&&/^receipt\.html\?/.test(o.link)?`<p><a class="link" href="${rwEsc(o.link)}">Open full receipt</a></p>`:''}</details>`}
+let before=0;
+async function loadOrders(more){const el=rw$('#ords');if(!el)return;try{const r=await rwApi('orders',{before});const h=r.orders.map(receipt).join('');
+  if(!more)el.innerHTML=h||'<p class="muted small">Online orders show up here, with in-store visits the cashier adds to your account.</p>';else{el.querySelector('#more')?.remove();el.insertAdjacentHTML('beforeend',h)}
+  if(r.more){before=r.orders[r.orders.length-1].id;el.insertAdjacentHTML('beforeend','<button class="link" id="more">Show older orders</button>');rw$('#more').onclick=()=>loadOrders(1)}}catch(x){el.innerHTML='<p class="muted small">Your orders couldn\'t be loaded.</p>'}}
+Promise.all([rwApi('config').catch(()=>null),rwApi('me').catch(e=>e)]).then(([p,m])=>{prog=p;
+  if(m instanceof Error){if(m.status!==401&&!p){box.innerHTML='<div class="panel"><h2>Rewards are coming soon</h2><p class="lead">Ask at the counter to find out more.</p></div>';return}draw()}else{st.step='in';draw(m)}})})();
+"""
+
+STAFF_JS = r"""
+(()=>{const box=rw$('#st');let S=JSON.parse(sessionStorage.getItem('mc_staff')||'null'),store=localStorage.getItem('mc_store')||'',m=null,info=null,msg='';
+const call=(a,b={})=>rwApi(a,{pin:S.pin,store,...b});
+const out=()=>{sessionStorage.removeItem('mc_staff');S=null;m=null;draw()};
+let idle;const poke=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(S)out()},20*60e3)};addEventListener('pointerdown',poke);
+function err(t){const e=box.querySelector('.err');if(e)e.textContent=t||''}
+async function login(pin){info=await rwApi('staff.login',{pin});S={pin};sessionStorage.setItem('mc_staff',JSON.stringify(S));if(info.staff.store){store=info.staff.store;localStorage.setItem('mc_store',store)}}
+function draw(){poke();
+  if(!S){box.innerHTML=`<div class="panel"><h2>Staff sign in</h2><form class="form" id="f"><label class="field">Your staff PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" required></label><button class="btn block">Sign in</button><p class="err" role="alert"></p></form></div>`;
+    rw$('#f').onsubmit=async e=>{e.preventDefault();try{await login(e.target.pin.value);draw()}catch(x){err(x.message)}};return}
+  if(!info){login(S.pin).then(draw,out);return}
+  const stores=Object.entries(info.stores);
+  let h=`<div class="who"><span>${rwEsc(info.staff.name)} · <select id="store" style="width:auto;min-height:36px;padding:4px 8px">${stores.map(([k,v])=>`<option value="${k}" ${k===store?'selected':''} ${info.staff.store&&info.staff.store!==k?'disabled':''}>${v}</option>`).join('')}</select></span><button class="link" id="out">Sign out</button></div>
+  <div class="panel"><form class="form" id="find"><label class="field">Customer's phone or member number<input name="q" inputmode="numeric" autocomplete="off" required></label><button class="btn block">Find member</button></form><p class="err" role="alert"></p>${msg}</div>`;
+  if(m){h+=rwCard(m)+`<div class="panel"><h2>Add points</h2><p class="lead">After they pay in Clover, pick their sale.</p><button class="btn sec block" id="sales">Show recent sales</button><ul class="sales" id="sl"></ul></div>
+  <div class="panel"><h2>Use a reward</h2><p class="lead">Use it here first, then add the same discount in Clover.</p><ul class="rlist">
+  ${m.birthday.open?`<li><span class="c">🎂</span><div><h3>${rwEsc(info.program.birthday.title)}</h3><p>${rwEsc(info.program.birthday.detail)}</p></div><button class="btn" data-r="birthday">Use</button></li>`:''}
+  ${m.rewards.map(r=>`<li class="${r.ready?'':'no'}"><span class="c">${r.cost}<small>points</small></span><div><h3>${rwEsc(r.title)}</h3><p>${rwEsc(r.detail)}</p></div><button class="btn" data-r="${r.id}" ${r.ready?'':'disabled'}>Use</button></li>`).join('')}</ul></div>
+  <div class="panel"><h2>Recent</h2>${rwHistory(m.history,true)}</div>`}
+  if(info.staff.role==='owner')h+=`<div class="panel"><h2>Owner</h2><div class="srow"><button class="btn sec" id="rep">Last 7 days</button><button class="btn sec" id="team">Staff PINs</button>${m?'<button class="btn sec" id="adj">Adjust points</button>':''}</div><div id="own"></div></div>`;
+  box.innerHTML=h;msg='';
+  rw$('#out').onclick=out;rw$('#store').onchange=e=>{store=e.target.value;localStorage.setItem('mc_store',store)};
+  rw$('#find').onsubmit=async e=>{e.preventDefault();try{m=await call('staff.find',{q:e.target.q.value});draw()}catch(x){m=null;err(x.message)}};
+  const sb=rw$('#sales');if(sb)sb.onclick=async()=>{if(!store)return err('Pick the cafe first.');sb.disabled=true;sb.textContent='Loading sales…';
+    try{const r=await call('staff.sales');sb.textContent='Refresh sales';sb.disabled=false;
+      rw$('#sl').innerHTML=r.sales.length?r.sales.map(s=>`<li><button data-o="${s.id}" ${s.counted?'disabled':''}><span class="t">${new Date(s.at).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span><span class="i">${rwEsc(s.items.join(', ')||'Sale')}${s.counted?' · already counted':''}</span><span class="d">$${s.dollars.toFixed(2)}</span></button></li>`).join(''):'<li class="muted small">No paid sales in the last 3 hours.</li>';
+      rw$('#sl').querySelectorAll('[data-o]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await call('staff.earn',{member:m.member.number,orderId:b.dataset.o});m=r.member;msg=`<div class="rdone">Added <b>${r.points} points</b> for $${r.dollars.toFixed(2)}.</div>`;draw()}catch(x){b.disabled=false;err(x.message)}})}
+    catch(x){sb.disabled=false;sb.textContent='Show recent sales';err(x.message)}};
+  box.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await call('staff.redeem',{member:m.member.number,reward:b.dataset.r});m=r.member;
+    msg=`<div class="rdone">${rwEsc(r.title)} used. Now add a <b>$${r.discount.toFixed(2)}</b> "Rewards" discount in Clover (or the item free, if it costs less).</div>`;draw();scrollTo(0,0)}catch(x){b.disabled=false;err(x.message)}});
+  box.querySelectorAll('[data-undo]').forEach(b=>b.onclick=async()=>{try{m=(await call('staff.void',{entry:b.dataset.undo})).member;msg='<div class="rdone">Undone.</div>';draw()}catch(x){err(x.message)}});
+  const own=rw$('#own');if(!own)return;
+  rw$('#rep').onclick=async()=>{try{const r=await call('owner.report',{days:7});own.innerHTML=`<p class="lead" style="margin-top:12px">${r.members.n} members, ${r.members.new} new this week.</p>
+    <table class="tbl"><tr><th>Cafe</th><th>Type</th><th>Count</th><th>Points</th><th>Sales</th></tr>${r.totals.map(t=>`<tr><td>${rwEsc(info.stores[t.store]||t.store)}</td><td>${rwKind[t.kind]||t.kind}</td><td>${t.n}</td><td>${t.points}</td><td>${t.dollars?'$'+t.dollars.toFixed(2):''}</td></tr>`).join('')}</table>
+    <table class="tbl"><tr><th>When</th><th>Member</th><th>What</th><th>Points</th><th>By</th></tr>${r.entries.map(e=>`<tr class="${e.voided?'x':''}"><td>${new Date(e.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</td><td>${rwEsc(e.name||'')} ${rwEsc(e.phone)}</td><td>${rwEsc(e.note||e.kind)}${e.voided?' (undone)':''}</td><td>${e.points}</td><td>${rwEsc(e.staff_name||'')}</td></tr>`).join('')}</table>`}catch(x){err(x.message)}};
+  const team=async(a,b)=>{try{const r=await call(a||'owner.staffList',b);own.innerHTML=`<form class="form" id="add" style="margin-top:12px"><div class="srow"><input name="name" placeholder="Name" required><input name="newPin" placeholder="New PIN (4-8 digits)" inputmode="numeric" required>
+    <select name="store"><option value="">Both cafes</option>${stores.map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div><button class="btn">Add staff</button></form>
+    <ul class="rhist">${r.staff.filter(s=>s.active).map(s=>`<li><span>${rwEsc(s.name)}<br><span class="muted">${rwEsc(info.stores[s.store]||'Both cafes')}</span></span><button class="link" data-rm="${s.id}">Remove</button></li>`).join('')}</ul>`;
+    rw$('#add').onsubmit=e=>{e.preventDefault();const f=e.target;team('owner.staffAdd',{name:f.name.value,newPin:f.newPin.value,store:f.store.value})};
+    own.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>team('owner.staffRemove',{id:b.dataset.rm}))}catch(x){err(x.message)}};
+  rw$('#team').onclick=()=>team();
+  const adj=rw$('#adj');if(adj)adj.onclick=()=>{own.innerHTML=`<form class="form" id="af" style="margin-top:12px"><div class="srow"><input name="points" placeholder="Points, e.g. 50 or -50" inputmode="numeric" required><input name="note" placeholder="Reason" required></div><button class="btn">Save</button></form>`;
+    rw$('#af').onsubmit=async e=>{e.preventDefault();try{m=(await call('owner.adjust',{member:m.member.number,points:e.target.points.value,note:e.target.note.value})).member;msg='<div class="rdone">Saved.</div>';draw()}catch(x){err(x.message)}}};
+}
+draw()})();
+"""
+
+def build_account():
+    body = f'''{header("rewards")}<main>
+<div class="phead" style="--ph:url(assets/img/milk-tea-pour.jpg)"><div class="wrap"><h1>Rewards</h1><p>Earn points at both cafes. Sign in with your phone number.</p></div></div>
+<section class="sec-pad" style="padding-top:16px"><div class="wrap"><div class="rw" id="rw"><div class="panel"><p class="muted">Loading…</p></div></div></div></section>
+</main>{footer()}'''
+    return page("Rewards account · Misree Chai", "Join Misree Rewards or check your points.", body, extra_js=RW_JS_COMMON + ACCOUNT_JS).replace("<head>", '<head><meta name="robots" content="noindex">', 1).replace("</style>", RW_CSS + "</style>", 1)
+
+def build_staff():
+    body = f'''<main><section class="sec-pad" style="padding-top:24px"><div class="wrap"><div class="rw st" id="st"></div></div></section></main>'''
+    return page("Rewards register · Misree Chai", "Misree Rewards register page for staff.", body, extra_js=RW_JS_COMMON + STAFF_JS).replace("<head>", '<head><meta name="robots" content="noindex">', 1).replace("</style>", RW_CSS + "</style>", 1)
+
+
 # Block-print wallpaper and ornaments, drawn as SVG so they stay crisp and tiny.
 def buta(cx, cy, s, bg):
     g = f'<g transform="translate({cx} {cy}) scale({s})">'
@@ -1270,7 +1477,7 @@ def write_ornaments(out):
 
 os.makedirs(OUT, exist_ok=True)
 write_ornaments(OUT)
-for name, fn in [("index.html", build_index), ("menu.html", build_menu_redirect), ("order.html", build_order), ("visit.html", build_visit), ("rewards.html", build_rewards)]:
+for name, fn in [("index.html", build_index), ("menu.html", build_menu_redirect), ("order.html", build_order), ("visit.html", build_visit), ("rewards.html", build_rewards), ("account.html", build_account), ("staff.html", build_staff)]:
     with open(os.path.join(OUT, name), "w") as fh:
         fh.write(fn())
 print("built", OUT)
