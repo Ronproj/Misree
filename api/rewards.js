@@ -280,7 +280,7 @@ module.exports = async (req, res) => {
     const ctx = { req, res, body, p, ip };
     if (customer[a]) { ctx.c = await R.customerOf(p, req); return C.send(res, 200, await customer[a](ctx)); }
     const [group, name] = a.split('.');
-    if ((group === 'staff' && staff[name]) || (group === 'owner' && owner[name])) {
+    if (R.POINTS_ON && ((group === 'staff' && staff[name]) || (group === 'owner' && owner[name]))) {
       ctx.s = await R.staffOf(p, req, body, ip);
       if (group === 'owner' && ctx.s.role !== 'owner') throw R.httpError(403, 'Only the owner can do that.');
       return C.send(res, 200, await (group === 'staff' ? staff : owner)[name](ctx));
@@ -327,10 +327,15 @@ module.exports.afterOrder = async (req, store, orderId, { name, phone, channel =
       }
     }
     if (!c) return null;
-    const o = await C.rest(C.storeConfig(store), `/orders/${orderId}?expand=payments`);
-    const r = await addPoints(p, c, { store, dollars: spend(o), ref: `clover:${store}:${orderId}`, note: `Online order, ${STORE_NAMES[store]}` });
     const rc = await snapshot(store, orderId);
     if (rc) await saveReceipt(p, c.id, store, orderId, { ...rc, channel });
-    return { points: r.points, balance: r.member.points, isNew, phone: R.pretty(c.phone) };
+    await p.query('update rw_customers set last_visit=now() where id=$1', [c.id]);
+    const out = { account: true, isNew, phone: R.pretty(c.phone) };
+    if (R.POINTS_ON) {
+      const o = await C.rest(C.storeConfig(store), `/orders/${orderId}?expand=payments`);
+      const r = await addPoints(p, c, { store, dollars: spend(o), ref: `clover:${store}:${orderId}`, note: `Online order, ${STORE_NAMES[store]}` });
+      Object.assign(out, { points: r.points, balance: r.member.points });
+    }
+    return out;
   } catch (e) { console.error('ALERT rewards not saved for online order', store, orderId, e.message); return null; }
 };

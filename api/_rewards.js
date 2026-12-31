@@ -6,6 +6,10 @@
 
 const crypto = require('crypto');
 
+// Points are built but on hold (Ron, 2026-12-31): accounts, past orders and settings work; nothing earns or spends points,
+// and the staff and owner pages are off. Set this to true (and POINTS_ON in tools/build.py) to switch points back on.
+const POINTS_ON = false;
+
 // ---- Program rules. Modeled on how Starbucks Rewards works (2026), with our own names. Change freely. ----
 const PROGRAM = {
   name: 'Misree Rewards',
@@ -220,5 +224,5 @@ async function staffOf(p, req, body, ip) {
   return { ...rows[0], id: Number(rows[0].id) };
 }
 
-module.exports = { PROGRAM, db, httpError, sha, pinHash, phoneE164, pretty, nyDate, limit, sendCode, checkCode, testCode, newSession, cookieHeader, tokenOf,
+module.exports = { POINTS_ON, PROGRAM, db, httpError, sha, pinHash, phoneE164, pretty, nyDate, limit, sendCode, checkCode, testCode, newSession, cookieHeader, tokenOf,
   customerOf, standing, view, levelFor, levelById, rateOn, memberNumber, idFromMember, staffOf, SESSION_DAYS };

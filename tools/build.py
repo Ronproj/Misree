@@ -28,6 +28,9 @@ UBER = "https://www.ubereats.com/store/misree-chai/WD4OQXx5XaaWosChalkFYA"
 # Rewards is hidden until the phone-number sign-up launches (planned end of January 2027).
 # Set this to True and rebuild to bring back the nav tab, phone tab, footer link, home page line and rewards.html.
 SHOW_REWARDS = False
+# Customer accounts (account.html) are on. The points program is built but on hold (Ron, 2026-12-31): set POINTS_ON to
+# True here and in api/_rewards.js to bring back points, levels, rewards, the birthday treat and the staff page.
+POINTS_ON = False
 INSTA = "https://www.instagram.com/misreechai/"
 # Set these to the Misree Chai app's store links once known.
 APP_STORE = None
@@ -990,7 +993,7 @@ function render(){saveBag();
     body.innerHTML=`<button class="back" type="button" id="c-back">← Back to order</button>
     <p class="muted small" style="margin-bottom:14px">Pickup at <b style="color:var(--ink);font-weight:500">${s.name}</b>, ${s.line1}</p><div id="pt-at"></div>
     <form class="form" id="c-form" novalidate><label class="field">Name<input name="name" autocomplete="given-name" required placeholder="Your name" value="${esc(state.who||'')}"></label>
-    <label class="field">Phone, to earn Misree Rewards points and in case the cafe needs to reach you<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123" value="${esc(state.tel||'')}"></label>${box}</form>`;
+    <label class="field">Phone, for your Misree account and in case the cafe needs to reach you<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(555) 555-0123" value="${esc(state.tel||'')}"></label>${box}</form>`;
     foot.innerHTML=sumHtml(t.sub,t.fee,t.tax,t.total,'Est. tax')+`<button class="btn block" type="submit" form="c-form" id="c-place"${live&&!pay?' disabled':''}>Place order · ${money(t.total)}</button>`;
     $('#pt-at').replaceWith(ptEl);noTime(false);
     $('#c-form').addEventListener('input',e=>{if(e.target.name==='name')state.who=e.target.value;if(e.target.name==='phone')state.tel=e.target.value});
@@ -1054,11 +1057,12 @@ ICONS = {
     "menu": '<path d="M6 3.5h12a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
     "order": '<path d="M5.5 8h13l-1 12.5h-11z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
     "rewards": '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+    "account": '<circle cx="12" cy="8" r="3.75"/><path d="M4.5 20.5c.8-4 3.8-6.25 7.5-6.25s6.7 2.25 7.5 6.25"/>',
     "visit": '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
 }
 PIN = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS["visit"] + '</svg>'
 NAV = [("home", "Home", "index.html"), ("order", "Menu", "order.html"),
-       ("rewards", "Rewards", "rewards.html"), ("visit", "Visit", "visit.html")]
+       ("rewards", "Rewards", "rewards.html"), ("visit", "Visit", "visit.html"), ("account", "Account", "account.html")]
 if not SHOW_REWARDS:
     NAV = [n for n in NAV if n[0] != "rewards"]
 
@@ -1074,7 +1078,7 @@ def header(current="home", over=False):
 
 def footer():
     return (f'<footer><div class="wrap"><a class="brand" href="index.html" aria-label="Misree Chai home"><img class="wm" src="assets/img/art/wordmark-light.png" alt="Misree Chai" width="404" height="219" loading="lazy"></a>'
-            f'<nav aria-label="More"><a href="order.html">Menu &amp; order</a>{'<a href="rewards.html">Rewards</a>' if SHOW_REWARDS else ''}<a href="visit.html">Visit</a>'
+            f'<nav aria-label="More"><a href="order.html">Menu &amp; order</a>{'<a href="rewards.html">Rewards</a>' if SHOW_REWARDS else ''}<a href="visit.html">Visit</a><a href="account.html">Your account</a>'
             f'<a href="{INSTA}" target="_blank" rel="noopener">Instagram</a><a href="{DOORDASH}" target="_blank" rel="noopener">DoorDash</a><a href="{UBER}" target="_blank" rel="noopener">Uber Eats</a></nav>'
             f'<p>Jersey City &amp; Jackson Heights. Prices are from the cafe\'s in-store menu and may change. Photos are styled representations.</p>'
             f'<p class="by">Website by <a href="https://webrsites.net" target="_blank" rel="noopener">Webr Sites</a></p></div></footer>')
@@ -1309,12 +1313,12 @@ const rewards=(list,pts)=>`<ul class="rlist">${list.map(r=>`<li class="${pts!=nu
 function err(m){const e=box.querySelector('.err');if(e)e.textContent=m||''}
 function busy(f,on){f.querySelectorAll('button,input').forEach(x=>x.disabled=on)}
 function draw(m){
-  if(st.step==='phone'){box.innerHTML=`<div class="panel"><h2>Join Misree Rewards</h2><p class="lead">Free to join. Earn points every time you visit either cafe, and use them on drinks, crepes and more.</p>
+  if(st.step==='phone'){box.innerHTML=`<div class="panel">${RW_POINTS?'<h2>Join Misree Rewards</h2><p class="lead">Free to join. Earn points every time you visit either cafe, and use them on drinks, crepes and more.</p>':'<h2>Your account</h2><p class="lead">Sign in with your phone number to see your past orders and change your details. Ordered online before? Your account is already set up.</p>'}
     <form class="form" id="f"><label class="field">Your phone number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(555) 555-0123" required value="${rwEsc(st.phone)}"></label>
     <button class="btn block">Text me a code</button><p class="err" role="alert"></p>
-    <p class="fine">Already a member? Use the same number to sign in. We text a one-time code to check it's your phone. Message and data rates may apply. We never sell your number.</p></form></div>
+    <p class="fine">${RW_POINTS?'Already a member? Use the same number to sign in. ':'New here? Your account is made when you sign in. '} We text a one-time code to check it's your phone. Message and data rates may apply. We never sell your number.</p></form></div>${RW_POINTS?`
     <div class="panel"><h2>How it works</h2><p class="lead">Earn on every purchase before tax. The more you visit, the faster you earn.</p>${levels()}<h3 style="margin-top:20px;font-size:18px">Rewards</h3>${prog?rewards(prog.rewards):''}
-    <p class="rnote">Plus a free ${rwEsc(prog?prog.birthday.detail.toLowerCase().replace('any one ',''):'treat')} on your birthday.</p></div>`;
+    <p class="rnote">Plus a free ${rwEsc(prog?prog.birthday.detail.toLowerCase().replace('any one ',''):'treat')} on your birthday.</p></div>`:''}`;
     rw$('#f').onsubmit=async e=>{e.preventDefault();const f=e.target;st.phone=f.phone.value;busy(f,1);
       try{const r=await rwApi('send',{phone:st.phone});st.pretty=r.phone;st.test=r.test;st.step='code';draw()}catch(x){busy(f,0);err(x.message)}}}
   else if(st.step==='code'){box.innerHTML=`<div class="panel"><h2>Enter your code</h2><p class="lead">We texted a code to ${rwEsc(st.pretty)}.${st.test?' (Test mode: use the test code.)':''}</p>
@@ -1327,18 +1331,18 @@ function draw(m){
     rw$('#back').onclick=()=>{st.step='phone';draw()};
     rw$('#again').onclick=async()=>{try{await rwApi('send',{phone:st.phone});err('A new code is on its way.')}catch(x){err(x.message)}}}
   else{const b=m.birthday;
-    box.innerHTML=`${rwCard(m)}
+    box.innerHTML=`${RW_POINTS?`${rwCard(m)}
     <p class="small muted" style="text-align:center">At the counter, tell the cashier your phone number or member number.</p>
     ${b.open?`<div class="panel"><h2>Happy birthday${m.member.name?', '+rwEsc(m.member.name):''}!</h2><p class="lead">${rwEsc(prog.birthday.detail)}. Ask for it at the counter until ${rwDate(b.until+'T12:00')}.</p></div>`:''}
     <div class="panel"><h2>Your rewards</h2>${rewards(m.rewards,m.points)}<p class="rnote">To use a reward, ask the cashier when you order. It works at both cafes.</p></div>
     <div class="panel"><h2>Your level</h2><p class="lead">${m.next?`Earn ${m.next.need} more points by this time next year to reach ${rwEsc(m.next.name)}.`:'You are at our top level. Thank you!'}${m.expiresOn?` Your points expire on ${rwDate(m.expiresOn+'T12:00')} unless you visit before then.`:''}</p>${levels(m)}
-</div>
+</div>`:`<div class="panel"><h2>Hi${m.member.name?', '+rwEsc(m.member.name):''}</h2><p class="lead">Your past orders and account details are below. Signed in with ${rwEsc(m.member.phone)}.</p><a class="btn block" href="order.html">Start an order</a></div>`}
     <div class="panel"><h2>Your orders</h2><div id="ords"><p class="muted small">Loading…</p></div></div>
-    <div class="panel"><h2>Points history</h2>${rwHistory(m.history)}</div>
+    ${RW_POINTS?`<div class="panel"><h2>Points history</h2>${rwHistory(m.history)}</div>`:''}
     <div class="panel" id="settings"><h2>Settings</h2>
     <form class="form" id="pf" style="margin-top:12px"><label class="field">Name<input name="name" autocomplete="given-name" value="${rwEsc(m.member.name)}"></label>
     <label class="field">Email (optional)<input name="email" type="email" autocomplete="email" value="${rwEsc(m.member.email)}"></label>
-    <div class="field">Birthday${b.set?`<span style="color:var(--ink);font-size:16px">${MON[+m.member.birthday.slice(0,2)-1]} ${+m.member.birthday.slice(3)}</span>`:`<div class="bday" style="margin:0"><select name="m" aria-label="Birthday month"><option value="">Month</option>${MON.map((x,i)=>`<option value="${String(i+1).padStart(2,'0')}">${x}</option>`).join('')}</select><select name="d" aria-label="Birthday day"><option value="">Day</option>${Array.from({length:31},(_,i)=>`<option>${String(i+1).padStart(2,'0')}</option>`).join('')}</select></div><span class="fine" style="margin:0">For a free birthday treat. You can set it once.</span>`}</div>
+    ${RW_POINTS?`<div class="field">Birthday${b.set?`<span style="color:var(--ink);font-size:16px">${MON[+m.member.birthday.slice(0,2)-1]} ${+m.member.birthday.slice(3)}</span>`:`<div class="bday" style="margin:0"><select name="m" aria-label="Birthday month"><option value="">Month</option>${MON.map((x,i)=>`<option value="${String(i+1).padStart(2,'0')}">${x}</option>`).join('')}</select><select name="d" aria-label="Birthday day"><option value="">Day</option>${Array.from({length:31},(_,i)=>`<option>${String(i+1).padStart(2,'0')}</option>`).join('')}</select></div><span class="fine" style="margin:0">For a free birthday treat. You can set it once.</span>`}</div>`:''}
     <button class="btn">Save</button><p class="err" id="pe" role="alert"></p></form>
     <div class="field" style="margin-top:18px">Phone number (how you sign in)<div class="sline"><span style="color:var(--ink);font-size:16px">${rwEsc(m.member.phone)}</span><button class="link" id="chg">Change</button></div></div><div id="ph"></div>
     <p style="margin-top:18px"><button class="btn sec block" id="out">Sign out</button></p></div>`;
@@ -1362,10 +1366,10 @@ function receipt(o){const row=(l,v)=>v?`<div class="rrow"><span>${l}</span><span
   ${o.paidWith&&o.paidWith.last4?`<p class="muted small">Paid with ${rwEsc(o.paidWith.brand||'card')} ending ${rwEsc(o.paidWith.last4)}</p>`:''}${o.link&&/^receipt\.html\?/.test(o.link)?`<p><a class="link" href="${rwEsc(o.link)}">Open full receipt</a></p>`:''}</details>`}
 let before=0;
 async function loadOrders(more){const el=rw$('#ords');if(!el)return;try{const r=await rwApi('orders',{before});const h=r.orders.map(receipt).join('');
-  if(!more)el.innerHTML=h||'<p class="muted small">Online orders show up here, with in-store visits the cashier adds to your account.</p>';else{el.querySelector('#more')?.remove();el.insertAdjacentHTML('beforeend',h)}
+  if(!more)el.innerHTML=h||(RW_POINTS?'<p class="muted small">Online orders show up here, with in-store visits the cashier adds to your account.</p>':'<p class="muted small">Your online orders will show up here.</p>');else{el.querySelector('#more')?.remove();el.insertAdjacentHTML('beforeend',h)}
   if(r.more){before=r.orders[r.orders.length-1].id;el.insertAdjacentHTML('beforeend','<button class="link" id="more">Show older orders</button>');rw$('#more').onclick=()=>loadOrders(1)}}catch(x){el.innerHTML='<p class="muted small">Your orders couldn\'t be loaded.</p>'}}
 Promise.all([rwApi('config').catch(()=>null),rwApi('me').catch(e=>e)]).then(([p,m])=>{prog=p;
-  if(m instanceof Error){if(m.status!==401&&!p){box.innerHTML='<div class="panel"><h2>Rewards are coming soon</h2><p class="lead">Ask at the counter to find out more.</p></div>';return}draw()}else{st.step='in';draw(m)}})})();
+  if(m instanceof Error){if(m.status!==401&&!p){box.innerHTML='<div class="panel"><h2>Accounts are coming soon</h2><p class="lead">You can still order online without one.</p></div>';return}draw()}else{st.step='in';draw(m)}})})();
 """
 
 STAFF_JS = r"""
@@ -1416,11 +1420,13 @@ draw()})();
 """
 
 def build_account():
-    body = f'''{header("rewards")}<main>
-<div class="phead" style="--ph:url(assets/img/milk-tea-pour.jpg)"><div class="wrap"><h1>Rewards</h1><p>Earn points at both cafes. Sign in with your phone number.</p></div></div>
+    head = ("<h1>Rewards</h1><p>Earn points at both cafes. Sign in with your phone number.</p>" if POINTS_ON
+            else "<h1>Your account</h1><p>Your past orders and details, at both cafes.</p>")
+    body = f'''{header("account")}<main>
+<div class="phead" style="--ph:url(assets/img/milk-tea-pour.jpg)"><div class="wrap">{head}</div></div>
 <section class="sec-pad" style="padding-top:16px"><div class="wrap"><div class="rw" id="rw"><div class="panel"><p class="muted">Loading…</p></div></div></div></section>
 </main>{footer()}'''
-    return page("Rewards account · Misree Chai", "Join Misree Rewards or check your points.", body, extra_js=RW_JS_COMMON + ACCOUNT_JS).replace("<head>", '<head><meta name="robots" content="noindex">', 1).replace("</style>", RW_CSS + "</style>", 1)
+    return page("Your account · Misree Chai", "Sign in to see your Misree Chai orders and account details.", body, extra_js=f"const RW_POINTS={'true' if POINTS_ON else 'false'};" + RW_JS_COMMON + ACCOUNT_JS).replace("<head>", '<head><meta name="robots" content="noindex">', 1).replace("</style>", RW_CSS + "</style>", 1)
 
 def build_staff():
     body = f'''<main><section class="sec-pad" style="padding-top:24px"><div class="wrap"><div class="rw st" id="st"></div></div></section></main>'''
@@ -1477,7 +1483,7 @@ def write_ornaments(out):
 
 os.makedirs(OUT, exist_ok=True)
 write_ornaments(OUT)
-for name, fn in [("index.html", build_index), ("menu.html", build_menu_redirect), ("order.html", build_order), ("visit.html", build_visit), ("rewards.html", build_rewards), ("account.html", build_account), ("staff.html", build_staff)]:
+for name, fn in [("index.html", build_index), ("menu.html", build_menu_redirect), ("order.html", build_order), ("visit.html", build_visit), ("rewards.html", build_rewards), ("account.html", build_account)] + ([("staff.html", build_staff)] if POINTS_ON else []):
     with open(os.path.join(OUT, name), "w") as fh:
         fh.write(fn())
 print("built", OUT)

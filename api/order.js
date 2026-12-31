@@ -68,9 +68,9 @@ module.exports = async (req, res) => {
   // Print the kitchen ticket. A failed print doesn't undo a paid order; it's logged so we can check the printer.
   try { await C.printOrder(s, order.id); } catch (e) { console.error('ALERT paid order did not print', s.id, order.id, e.message); }
 
-  // Rewards points (and the receipt in the member's order history) for the phone number at checkout.
+  // The customer's account for the phone number at checkout (made if new), with this order in their history.
   // Runs after the charge and can't affect the order.
-  const rewards = await require('./rewards').afterOrder(req, s.id, order.id, { name: cart.name, phone: cart.phone });
+  const account = await require('./rewards').afterOrder(req, s.id, order.id, { name: cart.name, phone: cart.phone });
 
-  C.send(res, 200, { ok: true, orderId: order.id, number, total: order.total ?? charge.amount ?? null, pickup: cart.pickup, rewards });
+  C.send(res, 200, { ok: true, orderId: order.id, number, total: order.total ?? charge.amount ?? null, pickup: cart.pickup, account });
 };
