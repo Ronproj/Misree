@@ -49,10 +49,32 @@ const customer = {
   async profile({ body, p, c }) {
     needMember(c);
     if (body.name !== undefined) await p.query('update rw_customers set name=$1 where id=$2', [cleanName(body.name), c.id]);
+    if (body.email !== undefined) await p.query('update rw_customers set email=$1 where id=$2', [cleanEmail(body.email), c.id]);
     if (body.birthday) {
       if (c.birthday) throw R.httpError(400, 'Your birthday is already set. Ask at the counter if it needs fixing.');
       await p.query('update rw_customers set birthday=$1 where id=$2', [cleanBirthday(body.birthday), c.id]);
     }
+    return mine(p, (await p.query('select * from rw_customers where id=$1', [c.id])).rows[0]);
+  },
+
+  // Change the phone number: the new number gets a code first, since the phone is how members sign in.
+  async phoneSend({ body, p, c, ip }) {
+    needMember(c);
+    const phone = R.phoneE164(body.phone);
+    if (phone === c.phone) throw R.httpError(400, "That's already your number.");
+    if ((await p.query('select 1 from rw_customers where phone=$1', [phone])).rows.length) throw R.httpError(409, 'That number already has a Misree Rewards account. Ask at the counter to merge them.');
+    await R.limit(p, 'send:' + phone, 5, 60);
+    await R.limit(p, 'sendip:' + ip, 20, 60);
+    await R.sendCode(phone);
+    return { sent: true, phone: R.pretty(phone), test: !!R.testCode() };
+  },
+  async phoneVerify({ body, p, c }) {
+    needMember(c);
+    const phone = R.phoneE164(body.phone);
+    await R.limit(p, 'code:' + phone, 8, 15);
+    if (!(await R.checkCode(phone, body.code))) throw R.httpError(400, "That code isn't right, or it has expired. Please try again.");
+    try { await p.query('update rw_customers set phone=$1 where id=$2', [phone, c.id]); }
+    catch (e) { if (e.code === '23505') throw R.httpError(409, 'That number already has a Misree Rewards account.'); throw e; }
     return mine(p, (await p.query('select * from rw_customers where id=$1', [c.id])).rows[0]);
   },
 
@@ -192,6 +214,12 @@ async function mine(p, c) {
 }
 function needMember(c) { if (!c) throw R.httpError(401, 'Please sign in.'); return c; }
 function cleanName(n) { return String(n || '').replace(/[<>]/g, '').trim().slice(0, 40) || null; }
+function cleanEmail(e) {
+  const v = String(e || '').trim().toLowerCase().slice(0, 120);
+  if (!v) return null;
+  if (!/^[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}$/.test(v)) throw R.httpError(400, 'Please check your email address.');
+  return v;
+}
 function cleanBirthday(b) {
   const m = String(b).match(/^(?:\d{4}-)?(\d{2})-(\d{2})$/);
   if (!m || +m[1] < 1 || +m[1] > 12 || +m[2] < 1 || +m[2] > 31) throw R.httpError(400, 'Please pick your birthday.');

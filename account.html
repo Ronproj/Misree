@@ -616,6 +616,7 @@ body .osec h2{margin-bottom:4px}
 .rhist .x{text-decoration:line-through;opacity:.6}
 .rnote{background:var(--soft);border-radius:var(--r-sm);padding:12px 14px;font-size:14px;margin-top:12px}
 .bday{display:flex;gap:8px;margin-top:10px}.bday select{flex:1}
+.sline{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .rcpt{border-top:1px solid var(--line);padding:4px 0}
 .rcpt:first-child{border-top:0}
 .rcpt summary{display:flex;justify-content:space-between;gap:12px;padding:10px 0;cursor:pointer;font-size:15px;list-style:none}
@@ -741,14 +742,29 @@ function draw(m){
     ${b.open?`<div class="panel"><h2>Happy birthday${m.member.name?', '+rwEsc(m.member.name):''}!</h2><p class="lead">${rwEsc(prog.birthday.detail)}. Ask for it at the counter until ${rwDate(b.until+'T12:00')}.</p></div>`:''}
     <div class="panel"><h2>Your rewards</h2>${rewards(m.rewards,m.points)}<p class="rnote">To use a reward, ask the cashier when you order. It works at both cafes.</p></div>
     <div class="panel"><h2>Your level</h2><p class="lead">${m.next?`Earn ${m.next.need} more points by this time next year to reach ${rwEsc(m.next.name)}.`:'You are at our top level. Thank you!'}${m.expiresOn?` Your points expire on ${rwDate(m.expiresOn+'T12:00')} unless you visit before then.`:''}</p>${levels(m)}
-    ${b.set?'':`<form class="bday" id="bd"><select name="m" aria-label="Birthday month"><option value="">Month</option>${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].map((x,i)=>`<option value="${String(i+1).padStart(2,'0')}">${x}</option>`).join('')}</select><select name="d" aria-label="Birthday day"><option value="">Day</option>${Array.from({length:31},(_,i)=>`<option>${String(i+1).padStart(2,'0')}</option>`).join('')}</select><button class="btn sec">Save birthday</button></form><p class="fine">Add your birthday for a free treat. You can set it once.</p><p class="err"></p>`}</div>
+</div>
     <div class="panel"><h2>Your orders</h2><div id="ords"><p class="muted small">Loading…</p></div></div>
-    <div class="panel"><h2>Points history</h2>${rwHistory(m.history)}<p style="margin-top:12px"><button class="link" id="out">Sign out</button></p></div>`;
+    <div class="panel"><h2>Points history</h2>${rwHistory(m.history)}</div>
+    <div class="panel" id="settings"><h2>Settings</h2>
+    <form class="form" id="pf" style="margin-top:12px"><label class="field">Name<input name="name" autocomplete="given-name" value="${rwEsc(m.member.name)}"></label>
+    <label class="field">Email (optional)<input name="email" type="email" autocomplete="email" value="${rwEsc(m.member.email)}"></label>
+    <div class="field">Birthday${b.set?`<span style="color:var(--ink);font-size:16px">${MON[+m.member.birthday.slice(0,2)-1]} ${+m.member.birthday.slice(3)}</span>`:`<div class="bday" style="margin:0"><select name="m" aria-label="Birthday month"><option value="">Month</option>${MON.map((x,i)=>`<option value="${String(i+1).padStart(2,'0')}">${x}</option>`).join('')}</select><select name="d" aria-label="Birthday day"><option value="">Day</option>${Array.from({length:31},(_,i)=>`<option>${String(i+1).padStart(2,'0')}</option>`).join('')}</select></div><span class="fine" style="margin:0">For a free birthday treat. You can set it once.</span>`}</div>
+    <button class="btn">Save</button><p class="err" id="pe" role="alert"></p></form>
+    <div class="field" style="margin-top:18px">Phone number (how you sign in)<div class="sline"><span style="color:var(--ink);font-size:16px">${rwEsc(m.member.phone)}</span><button class="link" id="chg">Change</button></div></div><div id="ph"></div>
+    <p style="margin-top:18px"><button class="btn sec block" id="out">Sign out</button></p></div>`;
     loadOrders();
-    const bd=rw$('#bd');if(bd)bd.onsubmit=async e=>{e.preventDefault();if(!bd.m.value||!bd.d.value)return err('Pick the month and day.');try{draw(await rwApi('profile',{birthday:bd.m.value+'-'+bd.d.value}))}catch(x){err(x.message)}};
+    const pf=rw$('#pf'),pe=t=>rw$('#pe').textContent=t||'';
+    pf.onsubmit=async e=>{e.preventDefault();const q={name:pf.name.value,email:pf.email.value};
+      if(pf.m&&(pf.m.value||pf.d.value)){if(!pf.m.value||!pf.d.value)return pe('Pick the month and day of your birthday.');q.birthday=pf.m.value+'-'+pf.d.value}
+      try{draw(await rwApi('profile',q));rwOk('Saved.');rw$('#settings').scrollIntoView({block:'center'})}catch(x){pe(x.message)}};
+    rw$('#chg').onclick=()=>{const ph=rw$('#ph');ph.innerHTML=`<form class="form" id="nf" style="margin-top:10px"><label class="field">New phone number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" required></label><button class="btn sec block">Text a code to the new number</button><p class="err" role="alert"></p></form>`;
+      const nf=rw$('#nf'),ne=t=>nf.querySelector('.err').textContent=t||'';let sent=null;
+      nf.onsubmit=async e=>{e.preventDefault();try{if(!sent){const r=await rwApi('phoneSend',{phone:nf.phone.value});sent=nf.phone.value;nf.phone.readOnly=true;
+        nf.querySelector('button').insertAdjacentHTML('beforebegin',`<label class="field">Code sent to ${rwEsc(r.phone)}${r.test?' (test mode)':''}<input class="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>`);nf.querySelector('button').textContent='Confirm new number';nf.code.focus()}
+        else{draw(await rwApi('phoneVerify',{phone:sent,code:nf.code.value}));rwOk('Your phone number is updated.');rw$('#settings').scrollIntoView({block:'center'})}}catch(x){ne(x.message)}}};
     rw$('#out').onclick=async()=>{await rwApi('logout',{}).catch(()=>{});st={step:'phone',phone:''};draw()}}
 }
-const $m=n=>'$'+Number(n||0).toFixed(2);
+const rwOk=t=>{const x=rw$('#pe');x.textContent=t;x.style.color='#3d6b2a'},$m=n=>'$'+Number(n||0).toFixed(2),MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function receipt(o){const row=(l,v)=>v?`<div class="rrow"><span>${l}</span><span>${v<0?'-':''}${$m(Math.abs(v))}</span></div>`:'';
   return `<details class="rcpt"><summary><span><b>${rwEsc(o.storeName)}</b> · ${o.channel==='in-store'?'In store':'Online pickup'}${o.number?' #'+rwEsc(o.number):''}<br><span class="muted">${new Date(o.placedAt).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}</span></span><span>${$m(o.total)}</span></summary>
   <ul>${o.lines.map(l=>`<li><span>${l.qty>1?l.qty+' × ':''}${rwEsc(l.name)}${l.options.length?`<br><span class="muted">${rwEsc(l.options.join(', '))}</span>`:''}</span><span>${$m(l.price)}</span></li>`).join('')}</ul>

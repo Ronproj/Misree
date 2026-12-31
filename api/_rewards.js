@@ -67,6 +67,7 @@ create table if not exists rw_receipts (
   id bigserial primary key, customer_id bigint references rw_customers(id) on delete set null, store text not null,
   order_id text not null, receipt jsonb not null, created_at timestamptz not null default now(), unique (store, order_id));
 create index if not exists rw_receipts_customer on rw_receipts(customer_id, created_at desc);
+alter table rw_customers add column if not exists email text;
 create table if not exists rw_limits (key text not null, at timestamptz not null default now());
 create index if not exists rw_limits_key on rw_limits(key, at);`;
 
@@ -190,7 +191,7 @@ async function view(p, c, { history = 20 } = {}) {
       exists(select 1 from rw_ledger v where v.voids = l.id) voided
     from rw_ledger l where l.customer_id=$1 order by l.id desc limit $2`, [c.id, history]);
   return {
-    member: { number: memberNumber(c.id), phone: pretty(c.phone), name: c.name || '', birthday: c.birthday || '', since: c.created_at },
+    member: { number: memberNumber(c.id), phone: pretty(c.phone), name: c.name || '', email: c.email || '', birthday: c.birthday || '', since: c.created_at },
     points: st.balance, level: { id: st.level.id, name: st.level.name, rate: st.level.rate },
     next: st.next && { name: st.next.name, need: st.next.from - st.earned12, from: st.next.from }, earned12: st.earned12,
     expiresOn: st.expiresOn, birthday: st.birthday, double: rateOn(st.level).double,
