@@ -14,6 +14,7 @@ module.exports = async (req, res) => {
     cart = C.buildCart(body, number);
     if (!cart.name) throw new Error('Please add your name for the order.');
     if (typeof body.token !== 'string' || !/^clv_/.test(body.token)) throw new Error('Please enter your card details.');
+    if (body.wallet === 'apple' && !C.applePay(s.id)) throw new Error("Apple Pay isn't switched on for this cafe yet. Please pay by card.");
   } catch (e) { return C.fail(res, e, 'Something in your order is not valid.'); }
   // A card token only works with the keys of the cafe whose card boxes made it. If the page made it with another
   // cafe's (or an old) public key, stop now, before an order is created, instead of failing at the charge.
@@ -38,7 +39,9 @@ module.exports = async (req, res) => {
 
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
   let charge;
-  try { charge = await C.payOrder(s, order.id, body.token, ip); }
+  // An Apple Pay wallet email (if given) lets Clover send the customer a receipt.
+  const email = typeof body.email === 'string' && /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i.test(body.email) ? body.email : undefined;
+  try { charge = await C.payOrder(s, order.id, body.token, ip, email); }
   catch (e) {
     // Only a 4xx answer from Clover is a clear "no". On a timeout or a server error the card may have been charged.
     if (!(e instanceof C.CloverError) || e.status >= 500) {
